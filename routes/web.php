@@ -1,11 +1,25 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Organization\SettingsController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::redirect('/', '/dashboard')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+/*
+| Rutas de la aplicación. Todas requieren sesión, un centro activo (tenant)
+| y, si está configurado, verificación en dos pasos.
+| Cada módulo registra sus rutas en routes/modules/<modulo>.php (se cargan solas).
+*/
+Route::middleware(['auth', 'verified', 'tenant', '2fa'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('configuracion', [SettingsController::class, 'edit'])->name('organization.settings.edit');
+    Route::post('configuracion', [SettingsController::class, 'update'])->name('organization.settings.update');
+
+    foreach (glob(__DIR__.'/modules/*.php') ?: [] as $moduleRoutes) {
+        require $moduleRoutes;
+    }
 });
 
 require __DIR__.'/settings.php';

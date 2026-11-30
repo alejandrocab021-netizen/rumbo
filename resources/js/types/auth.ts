@@ -12,6 +12,22 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** Rol en el centro activo (admin, consejo, comite, terapeuta, medico, administrativo, voluntario). */
+    role: string | null;
+    role_label: string | null;
+    /** Permisos del usuario en el centro activo, p. ej. 'finance.manage'. */
+    permissions: string[];
+};
+
+export type Organization = {
+    id: number;
+    slug: string;
+    name: string;
+    short_name: string;
+    legal_name: string | null;
+    primary_color: string;
+    logo_url: string | null;
+    modules: Record<'residencia' | 'finanzas' | 'personal' | 'comite', boolean>;
 };
 
 export type Passkey = {

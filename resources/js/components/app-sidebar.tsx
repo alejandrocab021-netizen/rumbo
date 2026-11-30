@@ -1,7 +1,13 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    HandCoins,
+    LayoutGrid,
+    Settings,
+    ShieldCheck,
+    UserRound,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -13,38 +19,68 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavItem, Organization } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+type ModuleNavItem = NavItem & {
+    permission?: string;
+    module?: keyof Organization['modules'];
+};
 
-const footerNavItems: NavItem[] = [
+// Menú principal. Cada módulo se muestra solo si el centro lo tiene activo
+// y el usuario tiene el permiso correspondiente.
+const items: ModuleNavItem[] = [
+    { title: 'Inicio', href: '/dashboard', icon: LayoutGrid },
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
+        title: 'Residentes',
+        href: '/residentes',
+        icon: UserRound,
+        permission: 'residents.view',
+        module: 'residencia',
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Finanzas',
+        href: '/finanzas',
+        icon: HandCoins,
+        permission: 'finance.view',
+        module: 'finanzas',
+    },
+    {
+        title: 'Personal y voluntarios',
+        href: '/personal',
+        icon: Users,
+        permission: 'staff.view',
+        module: 'personal',
+    },
+    {
+        title: 'Privacidad y datos',
+        href: '/privacidad',
+        icon: ShieldCheck,
+        permission: 'privacy.view',
+    },
+    {
+        title: 'Configuración',
+        href: '/configuracion',
+        icon: Settings,
+        permission: 'settings.manage',
     },
 ];
 
 export function AppSidebar() {
+    const { auth, organization } = usePage().props;
+
+    const visible = items.filter(
+        (item) =>
+            (!item.permission || auth.permissions.includes(item.permission)) &&
+            (!item.module || organization?.modules[item.module] !== false),
+    );
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href="/dashboard" prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -53,11 +89,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={visible} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

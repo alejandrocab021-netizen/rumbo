@@ -35,12 +35,20 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
+        // Closures: se evalúan al renderizar, cuando el middleware 'tenant' ya fijó el centro.
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'role' => fn () => $user?->role()?->value,
+                'role_label' => fn () => $user?->is_superadmin ? 'Superadmin' : $user?->role()?->label(),
+                'permissions' => fn () => $user ? $user->permissionList() : [],
             ],
+            'organization' => fn () => current_organization()?->toSharedArray(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

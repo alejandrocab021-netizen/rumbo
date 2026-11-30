@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Permisos del sistema. Cada uno se registra como Gate con su mismo valor,
+ * así que en código se usa: Gate::authorize(Permission::FinanceManage->value)
+ * o $user->can('finance.manage').
+ */
+enum Permission: string
+{
+    case SettingsManage = 'settings.manage';          // Configuración del centro
+    case UsersManage = 'users.manage';                // Cuentas de acceso y roles
+
+    case ResidentsView = 'residents.view';            // Ver listado y datos generales
+    case ResidentsManage = 'residents.manage';        // Ingresos, egresos, camas
+    case ClinicalView = 'clinical.view';              // Notas clínicas (además debe estar asignado)
+    case ClinicalWrite = 'clinical.write';            // Registrar sesiones y notas
+    case MedicationManage = 'medication.manage';      // Prescribir y registrar medicación
+
+    case FinanceView = 'finance.view';
+    case FinanceManage = 'finance.manage';            // Movimientos, recibos, cierres
+    case FinanceReview = 'finance.review';            // Firma de revisión del Comité
+
+    case StaffView = 'staff.view';
+    case StaffManage = 'staff.manage';                // Altas, eventos y convenios
+    case StaffApproveExit = 'staff.approve-exit';     // Aprobar bajas (Comité)
+
+    case PrivacyView = 'privacy.view';
+    case PrivacyManage = 'privacy.manage';            // ARCO, aviso, consentimientos
+}

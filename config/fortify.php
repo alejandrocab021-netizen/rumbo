@@ -161,7 +161,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // El registro público está desactivado: los centros y sus cuentas los crea el administrador.
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([
