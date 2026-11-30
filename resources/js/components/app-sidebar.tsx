@@ -4,6 +4,7 @@ import {
     LayoutGrid,
     Settings,
     ShieldCheck,
+    UserCog,
     UserRound,
     Users,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import type { NavItem, Organization } from '@/types';
 type ModuleNavItem = NavItem & {
     permission?: string;
     module?: keyof Organization['modules'];
+    hideWhenModule?: keyof Organization['modules'];
 };
 
 // Menú principal. Cada módulo se muestra solo si el centro lo tiene activo
@@ -58,6 +60,14 @@ const items: ModuleNavItem[] = [
         permission: 'privacy.view',
     },
     {
+        // Con el módulo Personal activo, las cuentas están en su pestaña.
+        title: 'Cuentas de acceso',
+        href: '/personal/cuentas',
+        icon: UserCog,
+        permission: 'users.manage',
+        hideWhenModule: 'personal',
+    },
+    {
         title: 'Configuración',
         href: '/configuracion',
         icon: Settings,
@@ -71,7 +81,9 @@ export function AppSidebar() {
     const visible = items.filter(
         (item) =>
             (!item.permission || auth.permissions.includes(item.permission)) &&
-            (!item.module || organization?.modules[item.module] !== false),
+            (!item.module || organization?.modules[item.module] !== false) &&
+            (!item.hideWhenModule ||
+                organization?.modules[item.hideWhenModule] === false),
     );
 
     return (

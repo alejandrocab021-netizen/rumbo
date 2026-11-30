@@ -1,0 +1,578 @@
+<?php
+
+namespace App\Http\Controllers\Residentes;
+
+use App\Enums\Permission;
+use App\Enums\Role;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\Residentes\Concerns\ResolvesClinicalStaff;
+use App\Models\Bed;
+use App\Models\ClinicalSession;
+use App\Models\Consent;
+use App\Models\MedicationAdministration;
+use App\Models\Prescription;
+use App\Models\Resident;
+use App\Models\ResidentAppointment;
+use App\Models\TreatmentPlanItem;
+use App\Models\User;
+use App\Support\Audit;
+use App\Support\Folio;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** Listado, ingreso, expediente, asignación y egreso de residentes. */
+class ResidentController extends Controller
+{
+    use ResolvesClinicalStaff;
+
+    public const SUBSTANCES = ['Alcohol', 'Cannabis', 'Estimulantes', 'Opioides', 'Inhalables', 'Otra o varias'];
+
+    /** Finalidades voluntarias del aviso de privacidad (detalle del consentimiento voluntary_purposes). */
+    public const VOLUNTARY_PURPOSES = [
+        'family_followup' => 'Seguimiento con su familiar',
+        'events' => 'Invitaciones a eventos',
+        'statistics' => 'Estadísticas sin datos que lo identifiquen',
+        'donations' => 'Comunicaciones de donativos',
+    ];
+
+    public const DEFAULT_NOTICE_VERSION = '2026-1';
+
+    private ?string $noticeVersion = null;
+
+    private const TABS = [
+        'activos' => ['valoracion', 'tratamiento'],
+        'valoracion' => ['valoracion'],
+        'tratamiento' => ['tratamiento'],
+        'egresados' => ['egresado', 'baja'],
+    ];
+
+    public function index(Request $request): Response
+    {
+        Gate::authorize(Permission::ResidentsView->value);
+
+        $tab = array_key_exists((string) $request->query('estatus'), self::TABS) ? (string) $request->query('estatus') : 'activos';
+        $search = trim((string) $request->query('q', ''));
+
+        $base = Resident::query()->when($search !== '', function (Builder $q) use ($search) {
+            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%';
+            $q->where(fn (Builder $w) => $w
+                ->whereRaw("(first_name || ' ' || last_name) ILIKE ?", [$like])
+                ->orWhere('folio', 'ILIKE', $like));
+        });
+
+        $counts = collect(self::TABS)->map(fn (array $statuses) => (clone $base)->whereIn('status', $statuses)->count());
+
+        $residents = (clone $base)
+            ->whereIn('status', self::TABS[$tab])
+            ->with([
+                'area:id,name', 'bed:id,label', 'therapist:id,name',
+                'planItems' => fn ($q) => $q->where('status', 'activa')->orderBy('id'),
+                'appointments' => fn ($q) => $q->where('status', 'pendiente')
+                    ->where('scheduled_at', '>=', now()->startOfDay())->orderBy('scheduled_at'),
+            ])
+            ->orderByDesc('admission_date')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Resident $r) => [
+                'id' => $r->id,
+                'folio' => $r->folio,
+                'name' => $r->fullName(),
+                'area' => $r->area?->name,
+                'bed' => $r->bed?->label,
+                'admission_date' => $r->admission_date->toDateString(),
+                'program' => $this->programSummary($r),
+                'week' => $r->programWeek(),
+                'weeks' => $r->program_weeks,
+                'therapist' => $r->therapist?->name,
+                'status' => $r->status,
+                'status_label' => Resident::STATUSES[$r->status] ?? $r->status,
+                'next_session' => $r->appointments->first()?->scheduled_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('residentes/index', [
+            'residents' => $residents,
+            'counts' => $counts,
+            'filters' => ['estatus' => $tab, 'q' => $search],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        Gate::authorize(Permission::ResidentsManage->value);
+
+        $beds = Bed::query()->free()->with('area:id,name,sort_order')->get()
+            ->sortBy(fn (Bed $b) => sprintf('%05d-%s-%010s', $b->area?->sort_order ?? 0, $b->area?->name, $b->label))
+            ->map(fn (Bed $b) => ['value' => $b->id, 'label' => $b->displayName()])
+            ->values();
+
+        return Inertia::render('residentes/create', [
+            'beds' => $beds,
+            'therapists' => $this->staffOptions(),
+            'physicians' => $this->staffOptions([Role::Medico]),
+            'admissionTypes' => $this->options(Resident::ADMISSION_TYPES),
+            'substances' => self::SUBSTANCES,
+            'purposes' => $this->options(self::VOLUNTARY_PURPOSES),
+            'noticeVersion' => $this->noticeVersion(),
+            'today' => now()->toDateString(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize(Permission::ResidentsManage->value);
+
+        $orgId = current_organization()->id;
+        $therapistIds = $this->staff()->pluck('id')->all();
+        $physicianIds = $this->staff([Role::Medico])->pluck('id')->all();
+
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
+            'birth_date' => ['nullable', 'date', 'before:today'],
+            'sex' => ['nullable', Rule::in(['M', 'F'])],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'admission_type' => ['required', Rule::in(array_keys(Resident::ADMISSION_TYPES))],
+            'admission_date' => ['required', 'date', 'before_or_equal:'.now()->addDays(7)->toDateString()],
+            'status' => ['required', Rule::in(['valoracion', 'tratamiento'])],
+            'bed_id' => ['nullable', 'integer', Rule::exists('beds', 'id')->where('organization_id', $orgId)->where('active', true)],
+            'primary_substance' => ['nullable', Rule::in(self::SUBSTANCES)],
+            'therapist_id' => ['nullable', 'integer', Rule::in($therapistIds)],
+            'physician_id' => ['nullable', 'integer', Rule::in($physicianIds)],
+            'monthly_fee' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'program_weeks' => ['nullable', 'integer', 'min:1', 'max:104'],
+            'admission_reason' => ['nullable', 'string', 'max:5000'],
+            'family_name' => ['nullable', 'string', 'max:160', 'required_if:share_family,true,1'],
+            'family_relationship' => ['nullable', 'string', 'max:60'],
+            'family_phone' => ['nullable', 'string', 'max:30'],
+            'consent_privacy' => ['accepted'],
+            'consent_sensitive' => ['accepted'],
+            'purposes' => ['nullable', 'array'],
+            'purposes.*' => ['boolean'],
+            'share_family' => ['boolean'],
+            'signature' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+        ], [
+            'first_name.required' => 'Escribe el nombre del residente.',
+            'last_name.required' => 'Escribe los apellidos.',
+            'consent_privacy.accepted' => 'Marca los dos consentimientos obligatorios para continuar.',
+            'consent_sensitive.accepted' => 'Marca los dos consentimientos obligatorios para continuar.',
+            'family_name.required_if' => 'Escribe el nombre del familiar con quien se compartirá la información.',
+        ], [
+            'first_name' => 'nombre',
+            'last_name' => 'apellidos',
+            'birth_date' => 'fecha de nacimiento',
+            'admission_type' => 'tipo de ingreso',
+            'admission_date' => 'fecha de ingreso',
+            'bed_id' => 'cama',
+            'primary_substance' => 'sustancia principal',
+            'therapist_id' => 'terapeuta asignado',
+            'physician_id' => 'médico responsable',
+            'monthly_fee' => 'cuota de recuperación',
+            'program_weeks' => 'duración del programa',
+            'signature' => 'firma',
+        ]);
+
+        $resident = DB::transaction(function () use ($data, $request) {
+            $bed = null;
+            if (! empty($data['bed_id'])) {
+                $bed = Bed::query()->lockForUpdate()->findOrFail($data['bed_id']);
+                if ($bed->occupant()->exists()) {
+                    throw ValidationException::withMessages(['bed_id' => 'Esa cama ya está ocupada. Elige otra.']);
+                }
+            }
+
+            $resident = Resident::create([
+                ...collect($data)->only([
+                    'first_name', 'last_name', 'birth_date', 'sex', 'phone', 'address', 'admission_type',
+                    'admission_date', 'status', 'primary_substance', 'therapist_id', 'physician_id', 'monthly_fee',
+                    'admission_reason', 'family_name', 'family_relationship', 'family_phone',
+                ])->all(),
+                'folio' => Folio::format('resident', 'R-'),
+                'program_weeks' => $data['program_weeks'] ?? 12,
+                'bed_id' => $bed?->id,
+                'residence_area_id' => $bed?->residence_area_id,
+                'created_by' => $request->user()->id,
+            ]);
+
+            $signaturePath = $request->hasFile('signature')
+                ? $request->file('signature')->store("residentes/{$resident->organization_id}/{$resident->id}", 'local')
+                : null;
+
+            $this->createConsents($resident, $data, $signaturePath, $request->user());
+
+            return $resident;
+        });
+
+        Audit::log('created', $resident, "registró el ingreso {$resident->folio}");
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Ingreso registrado. Se creó el expediente con el folio {$resident->folio}."]);
+
+        return redirect("/residentes/{$resident->id}");
+    }
+
+    public function show(Request $request, Resident $resident): Response
+    {
+        Gate::authorize('view', $resident);
+        $user = $request->user();
+
+        $canClinical = Gate::allows('viewClinical', $resident);
+        $canMedication = Gate::allows('viewMedication', $resident);
+
+        Audit::log('viewed', $resident, "consultó el expediente {$resident->folio}");
+
+        $resident->load(['area:id,name', 'bed:id,label', 'therapist:id,name', 'physician:id,name']);
+
+        $sessions = $resident->clinicalSessions()->with('therapist:id,name')
+            ->orderByDesc('session_date')->orderByDesc('session_time')->limit(50)->get();
+
+        $attended = $sessions->where('attendance', 'asistio')->count();
+        $countable = $sessions->whereIn('attendance', ['asistio', 'falto'])->count();
+        $lastMedical = $resident->clinicalSessions()->where('type', 'valoracion_medica')
+            ->where('attendance', 'asistio')->max('session_date');
+
+        $week = $resident->programWeek();
+
+        return Inertia::render('residentes/show', [
+            'resident' => [
+                'id' => $resident->id,
+                'folio' => $resident->folio,
+                'full_name' => $resident->fullName(),
+                'age' => $resident->birth_date?->age,
+                'birth_date' => $resident->birth_date?->toDateString(),
+                'sex' => $resident->sex,
+                'phone' => $resident->phone,
+                'address' => $resident->address,
+                'status' => $resident->status,
+                'status_label' => Resident::STATUSES[$resident->status] ?? $resident->status,
+                'is_active' => $resident->isActive(),
+                'admission_date' => $resident->admission_date->toDateString(),
+                'admission_type' => Resident::ADMISSION_TYPES[$resident->admission_type ?? ''] ?? null,
+                'area' => $resident->area?->name,
+                'bed_id' => $resident->bed_id,
+                'bed' => $resident->bed?->label,
+                'therapist_id' => $resident->therapist_id,
+                'therapist' => $resident->therapist?->name,
+                'physician_id' => $resident->physician_id,
+                'physician' => $resident->physician?->name,
+                'monthly_fee' => $resident->monthly_fee,
+                'family_name' => $resident->family_name,
+                'family_relationship' => $resident->family_relationship,
+                'family_phone' => $resident->family_phone,
+                'program_weeks' => $resident->program_weeks,
+                'discharge_date' => $resident->discharge_date?->toDateString(),
+                'discharge_reason' => $resident->discharge_reason,
+                // Datos clínicos: solo para el personal asignado.
+                'primary_substance' => $canClinical ? $resident->primary_substance : null,
+                'admission_reason' => $canClinical ? $resident->admission_reason : null,
+            ],
+            'progress' => [
+                'week' => $week,
+                'weeks' => $resident->program_weeks,
+                'percent' => (int) round($week / max(1, $resident->program_weeks) * 100),
+                'attendance' => $countable > 0 ? (int) round($attended / $countable * 100) : null,
+                'last_medical' => $lastMedical ? substr((string) $lastMedical, 0, 10) : null,
+            ],
+            'plan' => $resident->planItems()->with('responsible:id,name')->orderBy('id')->get()
+                ->map(fn (TreatmentPlanItem $i) => [
+                    'id' => $i->id,
+                    'therapy_type' => $i->therapy_type,
+                    'therapy_label' => TreatmentPlanItem::TYPES[$i->therapy_type] ?? $i->therapy_type,
+                    'responsible_id' => $i->responsible_id,
+                    'responsible' => $i->responsible?->name,
+                    'frequency' => $i->frequency,
+                    'status' => $i->status,
+                    'status_label' => TreatmentPlanItem::STATUSES[$i->status] ?? $i->status,
+                ]),
+            'sessions' => $sessions->map(fn (ClinicalSession $s) => [
+                'id' => $s->id,
+                'date' => $s->session_date->toDateString(),
+                'time' => $s->session_time ? substr($s->session_time, 0, 5) : null,
+                'type_label' => $s->typeLabel(),
+                'therapist' => $s->therapist?->name,
+                'attendance' => $s->attendance,
+                'attendance_label' => ClinicalSession::ATTENDANCE[$s->attendance] ?? $s->attendance,
+                // Misma regla que ClinicalSessionPolicy::view, sin repetir la consulta de asignación por sesión.
+                'can_view_note' => $canClinical || ($user->can(Permission::ClinicalView->value) && in_array($user->id, [$s->recorded_by, $s->therapist_id], true)),
+            ]),
+            'appointments' => $resident->appointments()->with('therapist:id,name')
+                ->where('status', 'pendiente')->where('scheduled_at', '>=', now()->startOfDay())
+                ->orderBy('scheduled_at')->limit(5)->get()
+                ->map(fn (ResidentAppointment $a) => [
+                    'id' => $a->id,
+                    'scheduled_at' => $a->scheduled_at->toIso8601String(),
+                    'type_label' => ClinicalSession::TYPES[$a->type] ?? $a->type,
+                    'therapist' => $a->therapist?->name,
+                ]),
+            'medication' => $canMedication ? $this->medicationData($resident) : null,
+            'consents' => $resident->consents()->orderBy('id')->get()->map(fn (Consent $c) => [
+                'id' => $c->id,
+                'type' => $c->type,
+                'label' => Consent::TYPES[$c->type] ?? $c->type,
+                'granted' => $c->granted,
+                'notice_version' => $c->notice_version,
+                'granted_at' => $c->granted_at?->toIso8601String(),
+                'revoked_at' => $c->revoked_at?->toIso8601String(),
+                'detail' => $this->consentDetail($c),
+                'partial' => $c->type === 'voluntary_purposes' && $c->granted
+                    && in_array(false, (array) ($c->details['purposes'] ?? []), true),
+                'has_signature' => (bool) $c->signature_path,
+            ]),
+            'can' => [
+                'manage' => $user->can(Permission::ResidentsManage->value),
+                'viewClinical' => $canClinical,
+                'writeClinical' => Gate::allows('writeClinical', $resident),
+                'viewMedication' => $canMedication,
+                'manageMedication' => Gate::allows('manageMedication', $resident) && $resident->isActive(),
+                'viewSignature' => $user->can(Permission::ResidentsManage->value) || $user->can(Permission::PrivacyView->value),
+            ],
+            'options' => [
+                'planTypes' => $this->options(TreatmentPlanItem::TYPES),
+                'planStatuses' => $this->options(TreatmentPlanItem::STATUSES),
+                'staff' => $this->staffOptions(),
+                'physicians' => $this->staffOptions([Role::Medico]),
+                'beds' => $user->can(Permission::ResidentsManage->value)
+                    ? Bed::query()->free()->with('area:id,name,sort_order')->get()
+                        ->sortBy(fn (Bed $b) => sprintf('%05d-%s-%010s', $b->area?->sort_order ?? 0, $b->area?->name, $b->label))
+                        ->map(fn (Bed $b) => ['value' => $b->id, 'label' => $b->displayName()])->values()
+                    : [],
+            ],
+            'initialTab' => (string) $request->query('tab', 'resumen'),
+            'today' => now()->toDateString(),
+        ]);
+    }
+
+    /** Estatus (valoración / tratamiento), duración del programa, personal asignado y cambio de cama. */
+    public function updateAssignment(Request $request, Resident $resident): RedirectResponse
+    {
+        Gate::authorize(Permission::ResidentsManage->value);
+        abort_unless($resident->isActive(), 422, 'El residente ya egresó.');
+
+        $orgId = current_organization()->id;
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['valoracion', 'tratamiento'])],
+            'program_weeks' => ['required', 'integer', 'min:1', 'max:104'],
+            'therapist_id' => ['nullable', 'integer', Rule::in($this->staff()->pluck('id')->all())],
+            'physician_id' => ['nullable', 'integer', Rule::in($this->staff([Role::Medico])->pluck('id')->all())],
+            'bed_id' => ['nullable', 'integer', Rule::exists('beds', 'id')->where('organization_id', $orgId)->where('active', true)],
+            'monthly_fee' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+        ], [], [
+            'program_weeks' => 'duración del programa',
+            'therapist_id' => 'terapeuta asignado',
+            'physician_id' => 'médico responsable',
+            'bed_id' => 'cama',
+            'monthly_fee' => 'cuota de recuperación',
+        ]);
+
+        DB::transaction(function () use ($resident, $data) {
+            $bedId = $data['bed_id'] ?? null;
+            if ($bedId && $bedId !== $resident->bed_id) {
+                $bed = Bed::query()->lockForUpdate()->findOrFail($bedId);
+                if ($bed->occupant()->where('residents.id', '!=', $resident->id)->exists()) {
+                    throw ValidationException::withMessages(['bed_id' => 'Esa cama ya está ocupada. Elige otra.']);
+                }
+                $resident->residence_area_id = $bed->residence_area_id;
+            }
+            $resident->fill([...$data, 'bed_id' => $bedId]);
+            $changes = array_keys($resident->getDirty());
+            $resident->save();
+
+            Audit::log('updated', $resident, "actualizó la asignación del expediente {$resident->folio}", ['campos' => $changes]);
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Expediente actualizado.']);
+
+        return back();
+    }
+
+    /** Egreso o baja: fecha y motivo; libera la cama, cancela citas pendientes y suspende la medicación. */
+    public function discharge(Request $request, Resident $resident): RedirectResponse
+    {
+        Gate::authorize(Permission::ResidentsManage->value);
+
+        if (! $resident->isActive()) {
+            throw ValidationException::withMessages(['status' => 'El residente ya tiene registrado su egreso.']);
+        }
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['egresado', 'baja'])],
+            'discharge_date' => ['required', 'date', 'after_or_equal:'.$resident->admission_date->toDateString(), 'before_or_equal:today'],
+            'discharge_reason' => ['required', 'string', 'max:2000'],
+        ], [], [
+            'discharge_date' => 'fecha de egreso',
+            'discharge_reason' => 'motivo',
+        ]);
+
+        DB::transaction(function () use ($resident, $data) {
+            $resident->update([...$data, 'bed_id' => null]);
+
+            $resident->appointments()->where('status', 'pendiente')->update(['status' => 'cancelada']);
+            $resident->prescriptions()->where('active', true)->each(function (Prescription $p) use ($data) {
+                $p->update(['active' => false, 'end_date' => $p->end_date ?? $data['discharge_date']]);
+            });
+        });
+
+        $label = $data['status'] === 'baja' ? 'la baja' : 'el egreso';
+        Audit::log('discharged', $resident, "registró {$label} del expediente {$resident->folio}");
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Se registró {$label} de {$resident->folio}. La cama quedó libre."]);
+
+        return back();
+    }
+
+    /** Ficha del residente en PDF (datos generales, sin notas clínicas). */
+    public function sheet(Resident $resident): \Illuminate\Http\Response
+    {
+        Gate::authorize('view', $resident);
+
+        $resident->load(['area:id,name', 'bed:id,label', 'therapist:id,name', 'physician:id,name', 'planItems.responsible:id,name', 'consents']);
+        $org = current_organization();
+
+        $logo = null;
+        if ($org->logo_path && Storage::disk('public')->exists($org->logo_path)) {
+            $path = Storage::disk('public')->path($org->logo_path);
+            $mime = mime_content_type($path) ?: 'image/png';
+            $logo = 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($path));
+        }
+
+        Audit::log('exported', $resident, "imprimió la ficha del expediente {$resident->folio}");
+
+        return Pdf::loadView('pdf.residente-ficha', [
+            'org' => $org,
+            'logo' => $logo,
+            'resident' => $resident,
+            'week' => $resident->programWeek(),
+            'consents' => $resident->consents->map(fn (Consent $c) => [
+                'label' => Consent::TYPES[$c->type] ?? $c->type,
+                'granted' => $c->granted && ! $c->revoked_at,
+                'detail' => $this->consentDetail($c),
+            ]),
+            'generatedAt' => now(),
+            'generatedBy' => request()->user()->name,
+        ])->stream("ficha-{$resident->folio}.pdf");
+    }
+
+    /** Firma escaneada de un consentimiento (disco privado). */
+    public function signature(Request $request, Resident $resident, Consent $consent): StreamedResponse
+    {
+        abort_unless($request->user()->can(Permission::ResidentsManage->value) || $request->user()->can(Permission::PrivacyView->value), 403);
+        abort_unless($consent->resident_id === $resident->id && $consent->signature_path, 404);
+        abort_unless(Storage::disk('local')->exists($consent->signature_path), 404);
+
+        Audit::log('viewed', $resident, "consultó la firma de consentimiento del expediente {$resident->folio}");
+
+        return Storage::disk('local')->response($consent->signature_path);
+    }
+
+    // ---------------------------------------------------------------------
+
+    private function programSummary(Resident $r): ?string
+    {
+        $labels = $r->planItems->pluck('therapy_type')->unique()
+            ->map(fn (string $t) => TreatmentPlanItem::TYPES[$t] ?? $t)->values();
+
+        return $labels->isEmpty() ? null : $labels->implode(', ');
+    }
+
+    /** @return array<string, mixed> */
+    private function medicationData(Resident $resident): array
+    {
+        return [
+            'today' => MedicationAdministration::slotsFor(now(), $resident->id),
+            'prescriptions' => $resident->prescriptions()->with('prescriber:id,name')
+                ->orderByDesc('active')->orderByDesc('start_date')->get()
+                ->map(fn (Prescription $p) => [
+                    'id' => $p->id,
+                    'medication' => $p->medication,
+                    'dose' => $p->dose,
+                    'schedule' => $p->schedule,
+                    'start_date' => $p->start_date->toDateString(),
+                    'end_date' => $p->end_date?->toDateString(),
+                    'instructions' => $p->instructions,
+                    'active' => $p->active,
+                    'prescriber' => $p->prescriber?->name,
+                ]),
+        ];
+    }
+
+    private function consentDetail(Consent $c): ?string
+    {
+        $details = $c->details ?? [];
+
+        return match ($c->type) {
+            'privacy_notice' => 'Versión '.($c->notice_version ?? '—').($c->granted_at ? ' · firmado el '.$c->granted_at->translatedFormat('j M Y') : ''),
+            'sensitive_data' => 'Consentimiento expreso y por escrito'.($c->signature_path ? ', firma autógrafa escaneada' : ''),
+            'voluntary_purposes' => $this->purposesDetail((array) ($details['purposes'] ?? [])),
+            'share_family' => trim(($details['relationship'] ?? '').' '.($details['family_name'] ?? '')) ?: null,
+            default => null,
+        };
+    }
+
+    /** @param array<string, bool> $purposes */
+    private function purposesDetail(array $purposes): ?string
+    {
+        $accepted = collect($purposes)->filter()->keys()->map(fn ($k) => self::VOLUNTARY_PURPOSES[$k] ?? $k);
+        $rejected = collect($purposes)->reject()->keys()->map(fn ($k) => self::VOLUNTARY_PURPOSES[$k] ?? $k);
+
+        $parts = [];
+        if ($accepted->isNotEmpty()) {
+            $parts[] = 'Aceptadas: '.$accepted->implode(', ');
+        }
+        if ($rejected->isNotEmpty()) {
+            $parts[] = 'rechazadas: '.mb_strtolower($rejected->implode(', '));
+        }
+
+        return $parts ? implode('; ', $parts) : null;
+    }
+
+    /** @param array<string, mixed> $data */
+    private function createConsents(Resident $resident, array $data, ?string $signaturePath, User $user): void
+    {
+        $now = now();
+        $base = ['resident_id' => $resident->id, 'recorded_by' => $user->id];
+
+        Consent::create([...$base, 'type' => 'privacy_notice', 'granted' => true, 'granted_at' => $now,
+            'notice_version' => $this->noticeVersion(), 'signature_path' => $signaturePath]);
+
+        Consent::create([...$base, 'type' => 'sensitive_data', 'granted' => true, 'granted_at' => $now,
+            'notice_version' => $this->noticeVersion(), 'signature_path' => $signaturePath]);
+
+        $purposes = collect(self::VOLUNTARY_PURPOSES)
+            ->mapWithKeys(fn ($label, $key) => [$key => (bool) ($data['purposes'][$key] ?? false)])->all();
+        $anyPurpose = in_array(true, $purposes, true);
+
+        Consent::create([...$base, 'type' => 'voluntary_purposes', 'granted' => $anyPurpose,
+            'granted_at' => $anyPurpose ? $now : null, 'notice_version' => $this->noticeVersion(),
+            'details' => ['purposes' => $purposes], 'signature_path' => $signaturePath]);
+
+        $share = (bool) ($data['share_family'] ?? false);
+        Consent::create([...$base, 'type' => 'share_family', 'granted' => $share,
+            'granted_at' => $share ? $now : null, 'notice_version' => $this->noticeVersion(),
+            'details' => $share ? [
+                'family_name' => $data['family_name'] ?? null,
+                'relationship' => $data['family_relationship'] ?? null,
+            ] : null, 'signature_path' => $signaturePath]);
+    }
+
+    /** Versión vigente del aviso de privacidad (módulo Privacidad) o la versión inicial. */
+    private function noticeVersion(): string
+    {
+        if ($this->noticeVersion === null) {
+            $class = 'App\\Models\\PrivacyNotice';
+            $current = class_exists($class) && method_exists($class, 'current') ? $class::current() : null;
+            $this->noticeVersion = (string) ($current?->version ?: self::DEFAULT_NOTICE_VERSION);
+        }
+
+        return $this->noticeVersion;
+    }
+}

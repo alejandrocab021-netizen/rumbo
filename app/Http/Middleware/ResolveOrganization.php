@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  *    o el primer centro al que pertenece el usuario.
  * Verifica además que el usuario pertenezca a ese centro.
  * Con 'tenant:optional' (p. ej. ajustes de la cuenta) no exige que el usuario tenga centro.
+ * Con 'tenant:public' (páginas públicas) tampoco exige que el usuario pertenezca al centro.
  */
 class ResolveOrganization
 {
@@ -39,17 +40,17 @@ class ResolveOrganization
                 ?? $query->orderBy('organizations.id')->first();
         }
 
-        if ($user && $organization && ! $user->is_superadmin && ! $user->membershipIn($organization)) {
+        if ($mode !== 'public' && $user && $organization && ! $user->is_superadmin && ! $user->membershipIn($organization)) {
             abort(403, 'No perteneces a este centro.');
         }
 
-        if ($user && ! $organization && $mode !== 'optional') {
+        if ($user && ! $organization && $mode === 'required') {
             abort(403, 'Tu cuenta no está asignada a ningún centro.');
         }
 
         $this->current->set($organization);
 
-        if ($organization && $request->hasSession()) {
+        if ($organization && $mode !== 'public' && $request->hasSession()) {
             $request->session()->put('organization_id', $organization->id);
         }
 

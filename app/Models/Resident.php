@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -16,6 +19,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $first_name
  * @property string $last_name
  * @property string $status
+ * @property CarbonImmutable|null $birth_date
+ * @property CarbonImmutable $admission_date
+ * @property CarbonImmutable|null $discharge_date
+ * @property string|null $admission_type
+ * @property int|null $residence_area_id
+ * @property int|null $bed_id
+ * @property string|null $primary_substance
+ * @property string|null $admission_reason
+ * @property int|null $therapist_id
+ * @property int|null $physician_id
+ * @property string|null $monthly_fee
+ * @property string|null $family_name
+ * @property string|null $family_relationship
+ * @property string|null $family_phone
+ * @property int $program_weeks
+ * @property string|null $discharge_reason
  */
 class Resident extends Model
 {
@@ -37,6 +56,12 @@ class Resident extends Model
             'admission_date' => 'date',
             'discharge_date' => 'date',
             'address' => 'encrypted',
+            // Módulo Residencia
+            'primary_substance' => 'encrypted',
+            'admission_reason' => 'encrypted',
+            'discharge_reason' => 'encrypted',
+            'monthly_fee' => 'decimal:2',
+            'program_weeks' => 'integer',
         ];
     }
 
@@ -56,7 +81,7 @@ class Resident extends Model
         return in_array($this->status, ['valoracion', 'tratamiento'], true);
     }
 
-    /** @param \Illuminate\Database\Eloquent\Builder<self> $query */
+    /** @param Builder<self> $query */
     public function scopeActive($query): void
     {
         $query->whereIn('status', ['valoracion', 'tratamiento']);
@@ -66,5 +91,86 @@ class Resident extends Model
     public function consents(): HasMany
     {
         return $this->hasMany(Consent::class);
+    }
+
+    // ---- Módulo Residencia (relaciones) ----
+
+    public const ADMISSION_TYPES = [
+        'voluntario' => 'Voluntario',
+        'familiar' => 'Referido por un familiar',
+        'institucion' => 'Canalizado por una institución',
+    ];
+
+    /** @return BelongsTo<ResidenceArea, $this> */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(ResidenceArea::class, 'residence_area_id');
+    }
+
+    /** @return BelongsTo<Bed, $this> */
+    public function bed(): BelongsTo
+    {
+        return $this->belongsTo(Bed::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function therapist(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'therapist_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function physician(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'physician_id');
+    }
+
+    /** @return HasMany<TreatmentPlanItem, $this> */
+    public function planItems(): HasMany
+    {
+        return $this->hasMany(TreatmentPlanItem::class);
+    }
+
+    /** @return HasMany<ClinicalSession, $this> */
+    public function clinicalSessions(): HasMany
+    {
+        return $this->hasMany(ClinicalSession::class);
+    }
+
+    /** @return HasMany<ResidentAppointment, $this> */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(ResidentAppointment::class);
+    }
+
+    /** @return HasMany<Prescription, $this> */
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class);
+    }
+
+    /**
+     * Personal asignado: terapeuta, médico responsable o responsable de un elemento
+     * activo del plan de tratamiento.
+     */
+    public function isAssignedTo(User $user): bool
+    {
+        if ($this->therapist_id === $user->id || $this->physician_id === $user->id) {
+            return true;
+        }
+
+        return $this->planItems()
+            ->where('responsible_id', $user->id)
+            ->where('status', '!=', 'concluida')
+            ->exists();
+    }
+
+    /** Semana actual del programa (1..program_weeks). */
+    public function programWeek(): int
+    {
+        $end = $this->discharge_date ?? now();
+        $days = (int) $this->admission_date->startOfDay()->diffInDays($end->startOfDay(), false);
+
+        return max(1, min($this->program_weeks ?: 12, intdiv(max(0, $days), 7) + 1));
     }
 }

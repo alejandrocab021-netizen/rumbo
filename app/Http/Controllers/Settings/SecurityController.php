@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -38,6 +39,7 @@ class SecurityController extends Controller
                     ->all()
                 : [],
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'warning' => $this->twoFactorWarning($request),
         ];
 
         if (Features::canManageTwoFactorAuthentication()) {
@@ -48,6 +50,30 @@ class SecurityController extends Controller
         }
 
         return Inertia::render('settings/security', $props);
+    }
+
+    /**
+     * Aviso para el usuario: el flash 'warning' (lo pone el middleware 2fa al redirigir)
+     * o, si la verificación en dos pasos es obligatoria para su rol y aún no la confirma,
+     * el mismo aviso (el flash se pierde si antes se pidió confirmar la contraseña).
+     */
+    private function twoFactorWarning(Request $request): ?string
+    {
+        $warning = $request->session()->get('warning');
+
+        if (is_string($warning) && $warning !== '') {
+            return $warning;
+        }
+
+        $user = $request->user();
+
+        if (config('rumbo.require_2fa')
+            && ($user->is_superadmin || $user->role()?->requiresTwoFactor())
+            && $user->two_factor_confirmed_at === null) {
+            return 'Activa la verificación en dos pasos para continuar.';
+        }
+
+        return null;
     }
 
     /**

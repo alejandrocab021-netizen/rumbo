@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -88,5 +91,63 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertTooManyRequests();
+    }
+
+    public function test_login_screen_shows_rumbo_brand_on_the_base_domain()
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('auth/login')
+                ->where('organization', null),
+            );
+    }
+
+    public function test_login_screen_shows_the_center_brand_on_its_subdomain()
+    {
+        config(['rumbo.base_domain' => 'rumbo.test']);
+
+        $organization = Organization::factory()->create([
+            'slug' => 'esperanza',
+            'name' => 'Centro Esperanza',
+            'short_name' => 'Esperanza',
+            'primary_color' => '#7c3aed',
+        ]);
+
+        $this->get('http://esperanza.rumbo.test/login')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('auth/login')
+                ->where('organization.id', $organization->id)
+                ->where('organization.short_name', 'Esperanza')
+                ->where('organization.primary_color', '#7c3aed'),
+            );
+    }
+
+    public function test_failed_login_message_is_in_spanish()
+    {
+        $user = User::factory()->create();
+
+        $this->from(route('login'))
+            ->post(route('login.store'), [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ])
+            ->assertSessionHasErrors(['email' => 'El correo o la contraseña no son correctos.']);
+    }
+
+    public function test_login_validation_errors_are_in_spanish()
+    {
+        $this->from(route('login'))
+            ->post(route('login.store'), ['email' => '', 'password' => ''])
+            ->assertSessionHasErrors([
+                'email' => 'El campo correo es obligatorio.',
+                'password' => 'El campo contraseña es obligatorio.',
+            ]);
+    }
+
+    public function test_registration_is_disabled()
+    {
+        $this->assertFalse(Route::has('register'));
     }
 }

@@ -13,8 +13,7 @@ Route::middleware(['auth', 'tenant:optional'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'tenant:optional'])->group(function () {
-    Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
+    // Sin ruta para eliminar la propia cuenta: en un sistema clínico las bajas las hace la administración.
     Route::get('settings/security', [SecurityController::class, 'edit'])
         ->middleware(RequirePassword::class)
         ->name('security.edit');
