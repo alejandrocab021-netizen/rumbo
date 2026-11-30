@@ -22,4 +22,14 @@ Route::middleware(['auth', 'verified', 'tenant', '2fa'])->group(function () {
     }
 });
 
+/*
+| Páginas públicas por centro (sin sesión), p. ej. el aviso de privacidad.
+| Se cargan de routes/public/<modulo>.php.
+*/
+Route::middleware(['tenant:optional'])->group(function () {
+    foreach (glob(__DIR__.'/public/*.php') ?: [] as $publicRoutes) {
+        require $publicRoutes;
+    }
+});
+
 require __DIR__.'/settings.php';
