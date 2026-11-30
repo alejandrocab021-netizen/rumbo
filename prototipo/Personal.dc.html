@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Personal y voluntarios</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1D2B2E;background:#F4F6F2}
+a{text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid #1F5F5B;outline-offset:2px}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:960px;background:#F4F6F2">
+<nav aria-label="Principal" style="flex:0 0 256px;width:256px;box-sizing:border-box;background:#FFFFFF;border-right:1px solid #E2E7E1;padding:24px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:12px;padding:0 8px 4px">
+<div style="width:40px;height:40px;border-radius:12px;background:#1F5F5B;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:20px;font-weight:600">S</div>
+<div style="display:flex;flex-direction:column"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:#1D2B2E">El Shaddai</span><span style="font-size:12px;color:#5A6A6E">Sistema de gestión</span></div>
+</div>
+<div style="margin:12px 8px 16px;padding:10px 12px;background:#F4F6F2;border-radius:10px;font-size:12px;color:#5A6A6E;line-height:1.4">Centro de Vida para Alcohólicos y Drogadictos El Shaddai, A.C.</div>
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+<a href="Residentes.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.4 3.5 5.6"/></svg>Residentes</a>
+<a href="Finanzas.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Finanzas</a>
+<a href="Personal.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:#E3EFEC;color:#174744;font-size:15px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Personal y voluntarios</a>
+<a href="Privacidad.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Privacidad y datos</a>
+<a href="Configuracion.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configuración</a>
+<div style="flex:1"></div>
+<a href="Login.dc.html" style="display:flex;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid #E2E7E1;margin-top:12px;color:#1D2B2E">
+<div style="width:36px;height:36px;border-radius:50%;background:#F8EEDF;color:#7A4E16;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">AD</div>
+<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Administración</span><span style="font-size:12px;color:#5A6A6E">Consejo Directivo</span></div>
+</a>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:24px">
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<span style="font-size:13px;color:#5A6A6E">Equipo del centro</span>
+<h1 style="margin:0;font-family:Fraunces,serif;font-size:32px;font-weight:600;color:#1D2B2E">Personal y voluntarios</h1>
+</div>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<span style="font-size:12px;color:#7A4E16;background:#F8EEDF;padding:6px 10px;border-radius:999px;font-weight:500">Datos de ejemplo</span>
+<a href="Colaborador.dc.html" style="background:#1F5F5B;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:600">{{addLabel}}</a>
+</div>
+</header>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section aria-label="Lista" style="flex:2 1 520px;min-width:0;background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div role="tablist" aria-label="Equipo" style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="overflow-x:auto">
+<div style="min-width:560px">
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:16px;padding:10px 0;font-size:12px;font-weight:600;color:#5A6A6E;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid #E2E7E1"><span>{{h1}}</span><span>{{h2}}</span><span>{{h3}}</span><span>{{h4}}</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:16px;padding:14px 0;border-bottom:1px solid #EEF1EC;align-items:center;font-size:14px">
+<div style="display:flex;align-items:center;gap:12px"><div style="width:34px;height:34px;border-radius:50%;background:#E3EFEC;color:#174744;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none">{{r.ini}}</div><span style="font-weight:600">{{r.name}}</span></div>
+<span>{{r.c2}}</span>
+<span>{{r.c3}}</span>
+<span><span style="background:{{r.bg}};color:{{r.fg}};padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600">{{r.c4}}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section aria-label="Eventos" style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Cursos y eventos</h2>
+<div style="display:flex;gap:14px;align-items:center"><div style="width:48px;height:52px;border-radius:10px;background:#E3EFEC;color:#174744;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none"><span style="font-size:11px;font-weight:600">DIC</span><span style="font-family:Fraunces,serif;font-size:20px;font-weight:600">04</span></div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Taller de prevención de recaídas</span><span style="font-size:13px;color:#5A6A6E">Salón de usos múltiples · 18 inscritos</span></div></div>
+<div style="display:flex;gap:14px;align-items:center"><div style="width:48px;height:52px;border-radius:10px;background:#E3EFEC;color:#174744;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none"><span style="font-size:11px;font-weight:600">DIC</span><span style="font-family:Fraunces,serif;font-size:20px;font-weight:600">11</span></div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Plática para familias</span><span style="font-size:13px;color:#5A6A6E">Sábado 10:00 · 12 inscritos</span></div></div>
+<div style="display:flex;gap:14px;align-items:center"><div style="width:48px;height:52px;border-radius:10px;background:#F8EEDF;color:#7A4E16;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none"><span style="font-size:11px;font-weight:600">DIC</span><span style="font-family:Fraunces,serif;font-size:20px;font-weight:600">18</span></div><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Jornada de voluntariado</span><span style="font-size:13px;color:#5A6A6E">Convocatoria abierta</span></div></div>
+</section>
+<section aria-label="Convenios" style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Convenios de colaboración</h2>
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Fundación aliada</span><span style="font-size:13px;color:#5A6A6E">Vence el 15 dic 2026</span></div><span style="background:#F8EEDF;color:#7A4E16;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600">Por vencer</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Clínica de salud municipal</span><span style="font-size:13px;color:#5A6A6E">Vence el 30 jun 2027</span></div><span style="background:#E2F1E8;color:#1F6B45;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600">Vigente</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Universidad (prácticas)</span><span style="font-size:13px;color:#5A6A6E">Vence el 31 ago 2027</span></div><span style="background:#E2F1E8;color:#1F6B45;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600">Vigente</span></div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const tab = (this.state && this.state.tab) || 'personal';
+const ok = ['#E2F1E8', '#1F6B45'];
+const warn = ['#F8EEDF', '#7A4E16'];
+const personal = [
+['MT', 'Mariana Torres', 'Psicóloga', 'Clínica', 'Activa', ok],
+['JR', 'Jorge Ramos', 'Terapeuta de grupo', 'Clínica', 'Activo', ok],
+['LH', 'Luis Herrera', 'Médico', 'Clínica', 'Activo', ok],
+['LV', 'Laura Vega', 'Trabajo social', 'Clínica', 'Activa', ok],
+['PN', 'Patricia Núñez', 'Administración', 'Administrativa', 'Activa', ok],
+['EC', 'Elena Cruz', 'Cocina', 'Servicios', 'Activa', ok],
+['RS', 'Ricardo Soto', 'Mantenimiento', 'Servicios', 'Baja en revisión', warn],
+['HD', 'Héctor Díaz', 'Vigilancia', 'Servicios', 'Activo', ok]
+];
+const voluntarios = [
+['AP', 'Andrea P.', 'Pláticas de apoyo', '12 h este mes', 'Activa', ok],
+['TR', 'Tomás R.', 'Talleres de oficios', '8 h este mes', 'Activo', ok],
+['GL', 'Gabriela L.', 'Acompañamiento', '16 h este mes', 'Activa', ok],
+['IS', 'Iván S.', 'Mantenimiento', '6 h este mes', 'Nuevo', warn],
+['DM', 'Daniela M.', 'Cocina comunitaria', '10 h este mes', 'Activa', ok]
+];
+const isP = tab === 'personal';
+const src = isP ? personal : voluntarios;
+const rows = src.map((r) => ({ ini: r[0], name: r[1], c2: r[2], c3: r[3], c4: r[4], bg: r[5][0], fg: r[5][1] }));
+const defs = [['personal', 'Personal · 8'], ['voluntarios', 'Voluntarios · 5']];
+const tabs = defs.map(([id, label]) => ({
+label,
+style: tab === id
+? 'background:#E3EFEC;color:#174744;border:1px solid #E3EFEC;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600'
+: 'background:transparent;color:#3D4F53;border:1px solid #CBD3CB;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500',
+pick: () => this.setState({ tab: id })
+}));
+return {
+tabs, rows,
+addLabel: isP ? 'Nuevo colaborador' : 'Nuevo voluntario',
+h1: isP ? 'Colaborador' : 'Voluntario',
+h2: isP ? 'Puesto' : 'Actividad',
+h3: isP ? 'Área' : 'Horas',
+h4: 'Estatus'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Formulario de nuevo ingreso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1D2B2E;background:#F4F6F2}
+a{text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1F5F5B;outline-offset:2px}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:1720px;background:#F4F6F2">
+<nav aria-label="Principal" style="flex:0 0 256px;width:256px;box-sizing:border-box;background:#FFFFFF;border-right:1px solid #E2E7E1;padding:24px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:12px;padding:0 8px 4px">
+<div style="width:40px;height:40px;border-radius:12px;background:#1F5F5B;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:20px;font-weight:600">S</div>
+<div style="display:flex;flex-direction:column"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:#1D2B2E">El Shaddai</span><span style="font-size:12px;color:#5A6A6E">Sistema de gestión</span></div>
+</div>
+<div style="margin:12px 8px 16px;padding:10px 12px;background:#F4F6F2;border-radius:10px;font-size:12px;color:#5A6A6E;line-height:1.4">Centro de Vida para Alcohólicos y Drogadictos El Shaddai, A.C.</div>
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+<a href="Residentes.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:#E3EFEC;color:#174744;font-size:15px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.4 3.5 5.6"/></svg>Residentes</a>
+<a href="Finanzas.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Finanzas</a>
+<a href="Personal.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Personal y voluntarios</a>
+<a href="Privacidad.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Privacidad y datos</a>
+<a href="Configuracion.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configuración</a>
+<div style="flex:1"></div>
+<a href="Login.dc.html" style="display:flex;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid #E2E7E1;margin-top:12px;color:#1D2B2E">
+<div style="width:36px;height:36px;border-radius:50%;background:#F8EEDF;color:#7A4E16;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">AD</div>
+<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Administración</span><span style="font-size:12px;color:#5A6A6E">Consejo Directivo</span></div>
+</a>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:24px;max-width:960px">
+<div style="font-size:14px;color:#5A6A6E"><a href="Residentes.dc.html" style="color:#1F5F5B;font-weight:600">Residentes</a> / Nuevo ingreso</div>
+<header style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:Fraunces,serif;font-size:32px;font-weight:600">Nuevo ingreso</h1>
+<span style="font-size:14px;color:#5A6A6E">Los campos con asterisco son obligatorios. Los datos de salud son sensibles y solo los ve el personal asignado.</span>
+</header>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#E2F1E8;border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span style="font-size:15px;color:#174F33"><strong>Ingreso registrado.</strong> Se creó el expediente con el folio R-023.</span><a href="Expediente.dc.html" style="color:#1F6B45;font-weight:600;font-size:14px">Abrir expediente</a></div>
+</sc-if>
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Datos personales</h2>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="nom" style="font-size:14px;font-weight:600">Nombre(s) *</label><input id="nom" type="text" value="{{nombre}}" onInput="{{onNombre}}" style="{{sNombre}}"><sc-if value="{{eNombre}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8F3B28">Escribe el nombre del residente.</span></sc-if></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ape" style="font-size:14px;font-weight:600">Apellidos *</label><input id="ape" type="text" value="{{apellidos}}" onInput="{{onApellidos}}" style="{{sApellidos}}"><sc-if value="{{eApellidos}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8F3B28">Escribe los apellidos.</span></sc-if></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="nac" style="font-size:14px;font-weight:600">Fecha de nacimiento</label><input id="nac" type="date" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="sex" style="font-size:14px;font-weight:600">Sexo</label><select id="sex" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Masculino</option><option>Femenino</option></select></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="tel" style="font-size:14px;font-weight:600">Teléfono</label><input id="tel" type="tel" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="dom" style="font-size:14px;font-weight:600">Domicilio</label><input id="dom" type="text" placeholder="Calle, número, colonia, ciudad" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+</section>
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Datos del ingreso</h2>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="tip" style="font-size:14px;font-weight:600">Tipo de ingreso</label><select id="tip" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Voluntario</option><option>Referido por un familiar</option><option>Canalizado por una institución</option></select></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="fin" style="font-size:14px;font-weight:600">Fecha de ingreso</label><input id="fin" type="date" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="are" style="font-size:14px;font-weight:600">Área y cama</label><select id="are" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Valoración y desintoxicación · cama 4</option><option>Área de hombres · cama 3</option><option>Área de mujeres · cama 5</option></select></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="sus" style="font-size:14px;font-weight:600">Sustancia principal de consumo</label><select id="sus" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Alcohol</option><option>Cannabis</option><option>Estimulantes</option><option>Opioides</option><option>Otra o varias</option></select></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ter" style="font-size:14px;font-weight:600">Terapeuta asignado</label><select id="ter" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Mariana Torres</option><option>Jorge Ramos</option></select></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="cuo" style="font-size:14px;font-weight:600">Cuota de recuperación mensual</label><input id="cuo" type="number" placeholder="$0.00" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="obs" style="font-size:14px;font-weight:600">Motivo de ingreso y observaciones</label><textarea id="obs" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;min-height:110px;resize:vertical;background:#fff;color:#1D2B2E"></textarea></div>
+</section>
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Familiar designado</h2>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="fnm" style="font-size:14px;font-weight:600">Nombre completo</label><input id="fnm" type="text" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="fpa" style="font-size:14px;font-weight:600">Parentesco</label><input id="fpa" type="text" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="fte" style="font-size:14px;font-weight:600">Teléfono</label><input id="fte" type="tel" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+</div>
+</section>
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:18px;font-weight:600">Aviso de privacidad y consentimientos</h2><span style="font-size:14px;color:#5A6A6E">El tratamiento de datos de salud requiere consentimiento expreso y por escrito.</span></div>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5"><input type="checkbox" checked="{{c1}}" onChange="{{tc1}}" style="width:20px;height:20px;margin:0;flex:none"><span>Se entregó y explicó el aviso de privacidad versión 2026-1. *</span></label>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5"><input type="checkbox" checked="{{c2}}" onChange="{{tc2}}" style="width:20px;height:20px;margin:0;flex:none"><span>El titular o su representante legal consiente por escrito el tratamiento de sus datos sensibles de salud. *</span></label>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5"><input type="checkbox" style="width:20px;height:20px;margin:0;flex:none"><span>Acepta las finalidades voluntarias: seguimiento con su familiar, eventos, estadísticas sin datos que lo identifiquen y comunicaciones de donativos.</span></label>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5"><input type="checkbox" style="width:20px;height:20px;margin:0;flex:none"><span>Autoriza compartir información con el familiar designado.</span></label>
+<sc-if value="{{eConsent}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8F3B28">Marca los dos consentimientos obligatorios para continuar.</span></sc-if>
+<div style="border:2px dashed #CBD3CB;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Firma del titular o su representante legal</span><span style="font-size:13px;color:#5A6A6E">Adjunta la firma autógrafa escaneada o fírmala en pantalla</span></div><a href="Ingreso.dc.html" style="background:#fff;color:#1F5F5B;border:1px solid #1F5F5B;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600">Adjuntar firma</a></div>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end">
+<a href="Residentes.dc.html" style="background:#fff;color:#3D4F53;border:1px solid #CBD3CB;padding:12px 22px;border-radius:10px;font-size:15px;font-weight:600">Cancelar</a>
+<button type="button" onClick="{{submit}}" style="background:#1F5F5B;color:#fff;border:0;padding:13px 24px;border-radius:10px;font-size:15px;font-weight:600">Guardar ingreso</button>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const att = !!s.attempt;
+const nombre = s.nombre || '';
+const apellidos = s.apellidos || '';
+const base = 'padding:12px 14px;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E;border:1px solid ';
+const eNombre = att && !nombre.trim();
+const eApellidos = att && !apellidos.trim();
+return {
+nombre, apellidos, c1: !!s.c1, c2: !!s.c2,
+eNombre, eApellidos,
+eConsent: att && !(s.c1 && s.c2),
+sNombre: base + (eNombre ? '#B4533C' : '#CBD3CB'),
+sApellidos: base + (eApellidos ? '#B4533C' : '#CBD3CB'),
+done: !!s.done,
+onNombre: (e) => this.setState({ nombre: e.target.value }),
+onApellidos: (e) => this.setState({ apellidos: e.target.value }),
+tc1: () => this.setState({ c1: !(this.state && this.state.c1) }),
+tc2: () => this.setState({ c2: !(this.state && this.state.c2) }),
+submit: () => {
+const t = this.state || {};
+const ok = !!((t.nombre || '').trim() && (t.apellidos || '').trim() && t.c1 && t.c2);
+this.setState({ attempt: true, done: ok });
+}
+};
+}
+}
+</script>
+</body>
+</html>

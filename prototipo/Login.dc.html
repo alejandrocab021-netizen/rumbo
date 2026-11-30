@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Acceso al sistema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1D2B2E;background:#F4F6F2}
+a{text-decoration:none}
+a:focus-visible,input:focus-visible{outline:2px solid #1F5F5B;outline-offset:2px}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:760px;background:#F4F6F2">
+<section style="flex:1 1 420px;min-width:0;box-sizing:border-box;background:#E3EFEC;padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:44px;height:44px;border-radius:12px;background:#1F5F5B;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:22px;font-weight:600">S</div>
+<div style="display:flex;flex-direction:column"><span style="font-family:Fraunces,serif;font-size:20px;font-weight:600;color:#174744">El Shaddai</span><span style="font-size:13px;color:#3D4F53">Sistema de gestión</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;max-width:460px">
+<h1 style="margin:0;font-family:Fraunces,serif;font-size:42px;line-height:1.15;font-weight:600;color:#174744">Un lugar ordenado para cuidar mejor a las personas</h1>
+<p style="margin:0;font-size:17px;line-height:1.6;color:#2F4246">Expedientes, finanzas y equipo en un solo sistema, con la privacidad de cada residente protegida.</p>
+</div>
+<span style="font-size:13px;color:#3D4F53">Centro de Vida para Alcohólicos y Drogadictos El Shaddai, A.C.</span>
+</section>
+<section style="flex:1 1 420px;min-width:0;box-sizing:border-box;padding:64px 56px;display:flex;align-items:center;justify-content:center">
+<form style="width:100%;max-width:380px;background:#fff;border:1px solid #E2E7E1;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-family:Fraunces,serif;font-size:26px;font-weight:600">Iniciar sesión</h2><span style="font-size:14px;color:#5A6A6E">Entra con tu cuenta del centro</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="usr" style="font-size:14px;font-weight:600">Correo</label><input id="usr" type="email" placeholder="nombre@centro.org" style="padding:13px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%"></div>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="pwd" style="font-size:14px;font-weight:600">Contraseña</label><input id="pwd" type="password" placeholder="Tu contraseña" style="padding:13px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%"></div>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="cod" style="font-size:14px;font-weight:600">Código de verificación</label><input id="cod" type="text" inputmode="numeric" placeholder="6 dígitos" style="padding:13px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%"><span style="font-size:12px;color:#5A6A6E">Verificación en dos pasos para proteger los expedientes.</span></div>
+<a href="Main.dc.html" style="background:#1F5F5B;color:#fff;text-align:center;padding:14px 20px;border-radius:10px;font-size:15px;font-weight:600">Entrar</a>
+<a href="Login.dc.html" style="text-align:center;color:#1F5F5B;font-size:14px;font-weight:600">Olvidé mi contraseña</a>
+</form>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

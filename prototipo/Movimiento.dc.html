@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Formulario de movimiento financiero</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1D2B2E;background:#F4F6F2}
+a{text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1F5F5B;outline-offset:2px}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:1100px;background:#F4F6F2">
+<nav aria-label="Principal" style="flex:0 0 256px;width:256px;box-sizing:border-box;background:#FFFFFF;border-right:1px solid #E2E7E1;padding:24px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:12px;padding:0 8px 4px">
+<div style="width:40px;height:40px;border-radius:12px;background:#1F5F5B;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:20px;font-weight:600">S</div>
+<div style="display:flex;flex-direction:column"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:#1D2B2E">El Shaddai</span><span style="font-size:12px;color:#5A6A6E">Sistema de gestión</span></div>
+</div>
+<div style="margin:12px 8px 16px;padding:10px 12px;background:#F4F6F2;border-radius:10px;font-size:12px;color:#5A6A6E;line-height:1.4">Centro de Vida para Alcohólicos y Drogadictos El Shaddai, A.C.</div>
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+<a href="Residentes.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.4 3.5 5.6"/></svg>Residentes</a>
+<a href="Finanzas.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:#E3EFEC;color:#174744;font-size:15px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Finanzas</a>
+<a href="Personal.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Personal y voluntarios</a>
+<a href="Privacidad.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Privacidad y datos</a>
+<a href="Configuracion.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configuración</a>
+<div style="flex:1"></div>
+<a href="Login.dc.html" style="display:flex;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid #E2E7E1;margin-top:12px;color:#1D2B2E">
+<div style="width:36px;height:36px;border-radius:50%;background:#F8EEDF;color:#7A4E16;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">AD</div>
+<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Administración</span><span style="font-size:12px;color:#5A6A6E">Consejo Directivo</span></div>
+</a>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:24px;max-width:960px">
+<div style="font-size:14px;color:#5A6A6E"><a href="Finanzas.dc.html" style="color:#1F5F5B;font-weight:600">Finanzas</a> / Registrar movimiento</div>
+<header style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:Fraunces,serif;font-size:32px;font-weight:600">Registrar movimiento</h1>
+<span style="font-size:14px;color:#5A6A6E">El movimiento se suma al mes abierto. Los meses cerrados no se pueden editar.</span>
+</header>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#E2F1E8;border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span style="font-size:15px;color:#174F33"><strong>Movimiento registrado.</strong> {{doneNote}}</span><a href="Finanzas.dc.html" style="color:#1F6B45;font-weight:600;font-size:14px">Volver a Finanzas</a></div>
+</sc-if>
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">Tipo de movimiento</span>
+<div role="group" aria-label="Tipo de movimiento" style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" onClick="{{pickIngreso}}" style="{{sIngreso}}">Ingreso</button>
+<button type="button" onClick="{{pickEgreso}}" style="{{sEgreso}}">Egreso</button>
+</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="mon" style="font-size:14px;font-weight:600">Monto (MXN) *</label><input id="mon" type="number" placeholder="$0.00" value="{{monto}}" onInput="{{onMonto}}" style="{{sMonto}}"><sc-if value="{{eMonto}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8F3B28">Escribe un monto mayor a cero.</span></sc-if></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="fec" style="font-size:14px;font-weight:600">Fecha</label><input id="fec" type="date" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="cat" style="font-size:14px;font-weight:600">Categoría</label><select id="cat" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><sc-for list="{{cats}}" as="c" hint-placeholder-count="4"><option>{{c.label}}</option></sc-for></select></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="con" style="font-size:14px;font-weight:600">Concepto *</label><input id="con" type="text" placeholder="Describe el movimiento" value="{{concepto}}" onInput="{{onConcepto}}" style="{{sConcepto}}"><sc-if value="{{eConcepto}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8F3B28">Escribe el concepto.</span></sc-if></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="par" style="font-size:14px;font-weight:600">{{partyLabel}}</label><input id="par" type="text" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="cmp" style="font-size:14px;font-weight:600">Comprobante</label><select id="cmp" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><sc-for list="{{comps}}" as="c" hint-placeholder-count="3"><option>{{c.label}}</option></sc-for></select></div>
+</div>
+<div style="border:2px dashed #CBD3CB;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Adjuntar comprobante</span><span style="font-size:13px;color:#5A6A6E">Foto o PDF de la factura, nota o recibo</span></div><a href="Movimiento.dc.html" style="background:#fff;color:#1F5F5B;border:1px solid #1F5F5B;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600">Elegir archivo</a></div>
+<sc-if value="{{isIngreso}}" hint-placeholder-val="{{ true }}">
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5"><input type="checkbox" checked="{{recibo}}" onChange="{{toggleRecibo}}" style="width:20px;height:20px;margin:0;flex:none"><span>Emitir recibo simple de donativo. No es comprobante fiscal; la A.C. emite aparte sus recibos o facturas deducibles.</span></label>
+</sc-if>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end">
+<a href="Finanzas.dc.html" style="background:#fff;color:#3D4F53;border:1px solid #CBD3CB;padding:12px 22px;border-radius:10px;font-size:15px;font-weight:600">Cancelar</a>
+<button type="button" onClick="{{submit}}" style="background:#1F5F5B;color:#fff;border:0;padding:13px 24px;border-radius:10px;font-size:15px;font-weight:600">Guardar movimiento</button>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const tipo = s.tipo || 'ingreso';
+const isIngreso = tipo === 'ingreso';
+const att = !!s.attempt;
+const monto = s.monto || '';
+const concepto = s.concepto || '';
+const eMonto = att && !(parseFloat(monto) > 0);
+const eConcepto = att && !concepto.trim();
+const recibo = s.recibo === undefined ? true : !!s.recibo;
+const base = 'padding:12px 14px;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E;border:1px solid ';
+const on = 'background:#1F5F5B;color:#fff;border:1px solid #1F5F5B;padding:10px 22px;border-radius:10px;font-size:15px;font-weight:600';
+const off = 'background:#fff;color:#3D4F53;border:1px solid #CBD3CB;padding:10px 22px;border-radius:10px;font-size:15px;font-weight:500';
+const cats = (isIngreso ? ['Donativos', 'Cuotas de recuperación', 'Aportaciones', 'Convenios'] : ['Nómina', 'Alimentos', 'Medicamentos', 'Servicios', 'Mantenimiento']).map((label) => ({ label }));
+const comps = (isIngreso ? ['Recibo simple', 'Sin comprobante'] : ['Factura', 'Nota de compra', 'Recibo de nómina', 'Sin comprobante']).map((label) => ({ label }));
+return {
+isIngreso, cats, comps, monto, concepto, eMonto, eConcepto, recibo,
+partyLabel: isIngreso ? 'Donante' : 'Proveedor o beneficiario',
+sIngreso: isIngreso ? on : off,
+sEgreso: isIngreso ? off : on,
+sMonto: base + (eMonto ? '#B4533C' : '#CBD3CB'),
+sConcepto: base + (eConcepto ? '#B4533C' : '#CBD3CB'),
+done: !!s.done,
+doneNote: isIngreso && recibo ? 'Se generó el recibo simple No. 0042.' : 'Se agregó al mes abierto.',
+pickIngreso: () => this.setState({ tipo: 'ingreso' }),
+pickEgreso: () => this.setState({ tipo: 'egreso' }),
+onMonto: (e) => this.setState({ monto: e.target.value }),
+onConcepto: (e) => this.setState({ concepto: e.target.value }),
+toggleRecibo: () => { const t = this.state || {}; const cur = t.recibo === undefined ? true : !!t.recibo; this.setState({ recibo: !cur }); },
+submit: () => {
+const t = this.state || {};
+const ok = parseFloat(t.monto) > 0 && (t.concepto || '').trim().length > 0;
+this.setState({ attempt: true, done: !!ok });
+}
+};
+}
+}
+</script>
+</body>
+</html>

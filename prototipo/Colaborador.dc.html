@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Formulario de alta de colaborador o voluntario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1D2B2E;background:#F4F6F2}
+a{text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1F5F5B;outline-offset:2px}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:1040px;background:#F4F6F2">
+<nav aria-label="Principal" style="flex:0 0 256px;width:256px;box-sizing:border-box;background:#FFFFFF;border-right:1px solid #E2E7E1;padding:24px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:12px;padding:0 8px 4px">
+<div style="width:40px;height:40px;border-radius:12px;background:#1F5F5B;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:20px;font-weight:600">S</div>
+<div style="display:flex;flex-direction:column"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:#1D2B2E">El Shaddai</span><span style="font-size:12px;color:#5A6A6E">Sistema de gestión</span></div>
+</div>
+<div style="margin:12px 8px 16px;padding:10px 12px;background:#F4F6F2;border-radius:10px;font-size:12px;color:#5A6A6E;line-height:1.4">Centro de Vida para Alcohólicos y Drogadictos El Shaddai, A.C.</div>
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+<a href="Residentes.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.4 3.5 5.6"/></svg>Residentes</a>
+<a href="Finanzas.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Finanzas</a>
+<a href="Personal.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:#E3EFEC;color:#174744;font-size:15px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Personal y voluntarios</a>
+<a href="Privacidad.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Privacidad y datos</a>
+<a href="Configuracion.dc.html" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#3D4F53;font-size:15px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configuración</a>
+<div style="flex:1"></div>
+<a href="Login.dc.html" style="display:flex;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid #E2E7E1;margin-top:12px;color:#1D2B2E">
+<div style="width:36px;height:36px;border-radius:50%;background:#F8EEDF;color:#7A4E16;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">AD</div>
+<div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Administración</span><span style="font-size:12px;color:#5A6A6E">Consejo Directivo</span></div>
+</a>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:24px;max-width:960px">
+<div style="font-size:14px;color:#5A6A6E"><a href="Personal.dc.html" style="color:#1F5F5B;font-weight:600">Personal y voluntarios</a> / Nueva alta</div>
+<header style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:Fraunces,serif;font-size:32px;font-weight:600">{{title}}</h1>
+<span style="font-size:14px;color:#5A6A6E">Los campos con asterisco son obligatorios.</span>
+</header>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#E2F1E8;border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span style="font-size:15px;color:#174F33"><strong>Alta registrada.</strong> {{doneNote}}</span><a href="Personal.dc.html" style="color:#1F6B45;font-weight:600;font-size:14px">Volver al listado</a></div>
+</sc-if>
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">Tipo de alta</span>
+<div role="group" aria-label="Tipo de alta" style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" onClick="{{pickColab}}" style="{{sColab}}">Colaborador</button>
+<button type="button" onClick="{{pickVol}}" style="{{sVol}}">Voluntario</button>
+</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="nom" style="font-size:14px;font-weight:600">Nombre completo *</label><input id="nom" type="text" value="{{nombre}}" onInput="{{onNombre}}" style="{{sNombre}}"><sc-if value="{{eNombre}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8F3B28">Escribe el nombre completo.</span></sc-if></div>
+<div style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="tel" style="font-size:14px;font-weight:600">Teléfono</label><input id="tel" type="tel" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="cor" style="font-size:14px;font-weight:600">Correo</label><input id="cor" type="email" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+</div>
+</section>
+<sc-if value="{{isColab}}" hint-placeholder-val="{{ true }}">
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Datos del puesto</h2>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="pue" style="font-size:14px;font-weight:600">Puesto *</label><input id="pue" type="text" placeholder="Por ejemplo, psicóloga" value="{{puesto}}" onInput="{{onPuesto}}" style="{{sPuesto}}"><sc-if value="{{ePuesto}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8F3B28">Escribe el puesto.</span></sc-if></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="are" style="font-size:14px;font-weight:600">Área</label><select id="are" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Clínica</option><option>Administrativa</option><option>Servicios</option></select></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="fin" style="font-size:14px;font-weight:600">Fecha de ingreso</label><input id="fin" type="date" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="con" style="font-size:14px;font-weight:600">Tipo de contratación</label><select id="con" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Tiempo completo</option><option>Medio tiempo</option><option>Por honorarios</option></select></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="rol" style="font-size:14px;font-weight:600">Acceso al sistema</label><select id="rol" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Terapeuta (expedientes asignados)</option><option>Médico (expedientes y medicación)</option><option>Administrativo (altas y cobros)</option><option>Sin acceso</option></select></div>
+</div>
+<div style="background:#F4F6F2;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.5;color:#3D4F53">La contratación la designa el Consejo Directivo. La baja de un colaborador requiere la aprobación del Comité de Vigilancia.</div>
+</section>
+</sc-if>
+<sc-if value="{{isVol}}" hint-placeholder-val="{{ false }}">
+<section style="background:#fff;border:1px solid #E2E7E1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Datos del voluntariado</h2>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="act" style="font-size:14px;font-weight:600">Actividad</label><select id="act" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"><option>Pláticas de apoyo</option><option>Talleres de oficios</option><option>Acompañamiento</option><option>Cocina comunitaria</option><option>Mantenimiento</option></select></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="hrs" style="font-size:14px;font-weight:600">Horas comprometidas al mes</label><input id="hrs" type="number" placeholder="8" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+<div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px"><label for="ini" style="font-size:14px;font-weight:600">Fecha de inicio</label><input id="ini" type="date" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="dis" style="font-size:14px;font-weight:600">Disponibilidad</label><textarea id="dis" placeholder="Días y horarios en que puede participar" style="padding:12px 14px;border:1px solid #CBD3CB;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;min-height:90px;resize:vertical;background:#fff;color:#1D2B2E"></textarea></div>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5"><input type="checkbox" style="width:20px;height:20px;margin:0;flex:none"><span>Se explicó el compromiso de confidencialidad sobre lo que conozca de los residentes.</span></label>
+</section>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end">
+<a href="Personal.dc.html" style="background:#fff;color:#3D4F53;border:1px solid #CBD3CB;padding:12px 22px;border-radius:10px;font-size:15px;font-weight:600">Cancelar</a>
+<button type="button" onClick="{{submit}}" style="background:#1F5F5B;color:#fff;border:0;padding:13px 24px;border-radius:10px;font-size:15px;font-weight:600">Guardar alta</button>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const tipo = s.tipo || 'colab';
+const isColab = tipo === 'colab';
+const att = !!s.attempt;
+const nombre = s.nombre || '';
+const puesto = s.puesto || '';
+const eNombre = att && !nombre.trim();
+const ePuesto = att && isColab && !puesto.trim();
+const base = 'padding:12px 14px;border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box;width:100%;background:#fff;color:#1D2B2E;border:1px solid ';
+const on = 'background:#1F5F5B;color:#fff;border:1px solid #1F5F5B;padding:10px 22px;border-radius:10px;font-size:15px;font-weight:600';
+const off = 'background:#fff;color:#3D4F53;border:1px solid #CBD3CB;padding:10px 22px;border-radius:10px;font-size:15px;font-weight:500';
+return {
+isColab, isVol: !isColab, nombre, puesto, eNombre, ePuesto,
+title: isColab ? 'Nuevo colaborador' : 'Nuevo voluntario',
+sColab: isColab ? on : off,
+sVol: isColab ? off : on,
+sNombre: base + (eNombre ? '#B4533C' : '#CBD3CB'),
+sPuesto: base + (ePuesto ? '#B4533C' : '#CBD3CB'),
+done: !!s.done,
+doneNote: isColab ? 'El Consejo Directivo recibe el aviso de la nueva contratación.' : 'Quedó registrado en el padrón de voluntarios.',
+pickColab: () => this.setState({ tipo: 'colab' }),
+pickVol: () => this.setState({ tipo: 'vol' }),
+onNombre: (e) => this.setState({ nombre: e.target.value }),
+onPuesto: (e) => this.setState({ puesto: e.target.value }),
+submit: () => {
+const t = this.state || {};
+const isC = (t.tipo || 'colab') === 'colab';
+const ok = (t.nombre || '').trim().length > 0 && (!isC || (t.puesto || '').trim().length > 0);
+this.setState({ attempt: true, done: ok });
+}
+};
+}
+}
+</script>
+</body>
+</html>
