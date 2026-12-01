@@ -35,6 +35,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $family_phone
  * @property int $program_weeks
  * @property string|null $discharge_reason
+ * @property string|null $email
+ * @property string|null $curp
+ * @property string|null $photo_path
  */
 class Resident extends Model
 {
@@ -56,6 +59,8 @@ class Resident extends Model
             'admission_date' => 'date',
             'discharge_date' => 'date',
             'address' => 'encrypted',
+            'email' => 'encrypted',
+            'curp' => 'encrypted',
             // Módulo Residencia
             'primary_substance' => 'encrypted',
             'admission_reason' => 'encrypted',
@@ -64,6 +69,9 @@ class Resident extends Model
             'program_weeks' => 'integer',
         ];
     }
+
+    /** CURP mexicana (RENAPO): 18 caracteres con fecha, sexo (H, M o X) y entidad válidos. */
+    public const CURP_PATTERN = '/^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HMX](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/';
 
     public function fullName(): string
     {

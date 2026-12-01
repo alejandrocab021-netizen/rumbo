@@ -1,10 +1,12 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight, Paperclip } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import PageHeader from '@/components/page-header';
+import { PhotoCapture } from '@/components/residentes/photo-capture';
+import { SignaturePad } from '@/components/residentes/signature-pad';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -17,6 +19,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useObjectUrl } from '@/hooks/use-object-url';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -42,8 +45,11 @@ const STEPS = [
             'last_name',
             'birth_date',
             'sex',
+            'curp',
             'phone',
+            'email',
             'address',
+            'photo',
         ],
     },
     {
@@ -80,6 +86,12 @@ const STEPS = [
 
 const SUMMARY_STEP = STEPS.length - 1;
 
+/** Mismo patrón que Resident::CURP_PATTERN en el servidor. */
+const CURP_PATTERN =
+    /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HMX](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/;
+const PHONE_PATTERN = /^[0-9+()\s.-]{7,30}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /** Paso al que pertenece un error del servidor (p. ej. "purposes.foo" → consentimientos). */
 function stepOfField(field: string): number {
     const index = STEPS.findIndex((s) =>
@@ -97,8 +109,11 @@ export default function ResidentesCreate(props: Props) {
             last_name: '',
             birth_date: '',
             sex: '',
+            curp: '',
             phone: '',
+            email: '',
             address: '',
+            photo: null as File | null,
             admission_type: props.admissionTypes[0]?.value ?? 'voluntario',
             admission_date: props.today,
             status: 'valoracion',
@@ -140,6 +155,21 @@ export default function ResidentesCreate(props: Props) {
             if (data.birth_date && data.birth_date >= props.today) {
                 found.birth_date =
                     'La fecha de nacimiento debe ser anterior a hoy.';
+            }
+
+            if (data.curp && !CURP_PATTERN.test(data.curp)) {
+                found.curp =
+                    'La CURP no tiene un formato válido. Revisa los 18 caracteres.';
+            }
+
+            if (data.phone && !PHONE_PATTERN.test(data.phone.trim())) {
+                found.phone =
+                    'Escribe un teléfono válido: solo números, espacios, guiones o +.';
+            }
+
+            if (data.email && !EMAIL_PATTERN.test(data.email.trim())) {
+                found.email =
+                    'Escribe un correo válido, como nombre@correo.com.';
             }
         }
 
@@ -220,6 +250,7 @@ export default function ResidentesCreate(props: Props) {
         | 'last_name'
         | 'birth_date'
         | 'phone'
+        | 'email'
         | 'address'
         | 'admission_date'
         | 'monthly_fee'
@@ -313,11 +344,48 @@ export default function ResidentesCreate(props: Props) {
                                 </NativeSelect>
                             </FormField>
                             <FormField
+                                label="CURP"
+                                htmlFor="curp"
+                                error={errors.curp}
+                                hint="18 caracteres. Opcional si aún no se tiene."
+                            >
+                                <Input
+                                    id="curp"
+                                    name="curp"
+                                    value={data.curp}
+                                    maxLength={18}
+                                    autoComplete="off"
+                                    className="font-mono uppercase"
+                                    aria-invalid={
+                                        errors.curp ? true : undefined
+                                    }
+                                    onChange={(e) =>
+                                        setData(
+                                            'curp',
+                                            e.target.value
+                                                .toUpperCase()
+                                                .replace(/\s/g, ''),
+                                        )
+                                    }
+                                />
+                            </FormField>
+                            <FormField
                                 label="Teléfono"
                                 htmlFor="phone"
                                 error={errors.phone}
                             >
                                 <Input type="tel" {...text('phone')} />
+                            </FormField>
+                            <FormField
+                                label="Correo electrónico"
+                                htmlFor="email"
+                                error={errors.email}
+                            >
+                                <Input
+                                    type="email"
+                                    autoComplete="off"
+                                    {...text('email')}
+                                />
                             </FormField>
                             <FormField
                                 label="Domicilio"
@@ -327,6 +395,16 @@ export default function ResidentesCreate(props: Props) {
                                 <Input
                                     {...text('address')}
                                     placeholder="Calle, número, colonia, ciudad"
+                                />
+                            </FormField>
+                            <FormField
+                                label="Fotografía"
+                                className="md:col-span-2"
+                                error={errors.photo}
+                            >
+                                <PhotoCapture
+                                    value={data.photo}
+                                    onChange={(file) => setData('photo', file)}
                                 />
                             </FormField>
                         </CardContent>
@@ -655,35 +733,25 @@ export default function ResidentesCreate(props: Props) {
                             </ConsentRow>
                             <InputError message={consentError} />
 
-                            <div className="flex flex-col gap-3 rounded-lg border border-dashed p-4 md:flex-row md:items-center md:justify-between">
+                            <div className="grid gap-2 rounded-lg border p-4">
                                 <div>
                                     <p className="text-sm font-medium">
                                         Firma del titular o su representante
                                         legal
                                     </p>
                                     <p className="text-xs text-muted-foreground">
-                                        {data.signature
-                                            ? data.signature.name
-                                            : 'Adjunta la firma autógrafa escaneada (imagen o PDF, máx. 5 MB).'}
+                                        Firma en el recuadro con el mouse, el
+                                        dedo o un lápiz óptico, o sube la firma
+                                        escaneada (imagen o PDF, máx. 5 MB).
                                     </p>
-                                    <InputError message={errors.signature} />
                                 </div>
-                                <Button type="button" variant="outline" asChild>
-                                    <label className="cursor-pointer">
-                                        <Paperclip /> Adjuntar firma
-                                        <input
-                                            type="file"
-                                            className="sr-only"
-                                            accept=".png,.jpg,.jpeg,.pdf"
-                                            onChange={(e) =>
-                                                setData(
-                                                    'signature',
-                                                    e.target.files?.[0] ?? null,
-                                                )
-                                            }
-                                        />
-                                    </label>
-                                </Button>
+                                <SignaturePad
+                                    value={data.signature}
+                                    onChange={(file) =>
+                                        setData('signature', file)
+                                    }
+                                />
+                                <InputError message={errors.signature} />
                             </div>
                         </CardContent>
                     </Card>
@@ -717,11 +785,24 @@ export default function ResidentesCreate(props: Props) {
                                         ]
                                     }
                                 </SummaryItem>
+                                <SummaryItem label="CURP">
+                                    {data.curp}
+                                </SummaryItem>
                                 <SummaryItem label="Teléfono">
                                     {data.phone}
                                 </SummaryItem>
+                                <SummaryItem label="Correo electrónico">
+                                    {data.email}
+                                </SummaryItem>
                                 <SummaryItem label="Domicilio">
                                     {data.address}
+                                </SummaryItem>
+                                <SummaryItem label="Fotografía">
+                                    <FilePreview
+                                        file={data.photo}
+                                        empty="Sin fotografía"
+                                        alt="Fotografía del residente"
+                                    />
                                 </SummaryItem>
                             </SummarySection>
                             <SummarySection
@@ -814,7 +895,11 @@ export default function ResidentesCreate(props: Props) {
                                     {data.share_family ? 'Sí' : 'No'}
                                 </SummaryItem>
                                 <SummaryItem label="Firma">
-                                    {data.signature?.name ?? 'Sin adjuntar'}
+                                    <FilePreview
+                                        file={data.signature}
+                                        empty="Sin firma"
+                                        alt="Firma registrada"
+                                    />
                                 </SummaryItem>
                             </SummarySection>
                         </CardContent>
@@ -949,6 +1034,33 @@ function SummaryItem({
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="text-sm whitespace-pre-line">{children || '—'}</dd>
         </div>
+    );
+}
+
+/** Miniatura de una imagen elegida en el asistente, o el nombre si es PDF. */
+function FilePreview({
+    file,
+    empty,
+    alt,
+}: {
+    file: File | null;
+    empty: string;
+    alt: string;
+}) {
+    const url = useObjectUrl(file?.type.startsWith('image/') ? file : null);
+
+    if (!file) {
+        return empty;
+    }
+
+    return url ? (
+        <img
+            src={url}
+            alt={alt}
+            className="mt-1 h-20 rounded-md border bg-background object-contain"
+        />
+    ) : (
+        file.name
     );
 }
 

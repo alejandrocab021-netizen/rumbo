@@ -120,9 +120,17 @@ export default function ResidentesShow(props: Props) {
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="flex items-center gap-4">
-                        <span className="flex size-14 flex-none items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
-                            {initials(resident.full_name)}
-                        </span>
+                        {resident.has_photo ? (
+                            <img
+                                src={`/residentes/${resident.id}/foto`}
+                                alt={`Fotografía de ${resident.full_name}`}
+                                className="size-14 flex-none rounded-full border object-cover"
+                            />
+                        ) : (
+                            <span className="flex size-14 flex-none items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
+                                {initials(resident.full_name)}
+                            </span>
+                        )}
                         <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h1 className="text-2xl font-semibold tracking-tight">
@@ -312,7 +320,17 @@ function Summary({ resident, progress, can, appointments }: Props) {
                                 : null}
                         </Field>
                         <Field label="Sexo">{sexLabel(resident.sex)}</Field>
+                        <Field label="CURP">
+                            {resident.curp && (
+                                <span className="font-mono">
+                                    {resident.curp}
+                                </span>
+                            )}
+                        </Field>
                         <Field label="Teléfono">{resident.phone}</Field>
+                        <Field label="Correo electrónico">
+                            {resident.email}
+                        </Field>
                         <Field label="Domicilio">{resident.address}</Field>
                         <Field label="Sustancia principal">
                             {can.viewClinical ? (

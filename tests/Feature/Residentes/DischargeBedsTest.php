@@ -131,7 +131,7 @@ class DischargeBedsTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'exported')->where('subject_id', $resident->id)->exists());
 
         $html = view('pdf.residente-ficha', [
-            'org' => current_organization(), 'logo' => null, 'resident' => $resident->load('planItems', 'consents'),
+            'org' => current_organization(), 'logo' => null, 'photo' => null, 'resident' => $resident->load('planItems', 'consents'),
             'week' => 1, 'consents' => collect(), 'generatedAt' => now(), 'generatedBy' => 'Prueba',
         ])->render();
         $this->assertStringContainsString($resident->folio, $html);

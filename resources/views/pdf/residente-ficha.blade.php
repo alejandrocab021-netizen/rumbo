@@ -50,6 +50,9 @@
     </table>
 </div>
 
+@if ($photo)
+    <img src="{{ $photo }}" alt="" style="float: right; width: 84px; height: 84px; object-fit: cover; border: 1px solid #e5e7eb">
+@endif
 <h1>{{ $resident->fullName() }}</h1>
 <div class="muted">
     {{ \App\Models\Resident::STATUSES[$resident->status] ?? $resident->status }}
@@ -61,7 +64,9 @@
 <table class="data">
     <tr><td class="k">Fecha de nacimiento</td><td>{{ $resident->birth_date ? $resident->birth_date->translatedFormat('j \d\e F \d\e Y').' ('.$resident->birth_date->age.' años)' : '—' }}</td></tr>
     <tr><td class="k">Sexo</td><td>{{ ['M' => 'Masculino', 'F' => 'Femenino'][$resident->sex] ?? '—' }}</td></tr>
+    <tr><td class="k">CURP</td><td>{{ $resident->curp ?: '—' }}</td></tr>
     <tr><td class="k">Teléfono</td><td>{{ $resident->phone ?: '—' }}</td></tr>
+    <tr><td class="k">Correo electrónico</td><td>{{ $resident->email ?: '—' }}</td></tr>
     <tr><td class="k">Domicilio</td><td>{{ $resident->address ?: '—' }}</td></tr>
 </table>
 

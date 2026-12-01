@@ -29,6 +29,7 @@ Route::middleware('module:residencia')->prefix('residentes')->name('residentes.'
         Route::get('/', [ResidentController::class, 'show'])->name('show');
         Route::put('asignacion', [ResidentController::class, 'updateAssignment'])->name('assignment');
         Route::post('egreso', [ResidentController::class, 'discharge'])->name('discharge');
+        Route::get('foto', [ResidentController::class, 'photo'])->name('photo');
         Route::get('ficha', [ResidentController::class, 'sheet'])->name('sheet');
         Route::get('consentimientos/{consent}/firma', [ResidentController::class, 'signature'])->whereNumber('consent')->name('signature');
 

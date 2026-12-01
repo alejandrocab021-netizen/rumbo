@@ -136,12 +136,17 @@ class ResidentController extends Controller
         $therapistIds = $this->staff()->pluck('id')->all();
         $physicianIds = $this->staff([Role::Medico])->pluck('id')->all();
 
+        $request->merge(['curp' => strtoupper(trim((string) $request->input('curp'))) ?: null]);
+
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['required', 'string', 'max:120'],
             'birth_date' => ['nullable', 'date', 'before:today'],
             'sex' => ['nullable', Rule::in(['M', 'F'])],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s.-]{7,30}$/'],
+            'email' => ['nullable', 'string', 'email', 'max:160'],
+            'curp' => ['nullable', 'string', 'regex:'.Resident::CURP_PATTERN],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
             'address' => ['nullable', 'string', 'max:255'],
             'admission_type' => ['required', Rule::in(array_keys(Resident::ADMISSION_TYPES))],
             'admission_date' => ['required', 'date', 'before_or_equal:'.now()->addDays(7)->toDateString()],
@@ -168,10 +173,16 @@ class ResidentController extends Controller
             'consent_privacy.accepted' => 'Marca los dos consentimientos obligatorios para continuar.',
             'consent_sensitive.accepted' => 'Marca los dos consentimientos obligatorios para continuar.',
             'family_name.required_if' => 'Escribe el nombre del familiar con quien se compartirá la información.',
+            'phone.regex' => 'Escribe un teléfono válido: solo números, espacios, guiones o +.',
+            'curp.regex' => 'La CURP no tiene un formato válido. Revisa los 18 caracteres.',
         ], [
             'first_name' => 'nombre',
             'last_name' => 'apellidos',
             'birth_date' => 'fecha de nacimiento',
+            'phone' => 'teléfono',
+            'email' => 'correo electrónico',
+            'curp' => 'CURP',
+            'photo' => 'fotografía',
             'admission_type' => 'tipo de ingreso',
             'admission_date' => 'fecha de ingreso',
             'bed_id' => 'cama',
@@ -194,7 +205,7 @@ class ResidentController extends Controller
 
             $resident = Resident::create([
                 ...collect($data)->only([
-                    'first_name', 'last_name', 'birth_date', 'sex', 'phone', 'address', 'admission_type',
+                    'first_name', 'last_name', 'birth_date', 'sex', 'phone', 'email', 'curp', 'address', 'admission_type',
                     'admission_date', 'status', 'primary_substance', 'therapist_id', 'physician_id', 'monthly_fee',
                     'admission_reason', 'family_name', 'family_relationship', 'family_phone',
                 ])->all(),
@@ -205,16 +216,22 @@ class ResidentController extends Controller
                 'created_by' => $request->user()->id,
             ]);
 
-            $signaturePath = $request->hasFile('signature')
-                ? $request->file('signature')->store("residentes/{$resident->organization_id}/{$resident->id}", 'local')
-                : null;
+            $folder = "residentes/{$resident->organization_id}/{$resident->id}";
+            $signaturePath = $request->hasFile('signature') ? $request->file('signature')->store($folder, 'local') : null;
+
+            if ($request->hasFile('photo')) {
+                $resident->update(['photo_path' => $request->file('photo')->store($folder, 'local')]);
+            }
 
             $this->createConsents($resident, $data, $signaturePath, $request->user());
 
             return $resident;
         });
 
-        Audit::log('created', $resident, "registró el ingreso {$resident->folio}");
+        Audit::log('created', $resident, "registró el ingreso {$resident->folio}", [
+            'fotografia' => (bool) $resident->photo_path,
+            'firma' => $request->hasFile('signature'),
+        ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Ingreso registrado. Se creó el expediente con el folio {$resident->folio}."]);
 
@@ -252,6 +269,9 @@ class ResidentController extends Controller
                 'birth_date' => $resident->birth_date?->toDateString(),
                 'sex' => $resident->sex,
                 'phone' => $resident->phone,
+                'email' => $resident->email,
+                'curp' => $resident->curp,
+                'has_photo' => (bool) $resident->photo_path,
                 'address' => $resident->address,
                 'status' => $resident->status,
                 'status_label' => Resident::STATUSES[$resident->status] ?? $resident->status,
@@ -445,11 +465,18 @@ class ResidentController extends Controller
             $logo = 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($path));
         }
 
+        $photo = null;
+        if ($resident->photo_path && Storage::disk('local')->exists($resident->photo_path)) {
+            $mime = Storage::disk('local')->mimeType($resident->photo_path) ?: 'image/jpeg';
+            $photo = 'data:'.$mime.';base64,'.base64_encode((string) Storage::disk('local')->get($resident->photo_path));
+        }
+
         Audit::log('exported', $resident, "imprimió la ficha del expediente {$resident->folio}");
 
         return Pdf::loadView('pdf.residente-ficha', [
             'org' => $org,
             'logo' => $logo,
+            'photo' => $photo,
             'resident' => $resident,
             'week' => $resident->programWeek(),
             'consents' => $resident->consents->map(fn (Consent $c) => [
@@ -462,7 +489,16 @@ class ResidentController extends Controller
         ])->stream("ficha-{$resident->folio}.pdf");
     }
 
-    /** Firma escaneada de un consentimiento (disco privado). */
+    /** Fotografía del residente (disco privado); la consulta queda cubierta por la del expediente. */
+    public function photo(Resident $resident): StreamedResponse
+    {
+        Gate::authorize('view', $resident);
+        abort_unless($resident->photo_path && Storage::disk('local')->exists($resident->photo_path), 404);
+
+        return Storage::disk('local')->response($resident->photo_path, null, ['Cache-Control' => 'private, max-age=300']);
+    }
+
+    /** Firma de un consentimiento, dibujada o escaneada (disco privado). */
     public function signature(Request $request, Resident $resident, Consent $consent): StreamedResponse
     {
         abort_unless($request->user()->can(Permission::ResidentsManage->value) || $request->user()->can(Permission::PrivacyView->value), 403);
@@ -511,7 +547,7 @@ class ResidentController extends Controller
 
         return match ($c->type) {
             'privacy_notice' => 'Versión '.($c->notice_version ?? '—').($c->granted_at ? ' · firmado el '.$c->granted_at->translatedFormat('j M Y') : ''),
-            'sensitive_data' => 'Consentimiento expreso y por escrito'.($c->signature_path ? ', firma autógrafa escaneada' : ''),
+            'sensitive_data' => 'Consentimiento expreso y por escrito'.($c->signature_path ? ', con firma autógrafa' : ''),
             'voluntary_purposes' => $this->purposesDetail((array) ($details['purposes'] ?? [])),
             'share_family' => trim(($details['relationship'] ?? '').' '.($details['family_name'] ?? '')) ?: null,
             default => null,

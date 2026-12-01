@@ -9,6 +9,9 @@ export type ResidentDetail = {
     birth_date: string | null;
     sex: string | null;
     phone: string | null;
+    email: string | null;
+    curp: string | null;
+    has_photo: boolean;
     address: string | null;
     status: string;
     status_label: string;

@@ -102,6 +102,62 @@ class AdmissionTest extends TestCase
         $this->get("/residentes/{$resident->id}/consentimientos/{$consents['sensitive_data']->id}/firma")->assertForbidden();
     }
 
+    public function test_admission_stores_contact_data_photo_and_drawn_signature_privately(): void
+    {
+        Storage::fake('local');
+        $this->actingAsMember(Role::Admin);
+        $volunteer = $this->staffMember(current_organization(), Role::Voluntario);
+
+        $this->post('/residentes', $this->payload([
+            'email' => 'luis@example.com',
+            'curp' => ' aitl920410hqrrrs09 ',
+            'photo' => UploadedFile::fake()->image('foto.jpg', 600, 600),
+            'signature' => UploadedFile::fake()->image('firma.png', 600, 160),
+        ]))->assertSessionHasNoErrors();
+
+        $resident = Resident::firstOrFail();
+        $this->assertSame('AITL920410HQRRRS09', $resident->curp);
+        $this->assertSame('luis@example.com', $resident->email);
+        Storage::disk('local')->assertExists($resident->photo_path);
+        $this->assertStringStartsWith("residentes/{$resident->organization_id}/{$resident->id}/", $resident->photo_path);
+
+        // CURP y correo se guardan cifrados.
+        $raw = DB::table('residents')->where('id', $resident->id)->first();
+        $this->assertStringNotContainsString('AITL', $raw->curp);
+        $this->assertStringNotContainsString('luis@', $raw->email);
+
+        $audit = AuditLog::where('action', 'created')->where('subject_id', $resident->id)->firstOrFail();
+        $this->assertTrue($audit->properties['fotografia']);
+        $this->assertTrue($audit->properties['firma']);
+
+        $this->get("/residentes/{$resident->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('resident.curp', 'AITL920410HQRRRS09')
+            ->where('resident.email', 'luis@example.com')
+            ->where('resident.has_photo', true));
+        $this->get("/residentes/{$resident->id}/foto")->assertOk();
+        $this->get("/residentes/{$resident->id}/ficha")->assertOk();
+
+        // Sin acceso al expediente no hay foto; otro centro ni siquiera lo encuentra.
+        $this->actingAs($volunteer);
+        $this->get("/residentes/{$resident->id}/foto")->assertForbidden();
+        $this->actingAsMember(Role::Admin);
+        $this->get("/residentes/{$resident->id}/foto")->assertNotFound();
+    }
+
+    public function test_contact_fields_are_validated(): void
+    {
+        $this->actingAsMember(Role::Admin);
+
+        $this->post('/residentes', $this->payload([
+            'curp' => 'AITL921310HQRRRS09',
+            'email' => 'no-es-correo',
+            'phone' => 'llamar mañana',
+            'photo' => UploadedFile::fake()->create('foto.pdf', 10, 'application/pdf'),
+        ]))->assertSessionHasErrors(['curp', 'email', 'phone', 'photo']);
+
+        $this->assertSame(0, Resident::count());
+    }
+
     public function test_both_required_consents_are_mandatory(): void
     {
         $this->actingAsMember(Role::Admin);
