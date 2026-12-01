@@ -33,7 +33,8 @@ Estética cálida tipo pergamino, sobria y densa. Solo tema claro. Los tokens vi
 ## Tipografía
 
 - UI: `font-sans` (Inter). Metadatos, folios, montos tabulares: `font-mono` (JetBrains Mono). `font-serif` (EB Garamond) es opcional, solo para subtítulos editoriales, nunca en formularios ni tablas.
-- Encabezados en peso 400 (`font-normal`); el tracking se cierra al crecer: `text-xl tracking-[-0.015em]`, `text-2xl tracking-[-0.02em]`, `text-3xl+ tracking-[-0.025em]`.
+- Encabezados en peso 400 (`font-normal`) con la escala `text-heading-sm` (22px), `text-heading` (26px) y `text-heading-lg` (36px), que ya incluyen interlineado y tracking (-0.005em → -0.012em → -0.02em). Título de página: `text-heading`; sección: `text-heading-sm`.
+- Selección de texto en `#8bc4f8`, el único tono frío; no lo uses en otra parte.
 - Peso 500 (`font-medium`) para etiquetas y botones; evita `font-bold`.
 
 ## Espaciado y densidad

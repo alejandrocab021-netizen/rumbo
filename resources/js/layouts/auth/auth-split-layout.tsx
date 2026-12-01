@@ -73,7 +73,7 @@ export default function AuthSplitLayout({
             <section className="flex flex-1 items-center justify-center px-4 py-10 sm:px-14 lg:py-16">
                 <div className="flex w-full max-w-[380px] flex-col gap-5 rounded-lg border bg-card p-6 shadow-sm sm:p-8">
                     <div className="flex flex-col gap-1">
-                        <h2 className="text-2xl font-normal tracking-[-0.02em]">
+                        <h2 className="text-heading font-normal">
                             {title}
                         </h2>
                         {description && (
