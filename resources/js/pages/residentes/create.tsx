@@ -89,6 +89,19 @@ const SUMMARY_STEP = STEPS.length - 1;
 /** Mismo patrón que Resident::CURP_PATTERN en el servidor. */
 const CURP_PATTERN =
     /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HMX](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/;
+/** Domicilio desglosado, en el orden de captura (Resident::ADDRESS_FIELDS). */
+const ADDRESS_FIELDS = [
+    { key: 'neighborhood', label: 'Colonia' },
+    { key: 'postal_code', label: 'Código postal' },
+    { key: 'street', label: 'Calle' },
+    { key: 'cross_streets', label: 'Cruzamientos' },
+    { key: 'block', label: 'Manzana' },
+    { key: 'lot', label: 'Lote' },
+    { key: 'exterior_number', label: 'Número exterior' },
+    { key: 'interior_number', label: 'Número interior' },
+] as const;
+type AddressKey = (typeof ADDRESS_FIELDS)[number]['key'];
+
 const PHONE_PATTERN = /^[0-9+()\s.-]{7,30}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -112,7 +125,9 @@ export default function ResidentesCreate(props: Props) {
             curp: '',
             phone: '',
             email: '',
-            address: '',
+            address: Object.fromEntries(
+                ADDRESS_FIELDS.map((f) => [f.key, '']),
+            ) as Record<AddressKey, string>,
             photo: null as File | null,
             admission_type: props.admissionTypes[0]?.value ?? 'voluntario',
             admission_date: props.today,
@@ -170,6 +185,14 @@ export default function ResidentesCreate(props: Props) {
             if (data.email && !EMAIL_PATTERN.test(data.email.trim())) {
                 found.email =
                     'Escribe un correo válido, como nombre@correo.com.';
+            }
+
+            if (
+                data.address.postal_code &&
+                !/^\d{5}$/.test(data.address.postal_code)
+            ) {
+                found['address.postal_code'] =
+                    'El código postal debe tener 5 dígitos.';
             }
         }
 
@@ -251,7 +274,6 @@ export default function ResidentesCreate(props: Props) {
         | 'birth_date'
         | 'phone'
         | 'email'
-        | 'address'
         | 'admission_date'
         | 'monthly_fee'
         | 'program_weeks'
@@ -387,16 +409,56 @@ export default function ResidentesCreate(props: Props) {
                                     {...text('email')}
                                 />
                             </FormField>
-                            <FormField
-                                label="Domicilio"
-                                htmlFor="address"
-                                error={errors.address}
-                            >
-                                <Input
-                                    {...text('address')}
-                                    placeholder="Calle, número, colonia, ciudad"
-                                />
-                            </FormField>
+                            <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2 md:col-span-2 md:grid-cols-4">
+                                <legend className="mb-2 text-sm font-medium">
+                                    Domicilio
+                                </legend>
+                                {ADDRESS_FIELDS.map((f) => {
+                                    const id = `address_${f.key}`;
+                                    const error =
+                                        errors[
+                                            `address.${f.key}` as keyof typeof errors
+                                        ];
+
+                                    return (
+                                        <FormField
+                                            key={f.key}
+                                            label={f.label}
+                                            htmlFor={id}
+                                            error={error}
+                                        >
+                                            <Input
+                                                id={id}
+                                                value={data.address[f.key]}
+                                                inputMode={
+                                                    f.key === 'postal_code'
+                                                        ? 'numeric'
+                                                        : undefined
+                                                }
+                                                maxLength={
+                                                    f.key === 'postal_code'
+                                                        ? 5
+                                                        : 120
+                                                }
+                                                placeholder={
+                                                    f.key === 'cross_streets'
+                                                        ? '21 y 23'
+                                                        : undefined
+                                                }
+                                                aria-invalid={
+                                                    error ? true : undefined
+                                                }
+                                                onChange={(e) =>
+                                                    setData('address', {
+                                                        ...data.address,
+                                                        [f.key]: e.target.value,
+                                                    })
+                                                }
+                                            />
+                                        </FormField>
+                                    );
+                                })}
+                            </fieldset>
                             <FormField
                                 label="Fotografía"
                                 className="md:col-span-2"
@@ -794,8 +856,15 @@ export default function ResidentesCreate(props: Props) {
                                 <SummaryItem label="Correo electrónico">
                                     {data.email}
                                 </SummaryItem>
-                                <SummaryItem label="Domicilio">
-                                    {data.address}
+                                <SummaryItem label="Domicilio" wide>
+                                    {ADDRESS_FIELDS.filter((f) =>
+                                        data.address[f.key].trim(),
+                                    )
+                                        .map(
+                                            (f) =>
+                                                `${f.label}: ${data.address[f.key].trim()}`,
+                                        )
+                                        .join(' · ')}
                                 </SummaryItem>
                                 <SummaryItem label="Fotografía">
                                     <FilePreview

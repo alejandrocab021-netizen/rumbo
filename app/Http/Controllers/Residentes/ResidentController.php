@@ -147,7 +147,9 @@ class ResidentController extends Controller
             'email' => ['nullable', 'string', 'email', 'max:160'],
             'curp' => ['nullable', 'string', 'regex:'.Resident::CURP_PATTERN],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
-            'address' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'array:'.implode(',', array_keys(Resident::ADDRESS_FIELDS))],
+            'address.*' => ['nullable', 'string', 'max:120'],
+            'address.postal_code' => ['nullable', 'regex:/^\d{5}$/'],
             'admission_type' => ['required', Rule::in(array_keys(Resident::ADMISSION_TYPES))],
             'admission_date' => ['required', 'date', 'before_or_equal:'.now()->addDays(7)->toDateString()],
             'status' => ['required', Rule::in(['valoracion', 'tratamiento'])],
@@ -175,6 +177,7 @@ class ResidentController extends Controller
             'family_name.required_if' => 'Escribe el nombre del familiar con quien se compartirá la información.',
             'phone.regex' => 'Escribe un teléfono válido: solo números, espacios, guiones o +.',
             'curp.regex' => 'La CURP no tiene un formato válido. Revisa los 18 caracteres.',
+            'address.postal_code.regex' => 'El código postal debe tener 5 dígitos.',
         ], [
             'first_name' => 'nombre',
             'last_name' => 'apellidos',
@@ -183,6 +186,7 @@ class ResidentController extends Controller
             'email' => 'correo electrónico',
             'curp' => 'CURP',
             'photo' => 'fotografía',
+            ...collect(Resident::ADDRESS_FIELDS)->mapWithKeys(fn ($label, $key) => ["address.{$key}" => $label])->all(),
             'admission_type' => 'tipo de ingreso',
             'admission_date' => 'fecha de ingreso',
             'bed_id' => 'cama',
@@ -205,10 +209,12 @@ class ResidentController extends Controller
 
             $resident = Resident::create([
                 ...collect($data)->only([
-                    'first_name', 'last_name', 'birth_date', 'sex', 'phone', 'email', 'curp', 'address', 'admission_type',
+                    'first_name', 'last_name', 'birth_date', 'sex', 'phone', 'email', 'curp', 'admission_type',
                     'admission_date', 'status', 'primary_substance', 'therapist_id', 'physician_id', 'monthly_fee',
                     'admission_reason', 'family_name', 'family_relationship', 'family_phone',
                 ])->all(),
+                'address_parts' => array_filter($data['address'] ?? []) ?: null,
+                'address' => Resident::formatAddress($data['address'] ?? []),
                 'folio' => Folio::format('resident', 'R-'),
                 'program_weeks' => $data['program_weeks'] ?? 12,
                 'bed_id' => $bed?->id,

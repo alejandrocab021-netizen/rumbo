@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $email
  * @property string|null $curp
  * @property string|null $photo_path
+ * @property array<string, string>|null $address_parts
  */
 class Resident extends Model
 {
@@ -59,6 +60,7 @@ class Resident extends Model
             'admission_date' => 'date',
             'discharge_date' => 'date',
             'address' => 'encrypted',
+            'address_parts' => 'encrypted:array',
             'email' => 'encrypted',
             'curp' => 'encrypted',
             // Módulo Residencia
@@ -72,6 +74,43 @@ class Resident extends Model
 
     /** CURP mexicana (RENAPO): 18 caracteres con fecha, sexo (H, M o X) y entidad válidos. */
     public const CURP_PATTERN = '/^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HMX](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/';
+
+    /** Campos del domicilio desglosado, en el orden de captura. */
+    public const ADDRESS_FIELDS = [
+        'neighborhood' => 'colonia',
+        'postal_code' => 'código postal',
+        'street' => 'calle',
+        'cross_streets' => 'cruzamientos',
+        'block' => 'manzana',
+        'lot' => 'lote',
+        'exterior_number' => 'número exterior',
+        'interior_number' => 'número interior',
+    ];
+
+    /**
+     * Domicilio en una línea: "Calle 10 #45 Int. 2, entre 21 y 23, Mz. 4, Lt. 7, Col. Centro, C.P. 97000".
+     *
+     * @param  array<string, string|null>  $parts
+     */
+    public static function formatAddress(array $parts): ?string
+    {
+        $street = trim(implode(' ', array_filter([
+            $parts['street'] ?? null,
+            filled($parts['exterior_number'] ?? null) ? '#'.$parts['exterior_number'] : null,
+            filled($parts['interior_number'] ?? null) ? 'Int. '.$parts['interior_number'] : null,
+        ])));
+
+        $line = implode(', ', array_filter([
+            $street,
+            filled($parts['cross_streets'] ?? null) ? 'entre '.$parts['cross_streets'] : null,
+            filled($parts['block'] ?? null) ? 'Mz. '.$parts['block'] : null,
+            filled($parts['lot'] ?? null) ? 'Lt. '.$parts['lot'] : null,
+            filled($parts['neighborhood'] ?? null) ? 'Col. '.$parts['neighborhood'] : null,
+            filled($parts['postal_code'] ?? null) ? 'C.P. '.$parts['postal_code'] : null,
+        ]));
+
+        return $line !== '' ? $line : null;
+    }
 
     public function fullName(): string
     {

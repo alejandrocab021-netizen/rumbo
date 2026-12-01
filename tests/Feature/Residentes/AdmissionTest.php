@@ -26,7 +26,10 @@ class AdmissionTest extends TestCase
             'birth_date' => '1992-04-10',
             'sex' => 'M',
             'phone' => '984 111 2222',
-            'address' => 'Calle 10 #45, Centro',
+            'address' => [
+                'neighborhood' => 'Centro', 'postal_code' => '97000', 'street' => 'Calle 10', 'cross_streets' => '21 y 23',
+                'block' => '4', 'lot' => '7', 'exterior_number' => '45', 'interior_number' => '',
+            ],
             'admission_type' => 'voluntario',
             'admission_date' => now()->toDateString(),
             'status' => 'valoracion',
@@ -118,6 +121,9 @@ class AdmissionTest extends TestCase
         $resident = Resident::firstOrFail();
         $this->assertSame('AITL920410HQRRRS09', $resident->curp);
         $this->assertSame('luis@example.com', $resident->email);
+        $this->assertSame('Calle 10 #45, entre 21 y 23, Mz. 4, Lt. 7, Col. Centro, C.P. 97000', $resident->address);
+        $this->assertSame('97000', $resident->address_parts['postal_code']);
+        $this->assertArrayNotHasKey('interior_number', $resident->address_parts);
         Storage::disk('local')->assertExists($resident->photo_path);
         $this->assertStringStartsWith("residentes/{$resident->organization_id}/{$resident->id}/", $resident->photo_path);
 
@@ -125,6 +131,7 @@ class AdmissionTest extends TestCase
         $raw = DB::table('residents')->where('id', $resident->id)->first();
         $this->assertStringNotContainsString('AITL', $raw->curp);
         $this->assertStringNotContainsString('luis@', $raw->email);
+        $this->assertStringNotContainsString('97000', $raw->address_parts);
 
         $audit = AuditLog::where('action', 'created')->where('subject_id', $resident->id)->firstOrFail();
         $this->assertTrue($audit->properties['fotografia']);
@@ -152,8 +159,12 @@ class AdmissionTest extends TestCase
             'curp' => 'AITL921310HQRRRS09',
             'email' => 'no-es-correo',
             'phone' => 'llamar mañana',
+            'address' => ['postal_code' => '9700', 'pais' => 'MX'],
             'photo' => UploadedFile::fake()->create('foto.pdf', 10, 'application/pdf'),
-        ]))->assertSessionHasErrors(['curp', 'email', 'phone', 'photo']);
+        ]))->assertSessionHasErrors(['curp', 'email', 'phone', 'photo', 'address']);
+
+        $this->post('/residentes', $this->payload(['address' => ['postal_code' => '9700']]))
+            ->assertSessionHasErrors('address.postal_code');
 
         $this->assertSame(0, Resident::count());
     }
