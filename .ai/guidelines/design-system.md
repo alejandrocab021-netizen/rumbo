@@ -7,7 +7,9 @@ Estética cálida tipo pergamino, sobria y densa. Solo tema claro. Los tokens vi
 | Rol | Token / clase | Valor | Uso |
 |---|---|---|---|
 | Canvas | `bg-background` | `#f7f7f4` | Fondo del contenido |
-| Tarjeta | `bg-card`, `bg-muted` | `#f2f1ed` | Tarjetas, filas alternas, zonas secundarias |
+| Tarjeta | `bg-card`, `bg-muted` | `#f2f1ed` | Tarjetas, zonas secundarias |
+| Fila alterna | `bg-row-stripe` | `#ecebe6` | Filas pares del cuerpo de tablas |
+| Hover de fila | `bg-row-hover` | `#f2e4cc` | Fila de tabla bajo el cursor (ámbar claro) |
 | Superficie elevada | `bg-surface-elevated`, `bg-secondary`, `bg-accent` | `#e6e5e0` | Botón secundario, hover, marco del menú |
 | Borde | `border-border` | `#cdcdc9` | Separadores y contorno de tarjetas (decorativo) |
 | Borde de control | `border-input` | `#85847e` | Inputs, selects, checkboxes: ≥3:1 sobre canvas y tarjeta |
@@ -23,6 +25,12 @@ Estética cálida tipo pergamino, sobria y densa. Solo tema claro. Los tokens vi
 - El naranja nunca rellena fondos ni botones.
 - Inputs sobre `bg-surface-elevated` pierden contraste (2.7:1): los formularios van sobre canvas o tarjeta.
 - El menú lateral (`variant="inset"`) usa `#e6e5e0` con borde `#b9b8b2`; el contenido queda en un panel canvas para que ambos se distingan.
+
+### Tablas
+
+- Usa siempre `Table`, `TableBody`, `TableRow`... de `@/components/ui/table`; nunca `<table>` suelto. La cebra y el hover salen solos del CSS global (`[data-slot='table-body']` en `app.css`), no agregues `bg-*` ni `hover:bg-*` a las filas.
+- Filas pares: `#ecebe6`. Hover: fondo `#f2e4cc` más una barra ámbar `#c08532` de 3px a la izquierda, como enfoque de lectura. El encabezado no cambia.
+- En hover el texto sigue AA: tinta 12.3:1; `text-muted-foreground` pasa a `#5f5e59` (5.2:1), `destructive` a `#b0244a` (5.2:1) y `amber-700` a `#7a5118`. Si agregas otro color de texto dentro de una celda, comprueba ≥4.5:1 sobre `#f2e4cc` o agrégalo a esa regla.
 
 ## Forma y profundidad
 

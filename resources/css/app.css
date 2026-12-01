@@ -52,6 +52,9 @@
     --color-success: #34785c;
     --color-warning: #c08532;
     --color-warning-text: #8f5f1c;
+    /* Tablas: fila alterna y hover de enfoque (ver design-system.md). */
+    --color-row-stripe: #ecebe6;
+    --color-row-hover: #f2e4cc;
 
     /*
      * Paletas de Tailwind reasignadas a la paleta cálida para que el código existente
@@ -222,5 +225,24 @@
 
     a:not([class]) {
         @apply text-link underline-offset-4 hover:underline;
+    }
+}
+
+@layer components {
+    /* Cuerpo de tablas: cebra y hover ámbar de enfoque. En hover se oscurecen
+     * los textos de color que bajarían de 4.5:1 sobre #f2e4cc. */
+    [data-slot='table-body'] > tr:nth-child(even) {
+        background-color: var(--color-row-stripe);
+    }
+
+    [data-slot='table-body'] > tr:hover {
+        background-color: var(--color-row-hover);
+        --color-muted-foreground: #5f5e59;
+        --color-destructive: #b0244a;
+        --color-amber-700: #7a5118;
+    }
+
+    [data-slot='table-body'] > tr:hover > td:first-child {
+        box-shadow: inset 3px 0 0 var(--color-amber-500);
     }
 }

@@ -14,13 +14,13 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
-    return <tbody className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
+    return <tbody data-slot="table-body" className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
 }
 
 function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     return (
         <tr
-            className={cn('border-b transition-colors hover:bg-muted/50', className)}
+            className={cn('border-b transition-colors', className)}
             {...props}
         />
     );
