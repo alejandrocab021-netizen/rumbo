@@ -13,7 +13,7 @@ export default function Heading({
                 className={
                     variant === "small"
                         ? "mb-0.5 text-base font-medium"
-                        : "text-heading-sm font-normal"
+                        : "text-heading-sm font-medium"
                 }
             >
                 {title}

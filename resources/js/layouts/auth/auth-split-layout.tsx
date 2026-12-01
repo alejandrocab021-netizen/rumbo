@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { initials } from "@/lib/format";
 import type { AuthLayoutProps } from "@/types";
 
-const DEFAULT_COLOR = "#34785c";
+const DEFAULT_COLOR = "#0d6efd";
 
 /**
  * Pantalla de acceso dividida (prototipo Login): a la izquierda la marca del centro
@@ -23,8 +23,8 @@ export default function AuthSplitLayout({
 
     const vars = {
         "--brand": color,
-        "--brand-soft": `color-mix(in srgb, ${color} 13%, #f7f7f4)`,
-        "--brand-ink": `color-mix(in srgb, ${color} 80%, #26251e)`,
+        "--brand-soft": `color-mix(in srgb, ${color} 13%, #ffffff)`,
+        "--brand-ink": `color-mix(in srgb, ${color} 80%, #212529)`,
     } as CSSProperties;
 
     return (
@@ -41,12 +41,12 @@ export default function AuthSplitLayout({
                             className="size-11 rounded-md bg-background object-contain"
                         />
                     ) : (
-                        <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--brand)] font-serif text-xl text-primary-foreground">
+                        <div className="flex size-11 items-center justify-center rounded-md bg-[var(--brand)] text-xl font-semibold text-primary-foreground">
                             {initials(brandName).slice(0, 2)}
                         </div>
                     )}
                     <div className="flex flex-col">
-                        <span className="font-serif text-xl text-[var(--brand-ink)]">
+                        <span className="text-xl font-semibold text-[var(--brand-ink)]">
                             {brandName}
                         </span>
                         <span className="text-[13px] text-muted-foreground">
@@ -56,7 +56,7 @@ export default function AuthSplitLayout({
                 </div>
 
                 <div className="hidden max-w-[460px] flex-col gap-4 sm:flex">
-                    <h1 className="font-serif text-3xl leading-tight font-normal tracking-[-0.025em] text-[var(--brand-ink)] lg:text-[42px]">
+                    <h1 className="text-3xl leading-tight font-medium text-[var(--brand-ink)] lg:text-[42px]">
                         Un lugar ordenado para cuidar mejor a las personas
                     </h1>
                     <p className="text-[17px] leading-relaxed text-foreground">
@@ -73,7 +73,7 @@ export default function AuthSplitLayout({
             <section className="flex flex-1 items-center justify-center px-4 py-10 sm:px-14 lg:py-16">
                 <div className="flex w-full max-w-[380px] flex-col gap-5 rounded-lg border bg-card p-6 shadow-sm sm:p-8">
                     <div className="flex flex-col gap-1">
-                        <h2 className="text-heading font-normal">
+                        <h2 className="text-heading font-medium">
                             {title}
                         </h2>
                         {description && (

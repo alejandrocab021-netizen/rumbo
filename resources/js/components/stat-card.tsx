@@ -12,10 +12,10 @@ export default function StatCard({
     detail?: ReactNode;
 }) {
     return (
-        <Card className="gap-1 py-4">
-            <CardContent className="space-y-1 px-4">
+        <Card className="border-t-3 border-t-primary">
+            <CardContent className="space-y-1">
                 <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                <p className="text-2xl font-bold tabular-nums">
                     {value}
                 </p>
                 {detail && (
