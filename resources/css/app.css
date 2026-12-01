@@ -1,6 +1,6 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@import 'tw-animate-css';
+@import "tw-animate-css";
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -8,14 +8,66 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /* Sistema de diseño cálido: ver .ai/guidelines/design-system.md */
     --font-sans:
-        ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+        "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-serif: "EB Garamond", Georgia, "Times New Roman", serif;
+    --font-mono:
+        "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+        monospace;
 
+    /* 4px en botones, inputs y tarjetas; 8px solo en modales (rounded-modal). */
+    --radius-xs: 2px;
+    --radius-sm: 2px;
+    --radius-md: var(--radius);
     --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    --radius-xl: var(--radius);
+    --radius-2xl: var(--radius);
+    --radius-modal: 8px;
+
+    /* Sombras cálidas y suaves (tinta #26251e, nunca negro). */
+    --shadow-xs: 0 1px 1px rgb(38 37 30 / 0.04);
+    --shadow-sm: 0 1px 2px rgb(38 37 30 / 0.06), 0 1px 1px rgb(38 37 30 / 0.03);
+    --shadow-md:
+        0 4px 12px rgb(38 37 30 / 0.07), 0 1px 2px rgb(38 37 30 / 0.04);
+    --shadow-lg:
+        0 12px 32px rgb(38 37 30 / 0.1), 0 2px 6px rgb(38 37 30 / 0.05);
+
+    /* Colores de marca fuera del contrato de shadcn. */
+    --color-surface-elevated: #e6e5e0;
+    --color-link: #c24000;
+    --color-orange: #f54e00;
+    --color-success: #34785c;
+    --color-warning: #c08532;
+    --color-warning-text: #8f5f1c;
+
+    /*
+     * Paletas de Tailwind reasignadas a la paleta cálida para que el código existente
+     * (bg-white, text-red-700, bg-amber-50...) no use blanco/negro puros ni tonos fríos.
+     * En código nuevo usa los tokens semánticos (success, warning, destructive).
+     */
+    --color-white: #f7f7f4;
+    --color-black: #26251e;
+    --color-neutral-200: #e6e5e0;
+    --color-red-50: #faeef0;
+    --color-red-400: #e0587a;
+    --color-red-500: #cf2d56;
+    --color-red-600: #b0244a;
+    --color-red-700: #b0244a;
+    --color-emerald-50: #eaf2ed;
+    --color-emerald-700: #2d6a51;
+    --color-green-50: #eaf2ed;
+    --color-green-600: #34785c;
+    --color-green-700: #2d6a51;
+    --color-amber-50: #f8f0e2;
+    --color-amber-100: #f2e4cc;
+    --color-amber-200: #e8d3ae;
+    --color-amber-300: #dcbd88;
+    --color-amber-500: #c08532;
+    --color-amber-700: #8f5f1c;
+    --color-amber-800: #7a5118;
+    --color-amber-900: #5e3e12;
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -62,39 +114,42 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    /* Paleta pergamino. Nunca #000 ni #fff puros. Contrastes medidos sobre --background. */
+    --background: #f7f7f4;
+    --foreground: #26251e; /* 14.3:1 */
+    --card: #f2f1ed;
+    --card-foreground: #26251e;
+    --popover: #f7f7f4;
+    --popover-foreground: #26251e;
+    --primary: #26251e;
+    --primary-foreground: #f7f7f4;
+    --secondary: #e6e5e0;
+    --secondary-foreground: #26251e;
+    --muted: #f2f1ed;
+    --muted-foreground: #6b6a65; /* 5.0:1; #7a7974 de la guía no llega a 4.5:1 */
+    --accent: #e6e5e0;
+    --accent-foreground: #26251e;
+    --destructive: #cf2d56; /* 4.7:1 */
+    --destructive-foreground: #cf2d56;
+    --border: #cdcdc9; /* decorativo: separadores y tarjetas */
+    /* Bordes de controles para baja visión: 3.5:1 sobre canvas, 3.3:1 sobre tarjeta (WCAG 1.4.11). */
+    --input: #85847e;
+    --ring: #34785c;
+    --chart-1: #34785c;
+    --chart-2: #c08532;
+    --chart-3: #cf2d56;
+    --chart-4: #f54e00;
+    --chart-5: #6b6a65;
+    --radius: 4px;
+    /* Marco del menú más oscuro que el contenido, con borde visible. */
+    --sidebar: #e6e5e0;
+    --sidebar-foreground: #26251e;
+    --sidebar-primary: #34785c; /* texto #f7f7f4: 4.9:1 */
+    --sidebar-primary-foreground: #f7f7f4;
+    --sidebar-accent: #d9d8d1;
+    --sidebar-accent-foreground: #26251e;
+    --sidebar-border: #b9b8b2;
+    --sidebar-ring: #34785c;
 }
 
 .dark {
@@ -114,21 +169,21 @@
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.396 0.141 25.723);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
+    --border: oklch(0.36 0 0);
+    --input: oklch(0.5 0 0);
     --ring: oklch(0.439 0 0);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
+    --sidebar: oklch(0.23 0.02 190);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-primary-foreground: oklch(0.205 0 0);
+    --sidebar-accent: oklch(0.31 0.025 190);
     --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-border: oklch(0.31 0.025 190);
     --sidebar-ring: oklch(0.439 0 0);
 }
 
@@ -139,5 +194,16 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Encabezados en peso 400; el tracking se cierra conforme crece el tamaño. */
+    h1,
+    h2,
+    h3 {
+        font-weight: 400;
+    }
+
+    a:not([class]) {
+        @apply text-link underline-offset-4 hover:underline;
     }
 }
