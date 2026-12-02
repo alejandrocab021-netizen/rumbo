@@ -1,5 +1,16 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
+import {
+    CalendarDays,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    ClipboardCheck,
+    Pencil,
+    ShieldCheck,
+    UserRound,
+    Users,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import FormField from '@/components/form-field';
@@ -38,9 +49,50 @@ type Props = {
     today: string;
 };
 
+/** Cada paso tiene su color (clases literales para que Tailwind las genere). */
+const TONES = {
+    blue: {
+        bar: 'bg-g-blue',
+        soft: 'bg-g-blue-soft',
+        ink: 'text-g-blue-ink',
+        ring: 'ring-g-blue',
+        header: 'bg-g-blue-soft/35',
+    },
+    red: {
+        bar: 'bg-g-red',
+        soft: 'bg-g-red-soft',
+        ink: 'text-g-red-ink',
+        ring: 'ring-g-red',
+        header: 'bg-g-red-soft/35',
+    },
+    yellow: {
+        bar: 'bg-g-yellow',
+        soft: 'bg-g-yellow-soft',
+        ink: 'text-g-yellow-ink',
+        ring: 'ring-g-yellow',
+        header: 'bg-g-yellow-soft/35',
+    },
+    green: {
+        bar: 'bg-g-green',
+        soft: 'bg-g-green-soft',
+        ink: 'text-g-green-ink',
+        ring: 'ring-g-green',
+        header: 'bg-g-green-soft/35',
+    },
+    purple: {
+        bar: 'bg-g-purple',
+        soft: 'bg-g-purple-soft',
+        ink: 'text-g-purple-ink',
+        ring: 'ring-g-purple',
+        header: 'bg-g-purple-soft/35',
+    },
+};
+
 const STEPS = [
     {
         title: 'Datos personales',
+        icon: UserRound,
+        tone: TONES.blue,
         fields: [
             'first_name',
             'last_name',
@@ -55,6 +107,8 @@ const STEPS = [
     },
     {
         title: 'Datos del ingreso',
+        icon: CalendarDays,
+        tone: TONES.red,
         fields: [
             'admission_type',
             'admission_date',
@@ -70,10 +124,14 @@ const STEPS = [
     },
     {
         title: 'Familiar designado',
+        icon: Users,
+        tone: TONES.yellow,
         fields: ['family_name', 'family_relationship', 'family_phone'],
     },
     {
         title: 'Consentimientos',
+        icon: ShieldCheck,
+        tone: TONES.green,
         fields: [
             'consent_privacy',
             'consent_sensitive',
@@ -82,7 +140,12 @@ const STEPS = [
             'signature',
         ],
     },
-    { title: 'Resumen', fields: [] },
+    {
+        title: 'Resumen',
+        icon: ClipboardCheck,
+        tone: TONES.purple,
+        fields: [] as string[],
+    },
 ];
 
 const SUMMARY_STEP = STEPS.length - 1;
@@ -304,26 +367,21 @@ export default function ResidentesCreate(props: Props) {
             <Head title="Nuevo ingreso" />
             <form
                 onSubmit={submit}
-                className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 md:p-6 [&_[data-slot=input]]:h-10 [&_[data-slot=native-select]]:h-10"
+                className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6 [&_[data-slot=input]]:h-14 [&_[data-slot=input]]:px-4 [&_[data-slot=input]]:text-base [&_[data-slot=native-select]]:h-14 [&_[data-slot=native-select]]:pl-4 [&_[data-slot=native-select]]:text-base [&_[data-slot=textarea]]:p-4 [&_[data-slot=textarea]]:text-base"
             >
                 <PageHeader
                     title="Nuevo ingreso"
                     description="Los campos con asterisco son obligatorios. Los datos de salud son sensibles y solo los ve el personal asignado."
                 />
 
-                <Card>
-                    <CardContent className="px-4 py-5 sm:px-6">
-                        <StepIndicator current={step} onSelect={goTo} />
-                    </CardContent>
-                </Card>
+                <StepIndicator current={step} onSelect={goTo} />
 
                 {step === 0 && (
                     <Card>
-                        <CardHeader className="md:px-6">
-                            <CardTitle>Datos personales</CardTitle>
-                        </CardHeader>
+                        <StepCardHeader step={0} title="Datos personales" />
                         <CardContent className="grid gap-5 md:grid-cols-2 md:p-6">
                             <FormField
+                                outlined
                                 label="Nombre(s)"
                                 htmlFor="first_name"
                                 required
@@ -335,6 +393,7 @@ export default function ResidentesCreate(props: Props) {
                                 />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Apellidos"
                                 htmlFor="last_name"
                                 required
@@ -346,6 +405,7 @@ export default function ResidentesCreate(props: Props) {
                                 />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Fecha de nacimiento"
                                 htmlFor="birth_date"
                                 error={errors.birth_date}
@@ -357,6 +417,7 @@ export default function ResidentesCreate(props: Props) {
                                 />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Sexo"
                                 htmlFor="sex"
                                 error={errors.sex}
@@ -374,6 +435,7 @@ export default function ResidentesCreate(props: Props) {
                                 </NativeSelect>
                             </FormField>
                             <FormField
+                                outlined
                                 label="CURP"
                                 htmlFor="curp"
                                 error={errors.curp}
@@ -400,6 +462,7 @@ export default function ResidentesCreate(props: Props) {
                                 />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Teléfono"
                                 htmlFor="phone"
                                 error={errors.phone}
@@ -407,6 +470,7 @@ export default function ResidentesCreate(props: Props) {
                                 <Input type="tel" {...text('phone')} />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Correo electrónico"
                                 htmlFor="email"
                                 error={errors.email}
@@ -431,6 +495,7 @@ export default function ResidentesCreate(props: Props) {
 
                                         return (
                                             <FormField
+                                                outlined
                                                 key={f.key}
                                                 label={f.label}
                                                 htmlFor={id}
@@ -487,11 +552,10 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === 1 && (
                     <Card>
-                        <CardHeader className="md:px-6">
-                            <CardTitle>Datos del ingreso</CardTitle>
-                        </CardHeader>
+                        <StepCardHeader step={1} title="Datos del ingreso" />
                         <CardContent className="grid gap-5 md:grid-cols-2 md:p-6">
                             <FormField
+                                outlined
                                 label="Tipo de ingreso"
                                 htmlFor="admission_type"
                                 required
@@ -515,6 +579,7 @@ export default function ResidentesCreate(props: Props) {
                                 </NativeSelect>
                             </FormField>
                             <FormField
+                                outlined
                                 label="Fecha de ingreso"
                                 htmlFor="admission_date"
                                 required
@@ -526,6 +591,7 @@ export default function ResidentesCreate(props: Props) {
                                 />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Área y cama"
                                 htmlFor="bed_id"
                                 error={errors.bed_id}
@@ -550,27 +616,46 @@ export default function ResidentesCreate(props: Props) {
                                     ))}
                                 </NativeSelect>
                             </FormField>
+                            <fieldset className="grid content-start gap-2">
+                                <legend className="mb-2 px-1 text-xs text-muted-foreground">
+                                    Estatus inicial
+                                </legend>
+                                <div className="flex flex-wrap gap-2">
+                                    {[
+                                        {
+                                            value: 'valoracion',
+                                            label: 'En valoración',
+                                        },
+                                        {
+                                            value: 'tratamiento',
+                                            label: 'En tratamiento',
+                                        },
+                                    ].map((o) => (
+                                        <label
+                                            key={o.value}
+                                            className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-input px-4 text-sm font-medium transition-colors hover:bg-accent has-checked:border-transparent has-checked:bg-g-yellow-soft has-checked:text-g-yellow-ink has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="status"
+                                                value={o.value}
+                                                checked={
+                                                    data.status === o.value
+                                                }
+                                                onChange={() =>
+                                                    setData('status', o.value)
+                                                }
+                                                className="peer sr-only"
+                                            />
+                                            <Check className="hidden size-4 peer-checked:block" />
+                                            {o.label}
+                                        </label>
+                                    ))}
+                                </div>
+                                <InputError message={errors.status} />
+                            </fieldset>
                             <FormField
-                                label="Estatus inicial"
-                                htmlFor="status"
-                                error={errors.status}
-                            >
-                                <NativeSelect
-                                    id="status"
-                                    value={data.status}
-                                    onChange={(e) =>
-                                        setData('status', e.target.value)
-                                    }
-                                >
-                                    <option value="valoracion">
-                                        En valoración
-                                    </option>
-                                    <option value="tratamiento">
-                                        En tratamiento
-                                    </option>
-                                </NativeSelect>
-                            </FormField>
-                            <FormField
+                                outlined
                                 label="Sustancia principal de consumo"
                                 htmlFor="primary_substance"
                                 error={errors.primary_substance}
@@ -594,6 +679,7 @@ export default function ResidentesCreate(props: Props) {
                                 </NativeSelect>
                             </FormField>
                             <FormField
+                                outlined
                                 label="Terapeuta asignado"
                                 htmlFor="therapist_id"
                                 error={errors.therapist_id}
@@ -614,6 +700,7 @@ export default function ResidentesCreate(props: Props) {
                                 </NativeSelect>
                             </FormField>
                             <FormField
+                                outlined
                                 label="Médico responsable"
                                 htmlFor="physician_id"
                                 error={errors.physician_id}
@@ -635,6 +722,7 @@ export default function ResidentesCreate(props: Props) {
                             </FormField>
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <FormField
+                                    outlined
                                     label="Cuota de recuperación mensual"
                                     htmlFor="monthly_fee"
                                     error={errors.monthly_fee}
@@ -648,6 +736,7 @@ export default function ResidentesCreate(props: Props) {
                                     />
                                 </FormField>
                                 <FormField
+                                    outlined
                                     label="Duración del programa (semanas)"
                                     htmlFor="program_weeks"
                                     error={errors.program_weeks}
@@ -661,6 +750,7 @@ export default function ResidentesCreate(props: Props) {
                                 </FormField>
                             </div>
                             <FormField
+                                outlined
                                 label="Motivo de ingreso y observaciones"
                                 htmlFor="admission_reason"
                                 className="md:col-span-2"
@@ -685,15 +775,13 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === 2 && (
                     <Card>
-                        <CardHeader className="md:px-6">
-                            <CardTitle>Familiar designado</CardTitle>
-                            <CardDescription>
-                                Opcional. Es obligatorio si se autoriza
-                                compartir información con él.
-                            </CardDescription>
-                        </CardHeader>
+                        <StepCardHeader step={2} title="Familiar designado">
+                            Opcional. Es obligatorio si se autoriza compartir
+                            información con él.
+                        </StepCardHeader>
                         <CardContent className="grid gap-5 md:grid-cols-3 md:p-6">
                             <FormField
+                                outlined
                                 label="Nombre completo"
                                 htmlFor="family_name"
                                 error={errors.family_name}
@@ -701,6 +789,7 @@ export default function ResidentesCreate(props: Props) {
                                 <Input {...text('family_name')} />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Parentesco"
                                 htmlFor="family_relationship"
                                 error={errors.family_relationship}
@@ -711,6 +800,7 @@ export default function ResidentesCreate(props: Props) {
                                 />
                             </FormField>
                             <FormField
+                                outlined
                                 label="Teléfono"
                                 htmlFor="family_phone"
                                 error={errors.family_phone}
@@ -723,15 +813,13 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === 3 && (
                     <Card>
-                        <CardHeader className="md:px-6">
-                            <CardTitle>
-                                Aviso de privacidad y consentimientos
-                            </CardTitle>
-                            <CardDescription>
-                                El tratamiento de datos de salud requiere
-                                consentimiento expreso y por escrito.
-                            </CardDescription>
-                        </CardHeader>
+                        <StepCardHeader
+                            step={3}
+                            title="Aviso de privacidad y consentimientos"
+                        >
+                            El tratamiento de datos de salud requiere
+                            consentimiento expreso y por escrito.
+                        </StepCardHeader>
                         <CardContent className="grid gap-3 md:p-6">
                             <ConsentRow
                                 checked={data.consent_privacy}
@@ -833,13 +921,13 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === SUMMARY_STEP && (
                     <Card>
-                        <CardHeader className="md:px-6">
-                            <CardTitle>Revisa antes de guardar</CardTitle>
-                            <CardDescription>
-                                Confirma que los datos son correctos. Puedes
-                                volver a cualquier paso para corregirlos.
-                            </CardDescription>
-                        </CardHeader>
+                        <StepCardHeader
+                            step={SUMMARY_STEP}
+                            title="Revisa antes de guardar"
+                        >
+                            Confirma que los datos son correctos. Puedes volver
+                            a cualquier paso para corregirlos.
+                        </StepCardHeader>
                         <CardContent className="grid gap-8 md:p-6">
                             <SummarySection
                                 title="Datos personales"
@@ -987,11 +1075,11 @@ export default function ResidentesCreate(props: Props) {
                     </Card>
                 )}
 
-                <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-2 rounded-lg border bg-card/95 p-3 shadow-md backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-4">
-                    <Button variant="ghost" asChild>
+                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <Button variant="ghost" className="text-primary" asChild>
                         <Link href="/residentes">Cancelar</Link>
                     </Button>
-                    <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                    <div className="flex flex-col-reverse gap-3 sm:flex-row">
                         {step > 0 && (
                             <Button
                                 type="button"
@@ -1030,81 +1118,113 @@ function StepIndicator({
 }) {
     return (
         <nav aria-label="Pasos del ingreso">
-            <ol className="grid grid-cols-5">
+            <ol className="grid grid-cols-5 gap-2">
                 {STEPS.map((s, i) => {
                     const done = i < current;
                     const active = i === current;
 
                     return (
-                        <li
-                            key={s.title}
-                            className="relative flex justify-center"
-                        >
-                            {i > 0 && (
-                                <span
-                                    aria-hidden
-                                    className="absolute top-4 right-[calc(50%+1.5rem)] left-[calc(-50%+1.5rem)] h-0.5 overflow-hidden rounded-full bg-border"
-                                >
-                                    <span
-                                        className={cn(
-                                            'block h-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none',
-                                            i <= current ? 'w-full' : 'w-0',
-                                        )}
-                                    />
-                                </span>
-                            )}
+                        <li key={s.title}>
                             <button
                                 type="button"
                                 onClick={() => onSelect(i)}
                                 aria-current={active ? 'step' : undefined}
                                 aria-label={`Paso ${i + 1}: ${s.title}${done ? ' (completado)' : ''}`}
-                                className="group flex flex-col items-center gap-2 rounded-md px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
+                                className="group flex w-full flex-col gap-2.5 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
                             >
                                 <span
                                     className={cn(
-                                        'flex size-8 items-center justify-center rounded-full border text-[13px] font-semibold tabular-nums transition-all duration-200 motion-reduce:transition-none',
-                                        done &&
-                                            'border-primary bg-primary text-primary-foreground',
-                                        active &&
-                                            'border-primary bg-card text-primary ring-4 ring-primary/15',
-                                        !done &&
-                                            !active &&
-                                            'border-input bg-card text-muted-foreground group-hover:border-muted-foreground group-hover:text-foreground',
+                                        'h-1.5 rounded-full transition-colors duration-300 motion-reduce:transition-none',
+                                        i <= current ? s.tone.bar : s.tone.soft,
                                     )}
-                                >
-                                    {done ? (
-                                        <Check
-                                            className="size-4"
-                                            strokeWidth={2.5}
-                                        />
-                                    ) : (
-                                        i + 1
-                                    )}
-                                </span>
+                                />
                                 <span
                                     className={cn(
-                                        'hidden text-center text-[13px] leading-tight sm:block',
+                                        'flex items-center gap-2 text-sm',
                                         active
                                             ? 'font-semibold text-foreground'
                                             : done
-                                              ? 'font-medium text-foreground'
+                                              ? 'text-foreground'
                                               : 'text-muted-foreground group-hover:text-foreground',
                                     )}
                                 >
-                                    {s.title}
+                                    <span
+                                        className={cn(
+                                            'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors duration-300 motion-reduce:transition-none',
+                                            done
+                                                ? cn(s.tone.bar, 'text-white')
+                                                : cn(s.tone.soft, s.tone.ink),
+                                            active &&
+                                                cn(
+                                                    'ring-2 ring-inset',
+                                                    s.tone.ring,
+                                                ),
+                                        )}
+                                    >
+                                        {done ? (
+                                            <Check
+                                                className="size-3.5"
+                                                strokeWidth={3}
+                                            />
+                                        ) : (
+                                            i + 1
+                                        )}
+                                    </span>
+                                    <span className="hidden leading-tight md:inline">
+                                        {s.title}
+                                    </span>
                                 </span>
                             </button>
                         </li>
                     );
                 })}
             </ol>
-            <p className="mt-3 text-center text-sm text-muted-foreground sm:hidden">
+            <p className="mt-3 text-sm text-muted-foreground md:hidden">
                 Paso {current + 1} de {STEPS.length}:{' '}
                 <span className="font-semibold text-foreground">
                     {STEPS[current].title}
                 </span>
             </p>
         </nav>
+    );
+}
+
+/** Encabezado de la tarjeta del paso, teñido con el color del paso. */
+function StepCardHeader({
+    step,
+    title,
+    children,
+}: {
+    step: number;
+    title: string;
+    children?: ReactNode;
+}) {
+    const { icon: Icon, tone } = STEPS[step];
+
+    return (
+        <CardHeader
+            className={cn(
+                'flex-row items-center gap-4 rounded-t-xl md:px-6',
+                tone.header,
+            )}
+        >
+            <span
+                aria-hidden
+                className={cn(
+                    'flex size-10 shrink-0 items-center justify-center rounded-lg',
+                    tone.soft,
+                    tone.ink,
+                )}
+            >
+                <Icon className="size-5" />
+            </span>
+            <div className="grid gap-0.5">
+                <CardTitle className="text-lg">{title}</CardTitle>
+                <CardDescription>
+                    {children ?? `Paso ${step + 1} de ${STEPS.length}`}
+                </CardDescription>
+            </div>
+        </CardHeader>
     );
 }
 

@@ -36,12 +36,14 @@ const items: ModuleNavItem[] = [
         title: 'Inicio',
         href: '/dashboard',
         icon: LayoutGrid,
+        iconClass: 'text-g-blue',
         group: 'Operación',
     },
     {
         title: 'Residentes',
         href: '/residentes',
         icon: UserRound,
+        iconClass: 'text-g-red',
         group: 'Operación',
         permission: 'residents.view',
         module: 'residencia',
@@ -50,6 +52,7 @@ const items: ModuleNavItem[] = [
         title: 'Finanzas',
         href: '/finanzas',
         icon: HandCoins,
+        iconClass: 'text-g-green',
         group: 'Operación',
         permission: 'finance.view',
         module: 'finanzas',
@@ -58,6 +61,7 @@ const items: ModuleNavItem[] = [
         title: 'Personal y voluntarios',
         href: '/personal',
         icon: Users,
+        iconClass: 'text-g-orange',
         group: 'Operación',
         permission: 'staff.view',
         module: 'personal',
@@ -66,6 +70,7 @@ const items: ModuleNavItem[] = [
         title: 'Privacidad y datos',
         href: '/privacidad',
         icon: ShieldCheck,
+        iconClass: 'text-g-purple',
         group: 'Administración',
         permission: 'privacy.view',
     },
@@ -74,6 +79,7 @@ const items: ModuleNavItem[] = [
         title: 'Cuentas de acceso',
         href: '/personal/cuentas',
         icon: UserCog,
+        iconClass: 'text-g-blue',
         group: 'Administración',
         permission: 'users.manage',
         hideWhenModule: 'personal',
@@ -82,6 +88,7 @@ const items: ModuleNavItem[] = [
         title: 'Configuración',
         href: '/configuracion',
         icon: Settings,
+        iconClass: 'text-muted-foreground',
         group: 'Administración',
         permission: 'settings.manage',
     },
@@ -99,8 +106,8 @@ export function AppSidebar() {
     );
 
     return (
-        <Sidebar collapsible="icon" variant="sidebar">
-            <SidebarHeader className="h-16 justify-center border-b border-sidebar-border">
+        <Sidebar collapsible="icon" variant="inset">
+            <SidebarHeader className="h-16 justify-center">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
@@ -130,7 +137,7 @@ export function AppSidebar() {
                 })}
             </SidebarContent>
 
-            <SidebarFooter className="border-t border-sidebar-border">
+            <SidebarFooter>
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

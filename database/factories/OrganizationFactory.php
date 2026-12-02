@@ -17,7 +17,6 @@ class OrganizationFactory extends Factory
             'slug' => Str::slug($name).'-'.Str::lower(Str::random(4)),
             'name' => $name,
             'short_name' => $name,
-            'primary_color' => '#2563eb',
             'beds_total' => 24,
             'receipt_start_folio' => 1,
             'modules' => ['residencia' => true, 'finanzas' => true, 'personal' => true, 'comite' => true],

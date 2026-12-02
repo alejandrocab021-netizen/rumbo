@@ -6,7 +6,7 @@
 <style>
     @page { margin: 1.8cm 2cm; }
     body { font-family: "DejaVu Sans", sans-serif; font-size: 10px; color: #1f2937; line-height: 1.45; }
-    .header { border-bottom: 2px solid {{ $org->primary_color ?? '#0f766e' }}; padding-bottom: 8px; margin-bottom: 12px; }
+    .header { border-bottom: 2px solid {{ config('rumbo.brand_color') }}; padding-bottom: 8px; margin-bottom: 12px; }
     .header .name { font-size: 14px; font-weight: bold; }
     .meta { font-size: 9px; color: #6b7280; }
     h1 { font-size: 14px; margin: 6px 0 8px; text-align: center; }

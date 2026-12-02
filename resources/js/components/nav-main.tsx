@@ -24,10 +24,10 @@ export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
                             asChild
                             isActive={isCurrentOrParentUrl(item.href)}
                             tooltip={{ children: item.title }}
-                            className="h-9 text-sidebar-foreground hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground data-[active=true]:shadow-[inset_3px_0_0_rgb(255_255_255/0.55)] [&>svg]:size-[18px]"
+                            className="h-10 rounded-full px-4 text-sidebar-foreground hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground [&>svg]:size-5"
                         >
                             <Link href={item.href} prefetch>
-                                {item.icon && <item.icon />}
+                                {item.icon && <item.icon className={item.iconClass} />}
                                 <span>{item.title}</span>
                             </Link>
                         </SidebarMenuButton>

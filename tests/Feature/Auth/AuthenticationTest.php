@@ -111,7 +111,6 @@ class AuthenticationTest extends TestCase
             'slug' => 'esperanza',
             'name' => 'Centro Esperanza',
             'short_name' => 'Esperanza',
-            'primary_color' => '#7c3aed',
         ]);
 
         $this->get('http://esperanza.rumbo.test/login')
@@ -119,8 +118,7 @@ class AuthenticationTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('auth/login')
                 ->where('organization.id', $organization->id)
-                ->where('organization.short_name', 'Esperanza')
-                ->where('organization.primary_color', '#7c3aed'),
+                ->where('organization.short_name', 'Esperanza'),
             );
     }
 

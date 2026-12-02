@@ -23,7 +23,6 @@ class SettingsTest extends TestCase
         $this->post('/configuracion', [
             'name' => 'Centro Nuevo',
             'system_name' => 'Sistema Esperanza',
-            'primary_color' => '#112233',
             'receipt_start_folio' => 42,
             'beds_total' => 30,
             'modules' => ['residencia' => true, 'finanzas' => false, 'personal' => true, 'comite' => false],

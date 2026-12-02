@@ -7,6 +7,9 @@ return [
     // Si es true, administración y personal clínico deben activar la verificación en dos pasos.
     'require_2fa' => (bool) env('RUMBO_REQUIRE_2FA', false),
 
+    // Color de marca de documentos PDF y páginas públicas; en la app vive en resources/css/app.css (--primary).
+    'brand_color' => '#0b57d0',
+
     // Módulos que un centro puede activar o desactivar en su configuración.
     'modules' => [
         'residencia' => 'Residencia',

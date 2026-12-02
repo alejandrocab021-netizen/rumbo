@@ -15,8 +15,7 @@ export default function AppLogo() {
                 />
             ) : (
                 <div
-                    className="flex aspect-square size-8 items-center justify-center rounded-md text-sm font-semibold text-white"
-                    style={{ backgroundColor: organization?.primary_color ?? '#2563eb' }}
+                    className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
                 >
                     {initials(title)}
                 </div>

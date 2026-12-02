@@ -22,7 +22,6 @@ class DatabaseSeeder extends Seeder
             'name' => 'Centro de Rehabilitación Demo, A.C.',
             'short_name' => 'Centro Demo',
             'legal_name' => 'Centro de Rehabilitación Demo, A.C.',
-            'primary_color' => '#0f766e',
             'phone' => '984 000 0000',
             'email' => 'contacto@demo.test',
             'city' => 'Playa del Carmen',

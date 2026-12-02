@@ -3,8 +3,6 @@ import type { CSSProperties } from "react";
 import { initials } from "@/lib/format";
 import type { AuthLayoutProps } from "@/types";
 
-const DEFAULT_COLOR = "#0d6efd";
-
 /**
  * Pantalla de acceso dividida (prototipo Login): a la izquierda la marca del centro
  * (o de Rumbo si se entra por el dominio base) y a la derecha la tarjeta con el formulario.
@@ -15,16 +13,15 @@ export default function AuthSplitLayout({
     description,
 }: AuthLayoutProps) {
     const { organization } = usePage().props;
-    const color = organization?.primary_color || DEFAULT_COLOR;
     const brandName = organization?.short_name ?? "Rumbo";
     const footer = organization
         ? (organization.legal_name ?? organization.name)
         : "Sistema de gestión para centros de rehabilitación";
 
     const vars = {
-        "--brand": color,
-        "--brand-soft": `color-mix(in srgb, ${color} 13%, #ffffff)`,
-        "--brand-ink": `color-mix(in srgb, ${color} 80%, #212529)`,
+        "--brand": "var(--primary)",
+        "--brand-soft": "color-mix(in srgb, var(--primary) 13%, #ffffff)",
+        "--brand-ink": "color-mix(in srgb, var(--primary) 80%, #212529)",
     } as CSSProperties;
 
     return (

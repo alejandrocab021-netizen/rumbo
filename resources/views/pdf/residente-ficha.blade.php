@@ -6,10 +6,10 @@
 <style>
     @page { margin: 28px 36px; }
     body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1f2933; }
-    .header { border-bottom: 2px solid {{ $org->primary_color ?: '#0f766e' }}; padding-bottom: 10px; margin-bottom: 14px; }
+    .header { border-bottom: 2px solid {{ config('rumbo.brand_color') }}; padding-bottom: 10px; margin-bottom: 14px; }
     .header table { width: 100%; }
     .logo { width: 56px; height: 56px; }
-    .badge { display: inline-block; width: 52px; height: 52px; line-height: 52px; text-align: center; color: #fff; font-size: 18px; font-weight: bold; border-radius: 8px; background: {{ $org->primary_color ?: '#0f766e' }}; }
+    .badge { display: inline-block; width: 52px; height: 52px; line-height: 52px; text-align: center; color: #fff; font-size: 18px; font-weight: bold; border-radius: 8px; background: {{ config('rumbo.brand_color') }}; }
     .org-name { font-size: 15px; font-weight: bold; }
     .muted { color: #6b7280; }
     h1 { font-size: 18px; margin: 0 0 2px; }

@@ -18,7 +18,7 @@ class PdfBranding
             'address' => collect([$org->address, $org->city, $org->state])->filter()->implode(', '),
             'phone' => $org->phone,
             'email' => $org->email,
-            'color' => $org->primary_color ?: '#1F5F5B',
+            'color' => config('rumbo.brand_color'),
             'logo' => self::logoDataUri($org),
         ];
     }

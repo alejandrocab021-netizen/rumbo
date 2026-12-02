@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Aviso de privacidad · {{ $org->name }}</title>
     <style>
-        :root { --accent: {{ $org->primary_color ?? '#0f766e' }}; }
+        :root { --accent: {{ config('rumbo.brand_color') }}; }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2937; background: #f9fafb; line-height: 1.6; }
         header { background: #fff; border-bottom: 1px solid #e5e7eb; }

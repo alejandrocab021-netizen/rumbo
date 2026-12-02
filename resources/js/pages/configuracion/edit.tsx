@@ -20,7 +20,6 @@ type Settings = {
     short_name: string | null;
     system_name: string | null;
     legal_name: string | null;
-    primary_color: string;
     phone: string | null;
     email: string | null;
     website: string | null;
@@ -57,7 +56,6 @@ export default function ConfiguracionEdit({
         short_name: settings.short_name ?? '',
         system_name: settings.system_name ?? '',
         legal_name: settings.legal_name ?? '',
-        primary_color: settings.primary_color ?? '#2563eb',
         phone: settings.phone ?? '',
         email: settings.email ?? '',
         website: settings.website ?? '',
@@ -101,7 +99,7 @@ export default function ConfiguracionEdit({
                     <CardHeader>
                         <CardTitle>Identidad del centro</CardTitle>
                         <CardDescription>
-                            Nombre, logotipo y color de tu organización.
+                            Nombre y logotipo de tu organización.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4 md:grid-cols-2">
@@ -114,8 +112,7 @@ export default function ConfiguracionEdit({
                                 />
                             ) : (
                                 <div
-                                    className="flex size-16 items-center justify-center rounded-lg text-lg font-semibold text-white"
-                                    style={{ backgroundColor: data.primary_color }}
+                                    className="flex size-16 items-center justify-center rounded-lg bg-primary text-lg font-semibold text-primary-foreground"
                                 >
                                     {initials(data.short_name || data.name || 'C')}
                                 </div>
@@ -157,17 +154,6 @@ export default function ConfiguracionEdit({
                         </FormField>
                         <FormField label="Razón social (como en el acta constitutiva)" htmlFor="legal_name" error={errors.legal_name}>
                             <Input {...text('legal_name')} />
-                        </FormField>
-                        <FormField label="Color principal" htmlFor="primary_color" error={errors.primary_color}>
-                            <div className="flex gap-2">
-                                <Input
-                                    type="color"
-                                    className="w-14 p-1"
-                                    value={data.primary_color}
-                                    onChange={(e) => setData('primary_color', e.target.value)}
-                                />
-                                <Input {...text('primary_color')} />
-                            </div>
                         </FormField>
                     </CardContent>
                 </Card>
