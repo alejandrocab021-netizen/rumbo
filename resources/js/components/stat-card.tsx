@@ -14,8 +14,8 @@ export default function StatCard({
     return (
         <Card className="border-t-3 border-t-primary">
             <CardContent className="space-y-1">
-                <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-2xl font-bold tabular-nums">
+                <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+                <p className="text-[28px] leading-tight font-bold tabular-nums">
                     {value}
                 </p>
                 {detail && (

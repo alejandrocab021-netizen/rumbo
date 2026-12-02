@@ -23,6 +23,7 @@ import {
 import type { NavItem, Organization } from '@/types';
 
 type ModuleNavItem = NavItem & {
+    group: 'Operación' | 'Administración';
     permission?: string;
     module?: keyof Organization['modules'];
     hideWhenModule?: keyof Organization['modules'];
@@ -31,11 +32,17 @@ type ModuleNavItem = NavItem & {
 // Menú principal. Cada módulo se muestra solo si el centro lo tiene activo
 // y el usuario tiene el permiso correspondiente.
 const items: ModuleNavItem[] = [
-    { title: 'Inicio', href: '/dashboard', icon: LayoutGrid },
+    {
+        title: 'Inicio',
+        href: '/dashboard',
+        icon: LayoutGrid,
+        group: 'Operación',
+    },
     {
         title: 'Residentes',
         href: '/residentes',
         icon: UserRound,
+        group: 'Operación',
         permission: 'residents.view',
         module: 'residencia',
     },
@@ -43,6 +50,7 @@ const items: ModuleNavItem[] = [
         title: 'Finanzas',
         href: '/finanzas',
         icon: HandCoins,
+        group: 'Operación',
         permission: 'finance.view',
         module: 'finanzas',
     },
@@ -50,6 +58,7 @@ const items: ModuleNavItem[] = [
         title: 'Personal y voluntarios',
         href: '/personal',
         icon: Users,
+        group: 'Operación',
         permission: 'staff.view',
         module: 'personal',
     },
@@ -57,6 +66,7 @@ const items: ModuleNavItem[] = [
         title: 'Privacidad y datos',
         href: '/privacidad',
         icon: ShieldCheck,
+        group: 'Administración',
         permission: 'privacy.view',
     },
     {
@@ -64,6 +74,7 @@ const items: ModuleNavItem[] = [
         title: 'Cuentas de acceso',
         href: '/personal/cuentas',
         icon: UserCog,
+        group: 'Administración',
         permission: 'users.manage',
         hideWhenModule: 'personal',
     },
@@ -71,6 +82,7 @@ const items: ModuleNavItem[] = [
         title: 'Configuración',
         href: '/configuracion',
         icon: Settings,
+        group: 'Administración',
         permission: 'settings.manage',
     },
 ];
@@ -88,7 +100,7 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="sidebar">
-            <SidebarHeader className="h-14 justify-center border-b border-sidebar-border">
+            <SidebarHeader className="h-16 justify-center border-b border-sidebar-border">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
@@ -101,7 +113,21 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={visible} />
+                {(['Operación', 'Administración'] as const).map((group) => {
+                    const groupItems = visible.filter(
+                        (item) => item.group === group,
+                    );
+
+                    return (
+                        groupItems.length > 0 && (
+                            <NavMain
+                                key={group}
+                                label={group}
+                                items={groupItems}
+                            />
+                        )
+                    );
+                })}
             </SidebarContent>
 
             <SidebarFooter className="border-t border-sidebar-border">

@@ -20,7 +20,7 @@ export default function PageHeader({
                         {eyebrow}
                     </p>
                 )}
-                <h1 className="text-heading font-medium">
+                <h1 className="text-heading font-semibold tracking-tight">
                     {title}
                 </h1>
                 {description && (
