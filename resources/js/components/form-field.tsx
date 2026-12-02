@@ -22,10 +22,10 @@ export default function FormField({
     children: ReactNode;
 }) {
     return (
-        <div className={cn('grid gap-2', className)}>
-            <Label htmlFor={htmlFor}>
+        <div className={cn('grid content-start gap-1.5', className)}>
+            <Label htmlFor={htmlFor} className="text-[13px]">
                 {label}
-                {required && <span className="text-red-600"> *</span>}
+                {required && <span className="text-destructive"> *</span>}
             </Label>
             {children}
             {hint && !error && (

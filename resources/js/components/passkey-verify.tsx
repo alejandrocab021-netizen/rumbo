@@ -55,7 +55,7 @@ export default function PasskeyVerify({
                         : (label ?? 'Entrar con llave de acceso')}
                 </Button>
                 {error && (
-                    <InputError message={error} className="text-center" />
+                    <InputError message={error} className="justify-center text-center" />
                 )}
             </div>
 

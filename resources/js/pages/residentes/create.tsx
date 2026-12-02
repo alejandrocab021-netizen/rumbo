@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import FormField from '@/components/form-field';
@@ -18,6 +18,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -301,20 +302,27 @@ export default function ResidentesCreate(props: Props) {
     return (
         <>
             <Head title="Nuevo ingreso" />
-            <form onSubmit={submit} className="flex flex-col gap-6 p-4 md:p-6">
+            <form
+                onSubmit={submit}
+                className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 md:p-6 [&_[data-slot=input]]:h-10 [&_[data-slot=native-select]]:h-10"
+            >
                 <PageHeader
                     title="Nuevo ingreso"
                     description="Los campos con asterisco son obligatorios. Los datos de salud son sensibles y solo los ve el personal asignado."
                 />
 
-                <StepIndicator current={step} onSelect={goTo} />
+                <Card>
+                    <CardContent className="px-4 py-5 sm:px-6">
+                        <StepIndicator current={step} onSelect={goTo} />
+                    </CardContent>
+                </Card>
 
                 {step === 0 && (
                     <Card>
-                        <CardHeader>
+                        <CardHeader className="md:px-6">
                             <CardTitle>Datos personales</CardTitle>
                         </CardHeader>
-                        <CardContent className="grid gap-4 md:grid-cols-2">
+                        <CardContent className="grid gap-5 md:grid-cols-2 md:p-6">
                             <FormField
                                 label="Nombre(s)"
                                 htmlFor="first_name"
@@ -409,59 +417,63 @@ export default function ResidentesCreate(props: Props) {
                                     {...text('email')}
                                 />
                             </FormField>
-                            <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2 md:col-span-2 md:grid-cols-4">
-                                <legend className="mb-2 text-sm font-medium">
+                            <fieldset className="min-w-0 border-t pt-5 md:col-span-2">
+                                <legend className="float-left mb-4 w-full text-sm font-semibold">
                                     Domicilio
                                 </legend>
-                                {ADDRESS_FIELDS.map((f) => {
-                                    const id = `address_${f.key}`;
-                                    const error =
-                                        errors[
-                                            `address.${f.key}` as keyof typeof errors
-                                        ];
+                                <div className="clear-both grid gap-5 sm:grid-cols-2 md:grid-cols-4">
+                                    {ADDRESS_FIELDS.map((f) => {
+                                        const id = `address_${f.key}`;
+                                        const error =
+                                            errors[
+                                                `address.${f.key}` as keyof typeof errors
+                                            ];
 
-                                    return (
-                                        <FormField
-                                            key={f.key}
-                                            label={f.label}
-                                            htmlFor={id}
-                                            error={error}
-                                        >
-                                            <Input
-                                                id={id}
-                                                value={data.address[f.key]}
-                                                inputMode={
-                                                    f.key === 'postal_code'
-                                                        ? 'numeric'
-                                                        : undefined
-                                                }
-                                                maxLength={
-                                                    f.key === 'postal_code'
-                                                        ? 5
-                                                        : 120
-                                                }
-                                                placeholder={
-                                                    f.key === 'cross_streets'
-                                                        ? '21 y 23'
-                                                        : undefined
-                                                }
-                                                aria-invalid={
-                                                    error ? true : undefined
-                                                }
-                                                onChange={(e) =>
-                                                    setData('address', {
-                                                        ...data.address,
-                                                        [f.key]: e.target.value,
-                                                    })
-                                                }
-                                            />
-                                        </FormField>
-                                    );
-                                })}
+                                        return (
+                                            <FormField
+                                                key={f.key}
+                                                label={f.label}
+                                                htmlFor={id}
+                                                error={error}
+                                            >
+                                                <Input
+                                                    id={id}
+                                                    value={data.address[f.key]}
+                                                    inputMode={
+                                                        f.key === 'postal_code'
+                                                            ? 'numeric'
+                                                            : undefined
+                                                    }
+                                                    maxLength={
+                                                        f.key === 'postal_code'
+                                                            ? 5
+                                                            : 120
+                                                    }
+                                                    placeholder={
+                                                        f.key ===
+                                                        'cross_streets'
+                                                            ? '21 y 23'
+                                                            : undefined
+                                                    }
+                                                    aria-invalid={
+                                                        error ? true : undefined
+                                                    }
+                                                    onChange={(e) =>
+                                                        setData('address', {
+                                                            ...data.address,
+                                                            [f.key]:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                />
+                                            </FormField>
+                                        );
+                                    })}
+                                </div>
                             </fieldset>
                             <FormField
                                 label="Fotografía"
-                                className="md:col-span-2"
+                                className="border-t pt-5 md:col-span-2"
                                 error={errors.photo}
                             >
                                 <PhotoCapture
@@ -475,10 +487,10 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === 1 && (
                     <Card>
-                        <CardHeader>
+                        <CardHeader className="md:px-6">
                             <CardTitle>Datos del ingreso</CardTitle>
                         </CardHeader>
-                        <CardContent className="grid gap-4 md:grid-cols-2">
+                        <CardContent className="grid gap-5 md:grid-cols-2 md:p-6">
                             <FormField
                                 label="Tipo de ingreso"
                                 htmlFor="admission_type"
@@ -621,7 +633,7 @@ export default function ResidentesCreate(props: Props) {
                                     ))}
                                 </NativeSelect>
                             </FormField>
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid gap-5 sm:grid-cols-2">
                                 <FormField
                                     label="Cuota de recuperación mensual"
                                     htmlFor="monthly_fee"
@@ -673,14 +685,14 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === 2 && (
                     <Card>
-                        <CardHeader>
+                        <CardHeader className="md:px-6">
                             <CardTitle>Familiar designado</CardTitle>
                             <CardDescription>
                                 Opcional. Es obligatorio si se autoriza
                                 compartir información con él.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="grid gap-4 md:grid-cols-3">
+                        <CardContent className="grid gap-5 md:grid-cols-3 md:p-6">
                             <FormField
                                 label="Nombre completo"
                                 htmlFor="family_name"
@@ -711,7 +723,7 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === 3 && (
                     <Card>
-                        <CardHeader>
+                        <CardHeader className="md:px-6">
                             <CardTitle>
                                 Aviso de privacidad y consentimientos
                             </CardTitle>
@@ -720,7 +732,7 @@ export default function ResidentesCreate(props: Props) {
                                 consentimiento expreso y por escrito.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="grid gap-3">
+                        <CardContent className="grid gap-3 md:p-6">
                             <ConsentRow
                                 checked={data.consent_privacy}
                                 onChange={(v) => setData('consent_privacy', v)}
@@ -741,8 +753,8 @@ export default function ResidentesCreate(props: Props) {
                                 sensibles de salud.
                             </ConsentRow>
 
-                            <div className="rounded-lg border p-3">
-                                <label className="flex items-start gap-3 text-sm">
+                            <div className="rounded-lg border p-4 transition-colors has-[[data-state=checked]]:border-primary/40">
+                                <label className="flex cursor-pointer items-start gap-3 text-sm font-medium">
                                     <Checkbox
                                         className="mt-0.5"
                                         checked={allPurposes}
@@ -762,11 +774,11 @@ export default function ResidentesCreate(props: Props) {
                                         Acepta las finalidades voluntarias:
                                     </span>
                                 </label>
-                                <div className="mt-2 grid gap-2 pl-7 md:grid-cols-2">
+                                <div className="mt-3 grid gap-x-6 gap-y-2.5 pl-7 md:grid-cols-2">
                                     {props.purposes.map((p) => (
                                         <label
                                             key={p.value}
-                                            className="flex items-center gap-2 text-sm text-muted-foreground"
+                                            className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground hover:text-foreground"
                                         >
                                             <Checkbox
                                                 checked={
@@ -795,9 +807,9 @@ export default function ResidentesCreate(props: Props) {
                             </ConsentRow>
                             <InputError message={consentError} />
 
-                            <div className="grid gap-2 rounded-lg border p-4">
-                                <div>
-                                    <p className="text-sm font-medium">
+                            <div className="mt-2 grid gap-3 border-t pt-5">
+                                <div className="grid gap-1">
+                                    <p className="text-sm font-semibold">
                                         Firma del titular o su representante
                                         legal
                                     </p>
@@ -821,14 +833,14 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === SUMMARY_STEP && (
                     <Card>
-                        <CardHeader>
+                        <CardHeader className="md:px-6">
                             <CardTitle>Revisa antes de guardar</CardTitle>
                             <CardDescription>
                                 Confirma que los datos son correctos. Puedes
                                 volver a cualquier paso para corregirlos.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="grid gap-6">
+                        <CardContent className="grid gap-8 md:p-6">
                             <SummarySection
                                 title="Datos personales"
                                 onEdit={() => setStep(0)}
@@ -975,8 +987,8 @@ export default function ResidentesCreate(props: Props) {
                     </Card>
                 )}
 
-                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-                    <Button variant="outline" asChild>
+                <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-2 rounded-lg border bg-card/95 p-3 shadow-md backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-4">
+                    <Button variant="ghost" asChild>
                         <Link href="/residentes">Cancelar</Link>
                     </Button>
                     <div className="flex flex-col-reverse gap-2 sm:flex-row">
@@ -998,6 +1010,7 @@ export default function ResidentesCreate(props: Props) {
                             </Button>
                         ) : (
                             <Button type="submit" disabled={processing}>
+                                {processing ? <Spinner /> : <Check />}
                                 Guardar ingreso
                             </Button>
                         )}
@@ -1017,43 +1030,67 @@ function StepIndicator({
 }) {
     return (
         <nav aria-label="Pasos del ingreso">
-            <p className="mb-2 text-sm text-muted-foreground sm:hidden">
-                Paso {current + 1} de {STEPS.length}: {STEPS[current].title}
-            </p>
-            <ol className="flex gap-2">
+            <ol className="grid grid-cols-5">
                 {STEPS.map((s, i) => {
                     const done = i < current;
+                    const active = i === current;
 
                     return (
-                        <li key={s.title} className="flex-1">
+                        <li
+                            key={s.title}
+                            className="relative flex justify-center"
+                        >
+                            {i > 0 && (
+                                <span
+                                    aria-hidden
+                                    className="absolute top-4 right-[calc(50%+1.5rem)] left-[calc(-50%+1.5rem)] h-0.5 overflow-hidden rounded-full bg-border"
+                                >
+                                    <span
+                                        className={cn(
+                                            'block h-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none',
+                                            i <= current ? 'w-full' : 'w-0',
+                                        )}
+                                    />
+                                </span>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => onSelect(i)}
-                                aria-current={
-                                    i === current ? 'step' : undefined
-                                }
-                                className="flex w-full flex-col gap-2 text-left"
+                                aria-current={active ? 'step' : undefined}
+                                aria-label={`Paso ${i + 1}: ${s.title}${done ? ' (completado)' : ''}`}
+                                className="group flex flex-col items-center gap-2 rounded-md px-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
                             >
                                 <span
                                     className={cn(
-                                        'h-1.5 rounded-full bg-muted',
-                                        i <= current && 'bg-primary',
-                                    )}
-                                />
-                                <span
-                                    className={cn(
-                                        'hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex',
-                                        i === current &&
-                                            'font-medium text-foreground',
+                                        'flex size-8 items-center justify-center rounded-full border text-[13px] font-semibold tabular-nums transition-all duration-200 motion-reduce:transition-none',
+                                        done &&
+                                            'border-primary bg-primary text-primary-foreground',
+                                        active &&
+                                            'border-primary bg-card text-primary ring-4 ring-primary/15',
+                                        !done &&
+                                            !active &&
+                                            'border-input bg-card text-muted-foreground group-hover:border-muted-foreground group-hover:text-foreground',
                                     )}
                                 >
                                     {done ? (
-                                        <Check className="size-4 text-primary" />
+                                        <Check
+                                            className="size-4"
+                                            strokeWidth={2.5}
+                                        />
                                     ) : (
-                                        <span className="tabular-nums">
-                                            {i + 1}.
-                                        </span>
+                                        i + 1
                                     )}
+                                </span>
+                                <span
+                                    className={cn(
+                                        'hidden text-center text-[13px] leading-tight sm:block',
+                                        active
+                                            ? 'font-semibold text-foreground'
+                                            : done
+                                              ? 'font-medium text-foreground'
+                                              : 'text-muted-foreground group-hover:text-foreground',
+                                    )}
+                                >
                                     {s.title}
                                 </span>
                             </button>
@@ -1061,6 +1098,12 @@ function StepIndicator({
                     );
                 })}
             </ol>
+            <p className="mt-3 text-center text-sm text-muted-foreground sm:hidden">
+                Paso {current + 1} de {STEPS.length}:{' '}
+                <span className="font-semibold text-foreground">
+                    {STEPS[current].title}
+                </span>
+            </p>
         </nav>
     );
 }
@@ -1078,11 +1121,17 @@ function SummarySection({
         <section className="grid gap-3">
             <div className="flex items-center justify-between border-b pb-2">
                 <h3 className="text-sm font-semibold">{title}</h3>
-                <Button type="button" variant="link" size="sm" onClick={onEdit}>
-                    Editar
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground hover:text-foreground"
+                    onClick={onEdit}
+                >
+                    <Pencil /> Editar
                 </Button>
             </div>
-            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                 {children}
             </dl>
         </section>
@@ -1101,7 +1150,9 @@ function SummaryItem({
     return (
         <div className={cn(wide && 'sm:col-span-2 lg:col-span-3')}>
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="text-sm whitespace-pre-line">{children || '—'}</dd>
+            <dd className="mt-0.5 text-sm font-medium whitespace-pre-line">
+                {children || '—'}
+            </dd>
         </div>
     );
 }
@@ -1145,7 +1196,7 @@ function ConsentRow({
     children: React.ReactNode;
 }) {
     return (
-        <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-sm transition-colors hover:bg-accent/60 has-[[data-state=checked]]:border-primary/40">
             <Checkbox
                 className="mt-0.5"
                 checked={checked}
@@ -1153,7 +1204,7 @@ function ConsentRow({
             />
             <span>
                 {children}
-                {required && <span className="text-red-600"> *</span>}
+                {required && <span className="text-destructive"> *</span>}
             </span>
         </label>
     );
