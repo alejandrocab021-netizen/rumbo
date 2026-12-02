@@ -4,7 +4,9 @@ namespace Tests\Feature\Core;
 
 use App\Enums\Role;
 use App\Models\AuditLog;
+use App\Models\Organization;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SettingsTest extends TestCase
@@ -20,6 +22,7 @@ class SettingsTest extends TestCase
 
         $this->post('/configuracion', [
             'name' => 'Centro Nuevo',
+            'system_name' => 'Sistema Esperanza',
             'primary_color' => '#112233',
             'receipt_start_folio' => 42,
             'beds_total' => 30,
@@ -28,8 +31,21 @@ class SettingsTest extends TestCase
 
         $org->refresh();
         $this->assertSame('Centro Nuevo', $org->name);
+        $this->assertSame('Sistema Esperanza', $org->system_name);
         $this->assertFalse($org->hasModule('finanzas'));
         $this->assertSame(1, AuditLog::where('action', 'updated')->count());
+    }
+
+    public function test_login_shows_system_name_of_the_only_center(): void
+    {
+        Organization::factory()->create(['system_name' => 'Sistema Esperanza']);
+
+        $this->get('/login')->assertInertia(fn (Assert $page) => $page
+            ->where('organization.system_name', 'Sistema Esperanza'));
+
+        Organization::factory()->create();
+
+        $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('organization', null));
     }
 
     public function test_other_roles_cannot_edit_settings(): void

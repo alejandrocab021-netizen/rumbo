@@ -24,6 +24,7 @@ export type Organization = {
     slug: string;
     name: string;
     short_name: string;
+    system_name: string | null;
     legal_name: string | null;
     primary_color: string;
     logo_url: string | null;

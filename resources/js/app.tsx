@@ -4,11 +4,16 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import type { Organization } from '@/types/auth';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Rumbo';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title, page) => {
+        const name = (page.props.organization as Organization | null)?.system_name || appName;
+
+        return title ? `${title} - ${name}` : name;
+    },
     layout: (name) => {
         switch (true) {
             case name === 'welcome':

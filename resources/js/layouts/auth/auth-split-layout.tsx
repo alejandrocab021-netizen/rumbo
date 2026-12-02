@@ -50,7 +50,7 @@ export default function AuthSplitLayout({
                             {brandName}
                         </span>
                         <span className="text-[13px] text-muted-foreground">
-                            Sistema de gestión
+                            {organization?.system_name || "Sistema de gestión"}
                         </span>
                     </div>
                 </div>

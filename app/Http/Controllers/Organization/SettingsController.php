@@ -24,7 +24,7 @@ class SettingsController extends Controller
         return Inertia::render('configuracion/edit', [
             'settings' => [
                 ...$org->only([
-                    'name', 'short_name', 'legal_name', 'primary_color', 'phone', 'email', 'website',
+                    'name', 'short_name', 'system_name', 'legal_name', 'primary_color', 'phone', 'email', 'website',
                     'rfc', 'address', 'city', 'state', 'postal_code', 'privacy_officer', 'privacy_email',
                     'receipt_start_folio', 'receipt_legend', 'beds_total',
                 ]),
@@ -44,6 +44,7 @@ class SettingsController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'short_name' => ['nullable', 'string', 'max:60'],
+            'system_name' => ['nullable', 'string', 'max:80'],
             'legal_name' => ['nullable', 'string', 'max:255'],
             'primary_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,svg', 'max:2048'],
@@ -65,6 +66,7 @@ class SettingsController extends Controller
             'modules.*' => ['boolean'],
         ], [], [
             'name' => 'nombre del centro',
+            'system_name' => 'nombre del sistema',
             'primary_color' => 'color principal',
             'postal_code' => 'código postal',
             'receipt_start_folio' => 'folio inicial de recibos',

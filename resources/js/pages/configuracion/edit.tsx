@@ -18,6 +18,7 @@ import { initials } from '@/lib/format';
 type Settings = {
     name: string;
     short_name: string | null;
+    system_name: string | null;
     legal_name: string | null;
     primary_color: string;
     phone: string | null;
@@ -54,6 +55,7 @@ export default function ConfiguracionEdit({
     const { data, setData, post, processing, errors } = useForm({
         name: settings.name ?? '',
         short_name: settings.short_name ?? '',
+        system_name: settings.system_name ?? '',
         legal_name: settings.legal_name ?? '',
         primary_color: settings.primary_color ?? '#2563eb',
         phone: settings.phone ?? '',
@@ -149,6 +151,9 @@ export default function ConfiguracionEdit({
                         </FormField>
                         <FormField label="Nombre corto (menú)" htmlFor="short_name" error={errors.short_name}>
                             <Input {...text('short_name')} />
+                        </FormField>
+                        <FormField label="Nombre del sistema (acceso, menú y pestaña)" htmlFor="system_name" error={errors.system_name}>
+                            <Input {...text('system_name')} placeholder="Sistema de gestión" />
                         </FormField>
                         <FormField label="Razón social (como en el acta constitutiva)" htmlFor="legal_name" error={errors.legal_name}>
                             <Input {...text('legal_name')} />

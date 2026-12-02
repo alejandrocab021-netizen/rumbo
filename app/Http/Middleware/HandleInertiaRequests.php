@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Organization;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,8 +49,23 @@ class HandleInertiaRequests extends Middleware
                 'role_label' => fn () => $user?->is_superadmin ? 'Superadmin' : $user?->role()?->label(),
                 'permissions' => fn () => $user ? $user->permissionList() : [],
             ],
-            'organization' => fn () => current_organization()?->toSharedArray(),
+            'organization' => fn () => (current_organization() ?? $this->loneOrganizationForGuest($request))?->toSharedArray(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * En el dominio base (sin subdominio) el acceso no tiene centro activo; si la instalación
+     * tiene un solo centro, su marca y nombre del sistema se muestran en el login.
+     */
+    private function loneOrganizationForGuest(Request $request): ?Organization
+    {
+        if ($request->user()) {
+            return null;
+        }
+
+        $active = Organization::where('active', true)->limit(2)->get();
+
+        return $active->count() === 1 ? $active->first() : null;
     }
 }

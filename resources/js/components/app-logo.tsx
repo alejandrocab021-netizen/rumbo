@@ -26,7 +26,7 @@ export default function AppLogo() {
                     {title}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
-                    Sistema de gestión
+                    {organization?.system_name || 'Sistema de gestión'}
                 </span>
             </div>
         </>

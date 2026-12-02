@@ -23,7 +23,7 @@ class Organization extends Model
     use HasFactory;
 
     protected $fillable = [
-        'slug', 'name', 'short_name', 'legal_name', 'primary_color', 'logo_path',
+        'slug', 'name', 'short_name', 'system_name', 'legal_name', 'primary_color', 'logo_path',
         'phone', 'email', 'website', 'rfc', 'address', 'city', 'state', 'postal_code',
         'privacy_officer', 'privacy_email', 'receipt_start_folio', 'receipt_legend',
         'beds_total', 'modules', 'active',
@@ -86,6 +86,7 @@ class Organization extends Model
             'slug' => $this->slug,
             'name' => $this->name,
             'short_name' => $this->displayName(),
+            'system_name' => $this->system_name,
             'legal_name' => $this->legal_name,
             'primary_color' => $this->primary_color,
             'logo_url' => $this->logoUrl(),
