@@ -31,5 +31,6 @@ return [
         'finanzas' => 'Finanzas y patrimonio',
         'personal' => 'Personal y voluntariado',
         'comite' => 'Comité de Vigilancia',
+        'inventario' => 'Inventario',
     ],
 ];

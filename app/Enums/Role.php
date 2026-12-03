@@ -49,10 +49,12 @@ enum Role: string
             self::Consejo => [
                 Permission::ResidentsView, Permission::FinanceView, Permission::FinanceManage,
                 Permission::StaffView, Permission::StaffManage, Permission::PrivacyView, Permission::PrivacyManage,
+                Permission::InventoryView,
             ],
             self::Comite => [
                 Permission::ResidentsView, Permission::FinanceView, Permission::FinanceReview,
                 Permission::StaffView, Permission::StaffApproveExit, Permission::PrivacyView,
+                Permission::InventoryView,
             ],
             self::Terapeuta => [
                 Permission::ResidentsView, Permission::ClinicalView, Permission::ClinicalWrite,
@@ -60,10 +62,11 @@ enum Role: string
             self::Medico => [
                 Permission::ResidentsView, Permission::ClinicalView, Permission::ClinicalWrite,
                 Permission::MedicalWrite, Permission::MedicationPrescribe, Permission::MedicationManage,
+                Permission::InventoryView, Permission::InventoryMove,
             ],
             self::Administrativo => [
                 Permission::ResidentsView, Permission::ResidentsManage, Permission::FinanceView, Permission::FinanceManage,
-                Permission::StaffView,
+                Permission::StaffView, Permission::InventoryView, Permission::InventoryMove, Permission::InventoryManage,
             ],
             self::Voluntario => [],
         };

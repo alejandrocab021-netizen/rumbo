@@ -4,6 +4,7 @@ import {
     FileText,
     HandCoins,
     LayoutGrid,
+    Package,
     Pill,
     Stethoscope,
     Settings,
@@ -106,6 +107,14 @@ const items: ModuleNavItem[] = [
         group: 'Operación',
         permission: 'finance.view',
         module: 'finanzas',
+    },
+    {
+        title: 'Inventario',
+        href: '/inventario',
+        icon: Package,
+        group: 'Operación',
+        permission: 'inventory.view',
+        module: 'inventario',
     },
     {
         title: 'Personal y voluntarios',

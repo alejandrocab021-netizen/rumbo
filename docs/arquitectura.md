@@ -33,7 +33,8 @@ Todo el texto visible está en español de México. Tema claro únicamente.
 - Archivos privados (firmas, comprobantes): disco `local` (storage/app/private), servidos por un controlador que revisa permisos.
 - Mensajes al usuario: `Inertia::flash('toast', ['type' => 'success', 'message' => '...'])`.
 - PDF: `Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.xxx', [...])`; vistas Blade en `resources/views/pdf/`.
-- Middleware `module:finanzas` responde 404 si el centro desactivó el módulo (`residencia`, `finanzas`, `personal`, `comite`).
+- Middleware `module:finanzas` responde 404 si el centro desactivó el módulo (`residencia`, `finanzas`, `personal`, `comite`, `inventario`).
+- Inventario: existencias solo cambian con `App\Support\Inventario\Stock::receive()` / `dispense()` (bloqueo del artículo, salidas por lote que caduca primero). Independiente del Patrimonio de Finanzas (`assets`). Folio de activos: `inventory_asset` (INV-001).
 
 ## Cómo se agrega un módulo
 
