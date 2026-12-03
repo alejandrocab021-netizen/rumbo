@@ -16,7 +16,9 @@ enum Permission: string
     case ResidentsManage = 'residents.manage';        // Ingresos, egresos, camas
     case ClinicalView = 'clinical.view';              // Notas clínicas (además debe estar asignado)
     case ClinicalWrite = 'clinical.write';            // Registrar sesiones y notas
-    case MedicationManage = 'medication.manage';      // Prescribir y registrar medicación
+    case MedicalWrite = 'medical.write';              // Consultas y valoraciones médicas, historia médica (además debe estar asignado)
+    case MedicationPrescribe = 'medication.prescribe'; // Prescribir y suspender medicamentos (además debe estar asignado)
+    case MedicationManage = 'medication.manage';      // Ver y registrar las tomas del día
 
     case FinanceView = 'finance.view';
     case FinanceManage = 'finance.manage';            // Movimientos, recibos, cierres

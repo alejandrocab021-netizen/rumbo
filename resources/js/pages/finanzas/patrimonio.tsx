@@ -1,25 +1,25 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Plus } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import FinanceNav from "@/components/finanzas/finance-nav";
-import type { Asset, Option } from "@/components/finanzas/types";
-import EmptyState from "@/components/empty-state";
-import FormField from "@/components/form-field";
-import PageHeader from "@/components/page-header";
-import StatCard from "@/components/stat-card";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Head, useForm } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import FinanceNav from '@/components/finanzas/finance-nav';
+import type { Asset, Option } from '@/components/finanzas/types';
+import EmptyState from '@/components/empty-state';
+import FormField from '@/components/form-field';
+import PageHeader from '@/components/page-header';
+import StatCard from '@/components/stat-card';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -27,10 +27,10 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { formatDate, formatMoney } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+import { formatDate, formatMoney } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Props = {
     assets: Asset[];
@@ -39,15 +39,15 @@ type Props = {
 };
 
 const conditionTone = {
-    bueno: "success",
-    regular: "warning",
-    malo: "danger",
-    baja: "neutral",
+    bueno: 'success',
+    regular: 'warning',
+    malo: 'danger',
+    baja: 'neutral',
 } as const;
 
 export default function Patrimonio({ assets, total, options }: Props) {
-    const canManage = useCan("finance.manage");
-    const [editing, setEditing] = useState<Asset | "new" | null>(null);
+    const canManage = useCan('finance.manage');
+    const [editing, setEditing] = useState<Asset | 'new' | null>(null);
 
     return (
         <>
@@ -59,7 +59,7 @@ export default function Patrimonio({ assets, total, options }: Props) {
                     description="Inventario simple de los bienes del centro."
                     actions={
                         canManage && (
-                            <Button onClick={() => setEditing("new")}>
+                            <Button onClick={() => setEditing('new')}>
                                 <Plus /> Registrar bien
                             </Button>
                         )
@@ -124,7 +124,7 @@ export default function Patrimonio({ assets, total, options }: Props) {
                                                 {a.category_label}
                                             </TableCell>
                                             <TableCell>
-                                                {a.location ?? "—"}
+                                                {a.location ?? '—'}
                                             </TableCell>
                                             <TableCell className="whitespace-nowrap">
                                                 {formatDate(a.acquired_on)}
@@ -134,7 +134,7 @@ export default function Patrimonio({ assets, total, options }: Props) {
                                                     tone={
                                                         conditionTone[
                                                             a.condition as keyof typeof conditionTone
-                                                        ] ?? "neutral"
+                                                        ] ?? 'neutral'
                                                     }
                                                 >
                                                     {a.condition_label}
@@ -167,7 +167,7 @@ export default function Patrimonio({ assets, total, options }: Props) {
 
             {editing && (
                 <AssetDialog
-                    asset={editing === "new" ? null : editing}
+                    asset={editing === 'new' ? null : editing}
                     options={options}
                     onClose={() => setEditing(null)}
                 />
@@ -182,17 +182,17 @@ function AssetDialog({
     onClose,
 }: {
     asset: Asset | null;
-    options: Props["options"];
+    options: Props['options'];
     onClose: () => void;
 }) {
     const { data, setData, post, put, processing, errors } = useForm({
-        name: asset?.name ?? "",
-        category: asset?.category ?? options.categories[0]?.value ?? "",
-        value: asset ? String(asset.value) : "",
-        acquired_on: asset?.acquired_on ?? "",
-        location: asset?.location ?? "",
-        condition: asset?.condition ?? "bueno",
-        notes: asset?.notes ?? "",
+        name: asset?.name ?? '',
+        category: asset?.category ?? options.categories[0]?.value ?? '',
+        value: asset ? String(asset.value) : '',
+        acquired_on: asset?.acquired_on ?? '',
+        location: asset?.location ?? '',
+        condition: asset?.condition ?? 'bueno',
+        notes: asset?.notes ?? '',
     });
 
     const submit = (e: FormEvent) => {
@@ -201,7 +201,7 @@ function AssetDialog({
         if (asset) {
             put(`/finanzas/patrimonio/${asset.id}`, opts);
         } else {
-            post("/finanzas/patrimonio", opts);
+            post('/finanzas/patrimonio', opts);
         }
     };
 
@@ -211,7 +211,7 @@ function AssetDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {asset ? "Editar bien" : "Registrar bien"}
+                            {asset ? 'Editar bien' : 'Registrar bien'}
                         </DialogTitle>
                     </DialogHeader>
                     <FormField
@@ -223,7 +223,7 @@ function AssetDialog({
                         <Input
                             id="name"
                             value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
+                            onChange={(e) => setData('name', e.target.value)}
                         />
                     </FormField>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -237,7 +237,7 @@ function AssetDialog({
                                 id="category"
                                 value={data.category}
                                 onChange={(e) =>
-                                    setData("category", e.target.value)
+                                    setData('category', e.target.value)
                                 }
                             >
                                 {options.categories.map((o) => (
@@ -260,7 +260,7 @@ function AssetDialog({
                                 step="0.01"
                                 value={data.value}
                                 onChange={(e) =>
-                                    setData("value", e.target.value)
+                                    setData('value', e.target.value)
                                 }
                             />
                         </FormField>
@@ -274,7 +274,7 @@ function AssetDialog({
                                 type="date"
                                 value={data.acquired_on}
                                 onChange={(e) =>
-                                    setData("acquired_on", e.target.value)
+                                    setData('acquired_on', e.target.value)
                                 }
                             />
                         </FormField>
@@ -288,7 +288,7 @@ function AssetDialog({
                                 id="condition"
                                 value={data.condition}
                                 onChange={(e) =>
-                                    setData("condition", e.target.value)
+                                    setData('condition', e.target.value)
                                 }
                             >
                                 {options.conditions.map((o) => (
@@ -308,7 +308,7 @@ function AssetDialog({
                             id="location"
                             value={data.location}
                             onChange={(e) =>
-                                setData("location", e.target.value)
+                                setData('location', e.target.value)
                             }
                         />
                     </FormField>
@@ -320,7 +320,7 @@ function AssetDialog({
                         <Textarea
                             id="notes"
                             value={data.notes}
-                            onChange={(e) => setData("notes", e.target.value)}
+                            onChange={(e) => setData('notes', e.target.value)}
                         />
                     </FormField>
                     <DialogFooter>
@@ -343,7 +343,7 @@ function AssetDialog({
 
 Patrimonio.layout = {
     breadcrumbs: [
-        { title: "Finanzas", href: "/finanzas" },
-        { title: "Patrimonio", href: "/finanzas/patrimonio" },
+        { title: 'Finanzas', href: '/finanzas' },
+        { title: 'Patrimonio', href: '/finanzas/patrimonio' },
     ],
 };

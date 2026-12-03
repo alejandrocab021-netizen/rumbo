@@ -14,9 +14,7 @@ export default function AppLogo() {
                     className="size-8 rounded-md object-contain"
                 />
             ) : (
-                <div
-                    className="flex aspect-square size-8 items-center justify-center rounded-lg bg-white text-sm font-semibold text-indigo-700 shadow-sm"
-                >
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-white text-sm font-semibold text-indigo-700 shadow-sm">
                     {initials(title)}
                 </div>
             )}

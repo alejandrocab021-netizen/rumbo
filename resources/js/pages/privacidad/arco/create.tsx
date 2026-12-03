@@ -1,16 +1,16 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { Info } from "lucide-react";
-import type { FormEvent } from "react";
-import FormField from "@/components/form-field";
-import InputError from "@/components/input-error";
-import PageHeader from "@/components/page-header";
-import type { Option } from "@/components/privacidad/types";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Info } from 'lucide-react';
+import type { FormEvent } from 'react';
+import FormField from '@/components/form-field';
+import InputError from '@/components/input-error';
+import PageHeader from '@/components/page-header';
+import type { Option } from '@/components/privacidad/types';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function ArcoCreate({
     rights,
@@ -30,27 +30,27 @@ export default function ArcoCreate({
     deadlineDays: number;
 }) {
     const form = useForm({
-        right: rights[0]?.value ?? "",
-        holder_type: residents.length > 0 ? "resident" : "other",
-        resident_id: "",
-        holder_name: "",
-        channel: channels[0]?.value ?? "",
+        right: rights[0]?.value ?? '',
+        holder_type: residents.length > 0 ? 'resident' : 'other',
+        resident_id: '',
+        holder_name: '',
+        channel: channels[0]?.value ?? '',
         received_on: today,
-        assigned_to: "",
-        description: "",
+        assigned_to: '',
+        description: '',
         identity_verified: false,
     });
 
-    const isResident = form.data.holder_type === "resident";
+    const isResident = form.data.holder_type === 'resident';
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
         form.transform((data) => ({
             ...data,
-            resident_id: isResident ? data.resident_id : "",
-            holder_name: isResident ? "" : data.holder_name,
+            resident_id: isResident ? data.resident_id : '',
+            holder_name: isResident ? '' : data.holder_name,
         }));
-        form.post("/privacidad/arco");
+        form.post('/privacidad/arco');
     };
 
     return (
@@ -77,7 +77,7 @@ export default function ArcoCreate({
                                 id="right"
                                 value={form.data.right}
                                 onChange={(e) =>
-                                    form.setData("right", e.target.value)
+                                    form.setData('right', e.target.value)
                                 }
                             >
                                 {rights.map((o) => (
@@ -98,7 +98,7 @@ export default function ArcoCreate({
                                 id="holder_type"
                                 value={form.data.holder_type}
                                 onChange={(e) =>
-                                    form.setData("holder_type", e.target.value)
+                                    form.setData('holder_type', e.target.value)
                                 }
                             >
                                 {holderTypes.map((o) => (
@@ -122,7 +122,7 @@ export default function ArcoCreate({
                                     value={form.data.resident_id}
                                     onChange={(e) =>
                                         form.setData(
-                                            "resident_id",
+                                            'resident_id',
                                             e.target.value,
                                         )
                                     }
@@ -148,7 +148,7 @@ export default function ArcoCreate({
                                     value={form.data.holder_name}
                                     onChange={(e) =>
                                         form.setData(
-                                            "holder_name",
+                                            'holder_name',
                                             e.target.value,
                                         )
                                     }
@@ -166,7 +166,7 @@ export default function ArcoCreate({
                                 id="channel"
                                 value={form.data.channel}
                                 onChange={(e) =>
-                                    form.setData("channel", e.target.value)
+                                    form.setData('channel', e.target.value)
                                 }
                             >
                                 {channels.map((o) => (
@@ -189,7 +189,7 @@ export default function ArcoCreate({
                                 max={today}
                                 value={form.data.received_on}
                                 onChange={(e) =>
-                                    form.setData("received_on", e.target.value)
+                                    form.setData('received_on', e.target.value)
                                 }
                             />
                         </FormField>
@@ -205,7 +205,7 @@ export default function ArcoCreate({
                                 id="assigned_to"
                                 value={form.data.assigned_to}
                                 onChange={(e) =>
-                                    form.setData("assigned_to", e.target.value)
+                                    form.setData('assigned_to', e.target.value)
                                 }
                             >
                                 <option value="">Elige a una persona</option>
@@ -230,7 +230,7 @@ export default function ArcoCreate({
                                 rows={4}
                                 value={form.data.description}
                                 onChange={(e) =>
-                                    form.setData("description", e.target.value)
+                                    form.setData('description', e.target.value)
                                 }
                             />
                         </FormField>
@@ -242,7 +242,7 @@ export default function ArcoCreate({
                                     checked={form.data.identity_verified}
                                     onCheckedChange={(v) =>
                                         form.setData(
-                                            "identity_verified",
+                                            'identity_verified',
                                             v === true,
                                         )
                                     }
@@ -284,7 +284,7 @@ export default function ArcoCreate({
 
 ArcoCreate.layout = {
     breadcrumbs: [
-        { title: "Privacidad y datos", href: "/privacidad" },
-        { title: "Nueva solicitud ARCO", href: "/privacidad/arco/nueva" },
+        { title: 'Privacidad y datos', href: '/privacidad' },
+        { title: 'Nueva solicitud ARCO', href: '/privacidad/arco/nueva' },
     ],
 };

@@ -1,19 +1,19 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import EmptyState from "@/components/empty-state";
-import AssetDialog from "@/components/inventario/asset-dialog";
-import AssetStatusDialog from "@/components/inventario/asset-status-dialog";
-import InventoryNav from "@/components/inventario/inventory-nav";
-import type { Asset, AssetOptions } from "@/components/inventario/types";
-import { assetStatusTone } from "@/components/inventario/types";
-import PageHeader from "@/components/page-header";
-import StatCard from "@/components/stat-card";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Head, Link, router } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import AssetDialog from '@/components/inventario/asset-dialog';
+import AssetStatusDialog from '@/components/inventario/asset-status-dialog';
+import InventoryNav from '@/components/inventario/inventory-nav';
+import type { Asset, AssetOptions } from '@/components/inventario/types';
+import { assetStatusTone } from '@/components/inventario/types';
+import PageHeader from '@/components/page-header';
+import StatCard from '@/components/stat-card';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -21,9 +21,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Filters = { categoria: number | null; estado: string; buscar: string };
 
@@ -41,7 +41,7 @@ type Props = {
 };
 
 export default function Activos({ assets, filters, stats, options }: Props) {
-    const canManage = useCan("inventory.manage");
+    const canManage = useCan('inventory.manage');
     const [creating, setCreating] = useState(false);
     const [changing, setChanging] = useState<Asset | null>(null);
     const [q, setQ] = useState(filters.buscar);
@@ -50,7 +50,7 @@ export default function Activos({ assets, filters, stats, options }: Props) {
     const go = (patch: Partial<Filters>) => {
         const f = { ...filters, buscar: q, ...patch };
         router.get(
-            "/inventario/activos",
+            '/inventario/activos',
             {
                 categoria: f.categoria || undefined,
                 estado: f.estado || undefined,
@@ -118,7 +118,7 @@ export default function Activos({ assets, filters, stats, options }: Props) {
                     <NativeSelect
                         className="w-full sm:w-56"
                         aria-label="Categoría"
-                        value={filters.categoria ?? ""}
+                        value={filters.categoria ?? ''}
                         onChange={(e) =>
                             go({
                                 categoria: e.target.value
@@ -200,7 +200,7 @@ export default function Activos({ assets, filters, stats, options }: Props) {
                                                     tone={
                                                         assetStatusTone[
                                                             a.status as keyof typeof assetStatusTone
-                                                        ] ?? "neutral"
+                                                        ] ?? 'neutral'
                                                     }
                                                 >
                                                     {a.status_label}
@@ -209,26 +209,26 @@ export default function Activos({ assets, filters, stats, options }: Props) {
                                                     <div
                                                         className={
                                                             a.overdue
-                                                                ? "text-xs font-medium text-red-700"
-                                                                : "text-xs text-muted-foreground"
+                                                                ? 'text-xs font-medium text-red-700'
+                                                                : 'text-xs text-muted-foreground'
                                                         }
                                                     >
                                                         {a.overdue
-                                                            ? "Venció "
-                                                            : "Devolver "}
+                                                            ? 'Venció '
+                                                            : 'Devolver '}
                                                         {formatDate(a.due_on)}
                                                     </div>
                                                 )}
                                             </TableCell>
                                             <TableCell>
-                                                {a.responsible ?? "—"}
+                                                {a.responsible ?? '—'}
                                             </TableCell>
                                             <TableCell>
-                                                {a.location ?? "—"}
+                                                {a.location ?? '—'}
                                             </TableCell>
                                             {canManage && (
                                                 <TableCell className="text-right">
-                                                    {a.status !== "baja" && (
+                                                    {a.status !== 'baja' && (
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"
@@ -237,9 +237,9 @@ export default function Activos({ assets, filters, stats, options }: Props) {
                                                             }
                                                         >
                                                             {a.status ===
-                                                            "disponible"
-                                                                ? "Asignar"
-                                                                : "Cambiar estado"}
+                                                            'disponible'
+                                                                ? 'Asignar'
+                                                                : 'Cambiar estado'}
                                                         </Button>
                                                     )}
                                                 </TableCell>
@@ -273,7 +273,7 @@ export default function Activos({ assets, filters, stats, options }: Props) {
 
 Activos.layout = {
     breadcrumbs: [
-        { title: "Inventario", href: "/inventario" },
-        { title: "Activos", href: "/inventario/activos" },
+        { title: 'Inventario', href: '/inventario' },
+        { title: 'Activos', href: '/inventario/activos' },
     ],
 };

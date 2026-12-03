@@ -53,7 +53,11 @@ class Agreement extends Model
         return $today->diffInDays($this->expires_on) <= self::WARNING_DAYS ? 'por_vencer' : 'vigente';
     }
 
-    /** Convenios que vencen en los próximos 30 días (sin los ya vencidos). @param Builder<self> $query */
+    /**
+     * Convenios que vencen en los próximos 30 días (sin los ya vencidos).
+     *
+     * @param  Builder<self>  $query
+     */
     public function scopeExpiringSoon(Builder $query): void
     {
         $query->whereDate('expires_on', '>=', today())

@@ -68,7 +68,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             setManualSetupKey(key);
         } catch {
-            setErrors((prev) => [...prev, 'No se pudo obtener la clave de configuración']);
+            setErrors((prev) => [
+                ...prev,
+                'No se pudo obtener la clave de configuración',
+            ]);
             setManualSetupKey(null);
         }
     }, [submit]);
@@ -79,7 +82,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             const codes = (await submit(recoveryCodes())) as string[];
             setRecoveryCodesList(codes);
         } catch {
-            setErrors((prev) => [...prev, 'No se pudieron obtener los códigos de recuperación']);
+            setErrors((prev) => [
+                ...prev,
+                'No se pudieron obtener los códigos de recuperación',
+            ]);
             setRecoveryCodesList([]);
         }
     }, [submit]);

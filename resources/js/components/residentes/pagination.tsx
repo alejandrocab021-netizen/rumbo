@@ -1,5 +1,5 @@
-import { Link } from "@inertiajs/react";
-import { cn } from "@/lib/utils";
+import { Link } from '@inertiajs/react';
+import { cn } from '@/lib/utils';
 
 export type PaginationLink = {
     url: string | null;
@@ -15,10 +15,10 @@ export default function Pagination({ links }: { links: PaginationLink[] }) {
 
     const clean = (label: string) =>
         label
-            .replace("&laquo;", "‹")
-            .replace("&raquo;", "›")
-            .replace(/pagination\.previous|Previous/i, "‹")
-            .replace(/pagination\.next|Next/i, "›");
+            .replace('&laquo;', '‹')
+            .replace('&raquo;', '›')
+            .replace(/pagination\.previous|Previous/i, '‹')
+            .replace(/pagination\.next|Next/i, '›');
 
     return (
         <nav
@@ -32,10 +32,10 @@ export default function Pagination({ links }: { links: PaginationLink[] }) {
                         href={link.url}
                         preserveScroll
                         className={cn(
-                            "min-w-8 rounded-md border px-2.5 py-1 text-center text-sm",
+                            'min-w-8 rounded-md border px-2.5 py-1 text-center text-sm',
                             link.active
-                                ? "border-primary bg-primary text-primary-foreground"
-                                : "hover:bg-muted",
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'hover:bg-muted',
                         )}
                     >
                         {clean(link.label)}

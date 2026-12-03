@@ -1,7 +1,7 @@
-import { usePage } from "@inertiajs/react";
-import StatusBadge from "@/components/status-badge";
-import { formatDate, formatMoney } from "@/lib/format";
-import type { Receipt } from "./types";
+import { usePage } from '@inertiajs/react';
+import StatusBadge from '@/components/status-badge';
+import { formatDate, formatMoney } from '@/lib/format';
+import type { Receipt } from './types';
 
 /** Vista previa de un recibo simple, con el mismo contenido que el PDF. */
 export default function ReceiptPreview({ receipt }: { receipt: Receipt }) {
@@ -25,7 +25,7 @@ export default function ReceiptPreview({ receipt }: { receipt: Receipt }) {
                     )}
                 </div>
             </div>
-            <p className={receipt.cancelled ? "text-muted-foreground" : ""}>
+            <p className={receipt.cancelled ? 'text-muted-foreground' : ''}>
                 Recibimos de <strong>{receipt.received_from}</strong> la
                 cantidad de
             </p>

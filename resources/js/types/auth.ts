@@ -27,7 +27,10 @@ export type Organization = {
     system_name: string | null;
     legal_name: string | null;
     logo_url: string | null;
-    modules: Record<'residencia' | 'finanzas' | 'personal' | 'comite' | 'inventario', boolean>;
+    modules: Record<
+        'residencia' | 'finanzas' | 'personal' | 'comite' | 'inventario',
+        boolean
+    >;
 };
 
 export type Passkey = {

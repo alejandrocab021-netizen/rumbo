@@ -1,5 +1,5 @@
-import { Link } from "@inertiajs/react";
-import { AlertTriangle } from "lucide-react";
+import { Link } from '@inertiajs/react';
+import { AlertTriangle } from 'lucide-react';
 
 type InventarioData = {
     below_minimum: number;
@@ -20,38 +20,38 @@ export default function InventarioDashboard({
 
     const alerts = [
         d.expired > 0 && {
-            href: "/inventario?ver=por_caducar",
+            href: '/inventario?ver=por_caducar',
             title: plural(
                 d.expired,
-                "lote caducado con existencia",
-                "lotes caducados con existencia",
+                'lote caducado con existencia',
+                'lotes caducados con existencia',
             ),
-            detail: "Regístralos como salida por caducidad",
+            detail: 'Regístralos como salida por caducidad',
         },
         d.expiring > 0 && {
-            href: "/inventario?ver=por_caducar",
+            href: '/inventario?ver=por_caducar',
             title:
-                plural(d.expiring, "lote caduca", "lotes caducan") +
-                " en los próximos 30 días",
-            detail: "Úsalos primero",
+                plural(d.expiring, 'lote caduca', 'lotes caducan') +
+                ' en los próximos 30 días',
+            detail: 'Úsalos primero',
         },
         d.below_minimum > 0 && {
-            href: "/inventario?ver=bajo_minimo",
+            href: '/inventario?ver=bajo_minimo',
             title: plural(
                 d.below_minimum,
-                "artículo bajo el mínimo",
-                "artículos bajo el mínimo",
+                'artículo bajo el mínimo',
+                'artículos bajo el mínimo',
             ),
-            detail: "Conviene resurtir",
+            detail: 'Conviene resurtir',
         },
         d.overdue_loans > 0 && {
-            href: "/inventario/activos?estado=prestado",
+            href: '/inventario/activos?estado=prestado',
             title: plural(
                 d.overdue_loans,
-                "préstamo vencido",
-                "préstamos vencidos",
+                'préstamo vencido',
+                'préstamos vencidos',
             ),
-            detail: "Activos que no se han devuelto",
+            detail: 'Activos que no se han devuelto',
         },
     ].filter(Boolean) as { href: string; title: string; detail: string }[];
 

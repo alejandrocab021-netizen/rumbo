@@ -1,19 +1,19 @@
-import { Head } from "@inertiajs/react";
-import { Pencil, Repeat } from "lucide-react";
-import { useState } from "react";
-import AssetDialog from "@/components/inventario/asset-dialog";
-import AssetStatusDialog from "@/components/inventario/asset-status-dialog";
-import InventoryNav from "@/components/inventario/inventory-nav";
+import { Head } from '@inertiajs/react';
+import { Pencil, Repeat } from 'lucide-react';
+import { useState } from 'react';
+import AssetDialog from '@/components/inventario/asset-dialog';
+import AssetStatusDialog from '@/components/inventario/asset-status-dialog';
+import InventoryNav from '@/components/inventario/inventory-nav';
 import type {
     Asset,
     AssetEvent,
     AssetOptions,
-} from "@/components/inventario/types";
-import { assetStatusTone } from "@/components/inventario/types";
-import PageHeader from "@/components/page-header";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from '@/components/inventario/types';
+import { assetStatusTone } from '@/components/inventario/types';
+import PageHeader from '@/components/page-header';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -21,51 +21,51 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate, formatMoney } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate, formatMoney } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Props = { asset: Asset; events: AssetEvent[]; options: AssetOptions };
 
 export default function Activo({ asset, events, options }: Props) {
-    const canManage = useCan("inventory.manage");
+    const canManage = useCan('inventory.manage');
     const [editing, setEditing] = useState(false);
     const [changing, setChanging] = useState(false);
 
     const details: [string, React.ReactNode][] = [
-        ["Categoría", asset.category ?? "—"],
+        ['Categoría', asset.category ?? '—'],
         [
-            "Estado",
+            'Estado',
             <StatusBadge
                 key="s"
                 tone={
                     assetStatusTone[
                         asset.status as keyof typeof assetStatusTone
-                    ] ?? "neutral"
+                    ] ?? 'neutral'
                 }
             >
                 {asset.status_label}
             </StatusBadge>,
         ],
-        ["Responsable", asset.responsible ?? "—"],
+        ['Responsable', asset.responsible ?? '—'],
         [
-            "Devolución",
+            'Devolución',
             asset.due_on ? (
                 <span
-                    className={asset.overdue ? "font-medium text-red-700" : ""}
+                    className={asset.overdue ? 'font-medium text-red-700' : ''}
                 >
                     {formatDate(asset.due_on)}
-                    {asset.overdue ? " (vencida)" : ""}
+                    {asset.overdue ? ' (vencida)' : ''}
                 </span>
             ) : (
-                "—"
+                '—'
             ),
         ],
-        ["Condición", asset.condition_label],
-        ["Número de serie", asset.serial ?? "—"],
-        ["Ubicación", asset.location ?? "—"],
-        ["Adquisición", formatDate(asset.acquired_on)],
-        ["Valor", formatMoney(asset.value)],
+        ['Condición', asset.condition_label],
+        ['Número de serie', asset.serial ?? '—'],
+        ['Ubicación', asset.location ?? '—'],
+        ['Adquisición', formatDate(asset.acquired_on)],
+        ['Valor', formatMoney(asset.value)],
     ];
 
     return (
@@ -77,7 +77,7 @@ export default function Activo({ asset, events, options }: Props) {
                     title={asset.name}
                     actions={
                         canManage &&
-                        asset.status !== "baja" && (
+                        asset.status !== 'baja' && (
                             <div className="flex flex-wrap gap-2">
                                 <Button onClick={() => setChanging(true)}>
                                     <Repeat /> Cambiar estado
@@ -137,11 +137,11 @@ export default function Activo({ asset, events, options }: Props) {
                                         </TableCell>
                                         <TableCell>{e.status_label}</TableCell>
                                         <TableCell>
-                                            {e.responsible ?? "—"}
+                                            {e.responsible ?? '—'}
                                         </TableCell>
-                                        <TableCell>{e.user ?? "—"}</TableCell>
+                                        <TableCell>{e.user ?? '—'}</TableCell>
                                         <TableCell className="min-w-40 whitespace-normal text-muted-foreground">
-                                            {e.notes ?? ""}
+                                            {e.notes ?? ''}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -171,8 +171,8 @@ export default function Activo({ asset, events, options }: Props) {
 
 Activo.layout = {
     breadcrumbs: [
-        { title: "Inventario", href: "/inventario" },
-        { title: "Activos", href: "/inventario/activos" },
-        { title: "Activo", href: "#" },
+        { title: 'Inventario', href: '/inventario' },
+        { title: 'Activos', href: '/inventario/activos' },
+        { title: 'Activo', href: '#' },
     ],
 };

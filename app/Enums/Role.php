@@ -12,7 +12,7 @@ enum Role: string
     case Consejo = 'consejo';             // Consejo Directivo
     case Comite = 'comite';               // Comité de Vigilancia
     case Terapeuta = 'terapeuta';         // Personal clínico: expedientes asignados
-    case Medico = 'medico';               // Personal clínico: expedientes y medicación
+    case Medico = 'medico';               // Personal clínico: consultas, historia médica y medicación
     case Administrativo = 'administrativo'; // Altas y cobros
     case Voluntario = 'voluntario';       // Acceso mínimo
 
@@ -60,7 +60,8 @@ enum Role: string
                 Permission::ResidentsView, Permission::ClinicalView, Permission::ClinicalWrite,
             ],
             self::Medico => [
-                Permission::ResidentsView, Permission::ClinicalView, Permission::ClinicalWrite, Permission::MedicationManage,
+                Permission::ResidentsView, Permission::ClinicalView, Permission::ClinicalWrite,
+                Permission::MedicalWrite, Permission::MedicationPrescribe, Permission::MedicationManage,
                 Permission::InventoryView, Permission::InventoryMove,
             ],
             self::Administrativo => [

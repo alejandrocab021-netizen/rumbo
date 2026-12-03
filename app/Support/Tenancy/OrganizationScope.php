@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Scope;
 /**
  * Filtra cualquier consulta al centro activo. Si no hay centro activo,
  * no devuelve nada (es más seguro fallar cerrado que mostrar datos de otro centro).
+ *
+ * @implements Scope<Model>
  */
 class OrganizationScope implements Scope
 {

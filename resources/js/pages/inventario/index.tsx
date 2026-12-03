@@ -1,19 +1,19 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { ArrowDownToLine, ArrowUpFromLine, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import EmptyState from "@/components/empty-state";
-import InventoryNav from "@/components/inventario/inventory-nav";
-import ItemDialog from "@/components/inventario/item-dialog";
-import MovementDialog from "@/components/inventario/movement-dialog";
-import type { Item, ItemOptions } from "@/components/inventario/types";
-import { expiryTone, formatQty } from "@/components/inventario/types";
-import PageHeader from "@/components/page-header";
-import StatCard from "@/components/stat-card";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Head, Link, router } from '@inertiajs/react';
+import { ArrowDownToLine, ArrowUpFromLine, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import InventoryNav from '@/components/inventario/inventory-nav';
+import ItemDialog from '@/components/inventario/item-dialog';
+import MovementDialog from '@/components/inventario/movement-dialog';
+import type { Item, ItemOptions } from '@/components/inventario/types';
+import { expiryTone, formatQty } from '@/components/inventario/types';
+import PageHeader from '@/components/page-header';
+import StatCard from '@/components/stat-card';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -21,9 +21,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Filters = { categoria: number | null; buscar: string; ver: string };
 
@@ -40,10 +40,10 @@ type Props = {
 };
 
 const views = [
-    { value: "", label: "Activos" },
-    { value: "bajo_minimo", label: "Bajo el mínimo" },
-    { value: "por_caducar", label: "Por caducar" },
-    { value: "inactivos", label: "Inactivos" },
+    { value: '', label: 'Activos' },
+    { value: 'bajo_minimo', label: 'Bajo el mínimo' },
+    { value: 'por_caducar', label: 'Por caducar' },
+    { value: 'inactivos', label: 'Inactivos' },
 ];
 
 export default function InventarioIndex({
@@ -52,12 +52,12 @@ export default function InventarioIndex({
     stats,
     options,
 }: Props) {
-    const canManage = useCan("inventory.manage");
-    const canMove = useCan("inventory.move");
+    const canManage = useCan('inventory.manage');
+    const canMove = useCan('inventory.move');
     const [creating, setCreating] = useState(false);
     const [moving, setMoving] = useState<{
         item: Item;
-        type: "entrada" | "salida";
+        type: 'entrada' | 'salida';
     } | null>(null);
     const [q, setQ] = useState(filters.buscar);
     const first = useRef(true);
@@ -65,7 +65,7 @@ export default function InventarioIndex({
     const go = (patch: Partial<Filters>) => {
         const f = { ...filters, buscar: q, ...patch };
         router.get(
-            "/inventario",
+            '/inventario',
             {
                 categoria: f.categoria || undefined,
                 buscar: f.buscar || undefined,
@@ -133,7 +133,7 @@ export default function InventarioIndex({
                     <NativeSelect
                         className="w-full sm:w-56"
                         aria-label="Categoría"
-                        value={filters.categoria ?? ""}
+                        value={filters.categoria ?? ''}
                         onChange={(e) =>
                             go({
                                 categoria: e.target.value
@@ -156,8 +156,8 @@ export default function InventarioIndex({
                                 size="sm"
                                 variant={
                                     filters.ver === v.value
-                                        ? "default"
-                                        : "outline"
+                                        ? 'default'
+                                        : 'outline'
                                 }
                                 onClick={() => go({ ver: v.value })}
                             >
@@ -221,20 +221,20 @@ export default function InventarioIndex({
                                                     <span
                                                         className={
                                                             i.below_minimum
-                                                                ? "font-semibold text-red-700"
-                                                                : ""
+                                                                ? 'font-semibold text-red-700'
+                                                                : ''
                                                         }
                                                     >
                                                         {formatQty(i.stock)}
-                                                    </span>{" "}
+                                                    </span>{' '}
                                                     <span className="text-xs text-muted-foreground">
                                                         {i.unit_label.toLowerCase()}
                                                     </span>
                                                 </TableCell>
-                                                <TableCell className="text-right tabular-nums text-muted-foreground">
+                                                <TableCell className="text-right text-muted-foreground tabular-nums">
                                                     {i.min_stock > 0
                                                         ? formatQty(i.min_stock)
-                                                        : "—"}
+                                                        : '—'}
                                                 </TableCell>
                                                 <TableCell className="whitespace-nowrap">
                                                     {i.next_expiry ? (
@@ -252,7 +252,7 @@ export default function InventarioIndex({
                                                             )
                                                         )
                                                     ) : (
-                                                        "—"
+                                                        '—'
                                                     )}
                                                 </TableCell>
                                                 {canMove && (
@@ -266,7 +266,7 @@ export default function InventarioIndex({
                                                                         setMoving(
                                                                             {
                                                                                 item: i,
-                                                                                type: "entrada",
+                                                                                type: 'entrada',
                                                                             },
                                                                         )
                                                                     }
@@ -285,7 +285,7 @@ export default function InventarioIndex({
                                                                         setMoving(
                                                                             {
                                                                                 item: i,
-                                                                                type: "salida",
+                                                                                type: 'salida',
                                                                             },
                                                                         )
                                                                     }
@@ -328,5 +328,5 @@ export default function InventarioIndex({
 }
 
 InventarioIndex.layout = {
-    breadcrumbs: [{ title: "Inventario", href: "/inventario" }],
+    breadcrumbs: [{ title: 'Inventario', href: '/inventario' }],
 };

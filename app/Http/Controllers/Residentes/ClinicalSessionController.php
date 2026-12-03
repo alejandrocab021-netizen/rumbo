@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Residentes;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Residentes\Concerns\ResolvesClinicalStaff;
 use App\Models\ClinicalSession;
+use App\Models\MedicalAssessment;
 use App\Models\Resident;
 use App\Models\ResidentAppointment;
 use App\Support\Audit;
@@ -14,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,14 +31,30 @@ class ClinicalSessionController extends Controller
 
         $staff = $this->staffOptions();
         $userId = $request->user()->id;
+        $canMedical = Gate::allows('writeMedical', $resident);
+
+        // Las consultas y valoraciones médicas solo las registra el médico asignado.
+        $types = $canMedical
+            ? ClinicalSession::TYPES
+            : array_diff_key(ClinicalSession::TYPES, array_flip(ClinicalSession::MEDICAL_TYPES));
+        $requested = (string) $request->query('tipo', '');
+        $defaultType = array_key_exists($requested, $types) ? $requested : ($canMedical ? 'consulta_medica' : array_key_first($types));
 
         return Inertia::render('residentes/sesion-nueva', [
             'resident' => ['id' => $resident->id, 'folio' => $resident->folio, 'full_name' => $resident->fullName()],
-            'types' => $this->options(ClinicalSession::TYPES),
+            'types' => $this->options($types),
+            'medicalTypes' => $canMedical ? ClinicalSession::MEDICAL_TYPES : [],
+            'physicians' => $canMedical ? array_column($this->staffOptions([Role::Medico]), 'value') : [],
+            'withdrawalRisk' => $this->options(MedicalAssessment::WITHDRAWAL_RISK),
+            'vitals' => collect(MedicalAssessment::VITALS)->map(fn (array $v, string $key) => [
+                'key' => $key, 'label' => $v[0], 'unit' => $v[1], 'min' => $v[2], 'max' => $v[3],
+            ])->values(),
+            'allergies' => $canMedical ? $resident->medicalHistory?->allergies : null,
             'attendance' => $this->options(ClinicalSession::ATTENDANCE),
             'evolution' => $this->options(ClinicalSession::EVOLUTION),
             'therapists' => $staff,
             'defaults' => [
+                'type' => $defaultType,
                 'therapist_id' => collect($staff)->contains('value', $userId) ? $userId : ($resident->therapist_id ?? ''),
                 'session_date' => now()->toDateString(),
                 'session_time' => now()->format('H:i'),
@@ -64,7 +83,7 @@ class ClinicalSessionController extends Controller
             'note.required' => 'Escribe la nota de la sesión antes de guardar.',
         ], [
             'type' => 'tipo de sesión',
-            'therapist_id' => 'terapeuta',
+            'therapist_id' => 'profesional que atiende',
             'session_date' => 'fecha',
             'session_time' => 'hora',
             'duration_minutes' => 'duración',
@@ -76,13 +95,21 @@ class ClinicalSessionController extends Controller
             'next_session_time' => 'hora de la próxima sesión',
         ]);
 
-        $session = DB::transaction(function () use ($data, $resident, $request) {
+        $medical = in_array($data['type'], ClinicalSession::MEDICAL_TYPES, true)
+            ? $this->validateMedical($request, $resident, (int) $data['therapist_id'])
+            : null;
+
+        $session = DB::transaction(function () use ($data, $medical, $resident, $request) {
             $session = ClinicalSession::create([
                 ...$data,
                 'resident_id' => $resident->id,
                 'recorded_by' => $request->user()->id,
                 'notify_director' => (bool) ($data['notify_director'] ?? false),
             ]);
+
+            if ($medical !== null) {
+                $session->assessment()->create([...$medical, 'resident_id' => $resident->id]);
+            }
 
             // La cita pendiente de ese día queda atendida; si no había, se agrega a la agenda.
             $appointment = $resident->appointments()
@@ -132,7 +159,8 @@ class ClinicalSessionController extends Controller
         abort_unless($session->resident_id === $resident->id, 404);
         Gate::authorize('view', $session);
 
-        $session->load(['therapist:id,name', 'recorder:id,name']);
+        $session->load(['therapist:id,name', 'recorder:id,name', 'assessment']);
+        $a = $session->assessment;
 
         Audit::log('viewed', $session, "consultó una nota de sesión del expediente {$resident->folio}");
 
@@ -155,7 +183,57 @@ class ClinicalSessionController extends Controller
                     ? $session->next_session_date->toDateString().' '.substr((string) $session->next_session_time, 0, 5)
                     : null,
                 'created_at' => $session->created_at?->toIso8601String(),
+                'medical' => $a ? [
+                    'vitals' => $a->vitals(),
+                    'chief_complaint' => $a->chief_complaint,
+                    'physical_exam' => $a->physical_exam,
+                    'diagnosis' => $a->diagnosis,
+                    'withdrawal_risk' => $a->withdrawal_risk ? (MedicalAssessment::WITHDRAWAL_RISK[$a->withdrawal_risk] ?? $a->withdrawal_risk) : null,
+                ] : null,
             ],
+        ]);
+    }
+
+    /**
+     * Datos médicos de una valoración o consulta: solo el médico asignado, y quien atiende debe
+     * ser médico. Signos vitales opcionales (con rangos fisiológicos), diagnóstico obligatorio.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateMedical(Request $request, Resident $resident, int $therapistId): array
+    {
+        Gate::authorize('writeMedical', $resident);
+
+        if (! in_array($therapistId, $this->staff([Role::Medico])->pluck('id')->all(), true)) {
+            throw ValidationException::withMessages(['therapist_id' => 'Una consulta o valoración médica la atiende un médico.']);
+        }
+
+        $rules = [];
+        $names = [];
+        foreach (MedicalAssessment::VITALS as $field => [$label, $unit, $min, $max]) {
+            $numeric = in_array($field, ['temperature', 'weight_kg'], true) ? 'numeric' : 'integer';
+            $rules[$field] = ['nullable', $numeric, "min:{$min}", "max:{$max}"];
+            $names[$field] = mb_strtolower($label);
+        }
+        $rules['systolic'][] = 'required_with:diastolic';
+        $rules['diastolic'][] = 'required_with:systolic';
+        $rules['diastolic'][] = 'lt:systolic';
+
+        return $request->validate([
+            ...$rules,
+            'chief_complaint' => ['nullable', 'string', 'max:5000'],
+            'physical_exam' => ['nullable', 'string', 'max:10000'],
+            'diagnosis' => ['required', 'string', 'max:5000'],
+            'withdrawal_risk' => ['nullable', Rule::in(array_keys(MedicalAssessment::WITHDRAWAL_RISK))],
+        ], [
+            'diagnosis.required' => 'Escribe la impresión diagnóstica.',
+            'diastolic.lt' => 'La tensión diastólica debe ser menor que la sistólica.',
+        ], [
+            ...$names,
+            'chief_complaint' => 'motivo de consulta',
+            'physical_exam' => 'exploración física',
+            'diagnosis' => 'impresión diagnóstica',
+            'withdrawal_risk' => 'datos de abstinencia',
         ]);
     }
 }

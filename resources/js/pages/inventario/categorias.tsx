@@ -1,24 +1,24 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Plus } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import FormField from "@/components/form-field";
-import InventoryNav from "@/components/inventario/inventory-nav";
-import type { Option } from "@/components/inventario/types";
-import PageHeader from "@/components/page-header";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Head, useForm } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import FormField from '@/components/form-field';
+import InventoryNav from '@/components/inventario/inventory-nav';
+import type { Option } from '@/components/inventario/types';
+import PageHeader from '@/components/page-header';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -26,8 +26,8 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { useCan } from '@/lib/permissions';
 
 type Category = {
     id: number;
@@ -42,8 +42,8 @@ type Category = {
 type Props = { categories: Category[]; kinds: Option[] };
 
 export default function Categorias({ categories, kinds }: Props) {
-    const canManage = useCan("inventory.manage");
-    const [editing, setEditing] = useState<Category | "new" | null>(null);
+    const canManage = useCan('inventory.manage');
+    const [editing, setEditing] = useState<Category | 'new' | null>(null);
 
     return (
         <>
@@ -55,7 +55,7 @@ export default function Categorias({ categories, kinds }: Props) {
                     description="Las consumibles llevan existencias por lote; los activos son piezas individuales con responsable."
                     actions={
                         canManage && (
-                            <Button onClick={() => setEditing("new")}>
+                            <Button onClick={() => setEditing('new')}>
                                 <Plus /> Nueva categoría
                             </Button>
                         )
@@ -87,7 +87,7 @@ export default function Categorias({ categories, kinds }: Props) {
                                 {categories.map((c) => (
                                     <TableRow key={c.id}>
                                         <TableCell className="font-medium">
-                                            {c.name}{" "}
+                                            {c.name}{' '}
                                             {!c.active && (
                                                 <StatusBadge>
                                                     Inactiva
@@ -96,7 +96,7 @@ export default function Categorias({ categories, kinds }: Props) {
                                         </TableCell>
                                         <TableCell>{c.kind_label}</TableCell>
                                         <TableCell>
-                                            {c.tracks_expiry ? "Sí" : "—"}
+                                            {c.tracks_expiry ? 'Sí' : '—'}
                                         </TableCell>
                                         <TableCell className="text-right tabular-nums">
                                             {c.count}
@@ -124,7 +124,7 @@ export default function Categorias({ categories, kinds }: Props) {
 
             {editing && (
                 <CategoryDialog
-                    category={editing === "new" ? null : editing}
+                    category={editing === 'new' ? null : editing}
                     kinds={kinds}
                     onClose={() => setEditing(null)}
                 />
@@ -143,8 +143,8 @@ function CategoryDialog({
     onClose: () => void;
 }) {
     const { data, setData, post, put, processing, errors } = useForm({
-        name: category?.name ?? "",
-        kind: category?.kind ?? "consumible",
+        name: category?.name ?? '',
+        kind: category?.kind ?? 'consumible',
         tracks_expiry: category?.tracks_expiry ?? false,
         active: category?.active ?? true,
     });
@@ -155,7 +155,7 @@ function CategoryDialog({
         if (category) {
             put(`/inventario/categorias/${category.id}`, opts);
         } else {
-            post("/inventario/categorias", opts);
+            post('/inventario/categorias', opts);
         }
     };
 
@@ -165,7 +165,7 @@ function CategoryDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {category ? "Editar categoría" : "Nueva categoría"}
+                            {category ? 'Editar categoría' : 'Nueva categoría'}
                         </DialogTitle>
                     </DialogHeader>
                     <FormField
@@ -177,7 +177,7 @@ function CategoryDialog({
                         <Input
                             id="name"
                             value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
+                            onChange={(e) => setData('name', e.target.value)}
                         />
                     </FormField>
                     <FormField
@@ -190,7 +190,7 @@ function CategoryDialog({
                             id="kind"
                             value={data.kind}
                             disabled={!!category && category.count > 0}
-                            onChange={(e) => setData("kind", e.target.value)}
+                            onChange={(e) => setData('kind', e.target.value)}
                         >
                             {kinds.map((k) => (
                                 <option key={k.value} value={k.value}>
@@ -199,12 +199,12 @@ function CategoryDialog({
                             ))}
                         </NativeSelect>
                     </FormField>
-                    {data.kind === "consumible" && (
+                    {data.kind === 'consumible' && (
                         <label className="flex items-center gap-2 text-sm">
                             <Checkbox
                                 checked={data.tracks_expiry}
                                 onCheckedChange={(v) =>
-                                    setData("tracks_expiry", v === true)
+                                    setData('tracks_expiry', v === true)
                                 }
                             />
                             Controla fecha de caducidad (obligatoria en cada
@@ -216,7 +216,7 @@ function CategoryDialog({
                             <Checkbox
                                 checked={data.active}
                                 onCheckedChange={(v) =>
-                                    setData("active", v === true)
+                                    setData('active', v === true)
                                 }
                             />
                             Categoría activa
@@ -242,7 +242,7 @@ function CategoryDialog({
 
 Categorias.layout = {
     breadcrumbs: [
-        { title: "Inventario", href: "/inventario" },
-        { title: "Categorías", href: "/inventario/categorias" },
+        { title: 'Inventario', href: '/inventario' },
+        { title: 'Categorías', href: '/inventario/categorias' },
     ],
 };

@@ -32,8 +32,8 @@ class AuditLogPresenter
     {
         return [
             'id' => $log->id,
-            'created_at' => $log->created_at?->toIso8601String(),
-            'user' => $log->user?->name ?? 'Sistema',
+            'created_at' => $log->created_at->toIso8601String(),
+            'user' => $log->user->name ?? 'Sistema',
             'action' => $log->action,
             'action_label' => self::actionLabel($log->action),
             'description' => $log->description,
@@ -41,7 +41,11 @@ class AuditLogPresenter
         ];
     }
 
-    /** Usuarios activos del centro (para filtros y responsables). @return Collection<int, array{id: int, name: string}> */
+    /**
+     * Usuarios activos del centro (para filtros y responsables).
+     *
+     * @return Collection<int, array{id: int, name: string}>
+     */
     public static function members(): Collection
     {
         $org = current_organization();

@@ -45,7 +45,11 @@ class MonthSummary
         $this->budget = Budget::totalFor($year, $month);
     }
 
-    /** Lee "2026-11" (o null) y devuelve [año, mes]; por omisión, el mes actual. */
+    /**
+     * Lee "2026-11" (o null) y devuelve [año, mes]; por omisión, el mes actual.
+     *
+     * @return array{0: int, 1: int}
+     */
     public static function parseMonth(?string $value): array
     {
         if ($value && preg_match('/^(\d{4})-(\d{2})$/', $value, $m) && (int) $m[2] >= 1 && (int) $m[2] <= 12 && (int) $m[1] >= 2000 && (int) $m[1] <= 2100) {

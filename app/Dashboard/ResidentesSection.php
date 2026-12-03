@@ -3,6 +3,7 @@
 namespace App\Dashboard;
 
 use App\Enums\Permission;
+use App\Enums\Role;
 use App\Models\Bed;
 use App\Models\ClinicalSession;
 use App\Models\MedicationAdministration;
@@ -26,7 +27,9 @@ class ResidentesSection implements DashboardSection
 
     public function visibleTo(User $user): bool
     {
+        // El médico tiene su propio panel (MedicoSection).
         return $user->can(Permission::ResidentsView->value)
+            && ! $user->hasRole(Role::Medico)
             && (bool) current_organization()?->hasModule('residencia');
     }
 
@@ -43,7 +46,7 @@ class ResidentesSection implements DashboardSection
             ])
             ->orderBy('sort_order')->orderBy('name')
             ->get()
-            ->map(fn (ResidenceArea $a) => ['name' => $a->name, 'occupied' => (int) $a->occupied, 'total' => (int) $a->total]);
+            ->map(fn (ResidenceArea $a) => ['name' => $a->name, 'occupied' => (int) $a->getAttribute('occupied'), 'total' => (int) $a->getAttribute('total')]);
 
         $bedsTotal = Bed::query()->where('active', true)->count() ?: (int) (current_organization()->beds_total ?? 0);
 
@@ -66,7 +69,7 @@ class ResidentesSection implements DashboardSection
                 'id' => $a->id,
                 'resident_id' => $a->resident_id,
                 'time' => $a->scheduled_at->format('H:i'),
-                'title' => (ClinicalSession::TYPES[$a->type] ?? $a->type).' · '.($a->resident?->folio ?? ''),
+                'title' => (ClinicalSession::TYPES[$a->type] ?? $a->type).' · '.($a->resident->folio ?? ''),
                 'therapist' => $a->therapist?->name,
                 'status' => $a->status,
                 'status_label' => ResidentAppointment::STATUSES[$a->status] ?? $a->status,

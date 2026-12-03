@@ -110,7 +110,7 @@ class PrivacyController extends Controller
             'resident_id' => ['nullable', 'integer', Rule::exists('residents', 'id')->where('organization_id', $orgId)],
         ]);
 
-        $resident = isset($data['resident_id']) ? Resident::query()->findOrFail($data['resident_id']) : null;
+        $resident = isset($data['resident_id']) ? Resident::query()->findOrFail((int) $data['resident_id']) : null;
         $notice = PrivacyNotice::current();
 
         Audit::log('exported', $resident, $resident

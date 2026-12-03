@@ -1,7 +1,7 @@
-import { useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import FormField from "@/components/form-field";
-import { Button } from "@/components/ui/button";
+import { useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import FormField from '@/components/form-field';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -9,12 +9,12 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { formatDate } from "@/lib/format";
-import type { Item, ItemOptions, Lot } from "./types";
-import { formatQty, today } from "./types";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { formatDate } from '@/lib/format';
+import type { Item, ItemOptions, Lot } from './types';
+import { formatQty, today } from './types';
 
 /** Registrar una entrada (nuevo lote) o una salida de un artículo. */
 export default function MovementDialog({
@@ -25,27 +25,27 @@ export default function MovementDialog({
     onClose,
 }: {
     item: Item;
-    type: "entrada" | "salida";
+    type: 'entrada' | 'salida';
     options: ItemOptions;
     lots?: Lot[];
     onClose: () => void;
 }) {
-    const isEntry = type === "entrada";
+    const isEntry = type === 'entrada';
     const reasons = isEntry ? options.entry_reasons : options.exit_reasons;
     const { data, setData, post, processing, errors } = useForm({
-        quantity: "",
-        reason: reasons[0]?.value ?? "",
+        quantity: '',
+        reason: reasons[0]?.value ?? '',
         date: today(),
-        lot_code: "",
-        expires_on: "",
-        lot_id: "",
-        notes: "",
+        lot_code: '',
+        expires_on: '',
+        lot_id: '',
+        notes: '',
     });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
         post(
-            `/inventario/articulos/${item.id}/${isEntry ? "entradas" : "salidas"}`,
+            `/inventario/articulos/${item.id}/${isEntry ? 'entradas' : 'salidas'}`,
             { preserveScroll: true, onSuccess: onClose },
         );
     };
@@ -56,11 +56,11 @@ export default function MovementDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {isEntry ? "Registrar entrada" : "Registrar salida"}
+                            {isEntry ? 'Registrar entrada' : 'Registrar salida'}
                         </DialogTitle>
                         <DialogDescription>
-                            {item.name} · existencia actual{" "}
-                            {formatQty(item.stock)}{" "}
+                            {item.name} · existencia actual{' '}
+                            {formatQty(item.stock)}{' '}
                             {item.unit_label.toLowerCase()}
                         </DialogDescription>
                     </DialogHeader>
@@ -79,7 +79,7 @@ export default function MovementDialog({
                                 autoFocus
                                 value={data.quantity}
                                 onChange={(e) =>
-                                    setData("quantity", e.target.value)
+                                    setData('quantity', e.target.value)
                                 }
                             />
                         </FormField>
@@ -93,7 +93,7 @@ export default function MovementDialog({
                                 id="reason"
                                 value={data.reason}
                                 onChange={(e) =>
-                                    setData("reason", e.target.value)
+                                    setData('reason', e.target.value)
                                 }
                             >
                                 {reasons.map((o) => (
@@ -115,7 +115,7 @@ export default function MovementDialog({
                                 max={today()}
                                 value={data.date}
                                 onChange={(e) =>
-                                    setData("date", e.target.value)
+                                    setData('date', e.target.value)
                                 }
                             />
                         </FormField>
@@ -129,7 +129,7 @@ export default function MovementDialog({
                                     id="lot_code"
                                     value={data.lot_code}
                                     onChange={(e) =>
-                                        setData("lot_code", e.target.value)
+                                        setData('lot_code', e.target.value)
                                     }
                                 />
                             </FormField>
@@ -145,16 +145,16 @@ export default function MovementDialog({
                                         id="lot_id"
                                         value={data.lot_id}
                                         onChange={(e) =>
-                                            setData("lot_id", e.target.value)
+                                            setData('lot_id', e.target.value)
                                         }
                                     >
                                         <option value="">Automático</option>
                                         {lots.map((l) => (
                                             <option key={l.id} value={l.id}>
-                                                {l.lot_code ?? "Sin lote"}
+                                                {l.lot_code ?? 'Sin lote'}
                                                 {l.expires_on
                                                     ? ` · cad. ${formatDate(l.expires_on)}`
-                                                    : ""}{" "}
+                                                    : ''}{' '}
                                                 · {formatQty(l.quantity)}
                                             </option>
                                         ))}
@@ -174,7 +174,7 @@ export default function MovementDialog({
                                     type="date"
                                     value={data.expires_on}
                                     onChange={(e) =>
-                                        setData("expires_on", e.target.value)
+                                        setData('expires_on', e.target.value)
                                     }
                                 />
                             </FormField>
@@ -190,10 +190,10 @@ export default function MovementDialog({
                             value={data.notes}
                             placeholder={
                                 isEntry
-                                    ? "Ej. proveedor o donante"
-                                    : "Ej. área o uso"
+                                    ? 'Ej. proveedor o donante'
+                                    : 'Ej. área o uso'
                             }
-                            onChange={(e) => setData("notes", e.target.value)}
+                            onChange={(e) => setData('notes', e.target.value)}
                         />
                     </FormField>
                     <DialogFooter>
@@ -205,7 +205,7 @@ export default function MovementDialog({
                             Cancelar
                         </Button>
                         <Button type="submit" disabled={processing}>
-                            {isEntry ? "Registrar entrada" : "Registrar salida"}
+                            {isEntry ? 'Registrar entrada' : 'Registrar salida'}
                         </Button>
                     </DialogFooter>
                 </form>

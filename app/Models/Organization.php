@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class Organization extends Model
 {
+    /** @use HasFactory<OrganizationFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -39,7 +41,7 @@ class Organization extends Model
         ];
     }
 
-    /** @return BelongsToMany<User, $this> */
+    /** @return BelongsToMany<User, $this, Membership> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
@@ -59,7 +61,7 @@ class Organization extends Model
     public function moduleMap(): array
     {
         return collect(array_keys(config('rumbo.modules')))
-            ->mapWithKeys(fn (string $m) => [$m => $this->hasModule($m)])
+            ->mapWithKeys(fn (int|string $m) => [(string) $m => $this->hasModule((string) $m)])
             ->all();
     }
 
@@ -78,7 +80,11 @@ class Organization extends Model
         $this->users()->syncWithoutDetaching([$user->id => ['role' => $role->value, 'active' => true]]);
     }
 
-    /** Datos del centro que se comparten con el frontend en cada página. */
+    /**
+     * Datos del centro que se comparten con el frontend en cada página.
+     *
+     * @return array<string, mixed>
+     */
     public function toSharedArray(): array
     {
         return [

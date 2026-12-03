@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 /** Encabezado de página: título, descripción y acciones a la derecha. */
 export default function PageHeader({

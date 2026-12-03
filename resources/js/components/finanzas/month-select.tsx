@@ -1,6 +1,6 @@
-import { router } from "@inertiajs/react";
-import { NativeSelect } from "@/components/ui/native-select";
-import type { Option } from "./types";
+import { router } from '@inertiajs/react';
+import { NativeSelect } from '@/components/ui/native-select';
+import type { Option } from './types';
 
 /** Selector de mes que recarga la página con ?mes=AAAA-MM. */
 export default function MonthSelect({

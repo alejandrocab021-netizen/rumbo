@@ -28,17 +28,25 @@ trait ResolvesClinicalStaff
      */
     protected function staffOptions(array $roles = [Role::Terapeuta, Role::Medico]): array
     {
-        return $this->staff($roles)->map(fn (User $u) => [
+        return array_values($this->staff($roles)->map(fn (User $u) => [
             'value' => $u->id,
             'label' => $u->name,
-            'role' => Role::from((string) ($u->pivot->role instanceof Role ? $u->pivot->role->value : $u->pivot->role))->label(),
-        ])->values()->all();
+            'role' => self::pivotRole($u)->label(),
+        ])->all());
     }
 
     /** @param  array<string, string>  $map
      * @return list<array{value: string, label: string}> */
     protected function options(array $map): array
     {
-        return collect($map)->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])->values()->all();
+        return array_values(collect($map)->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])->all());
+    }
+
+    /** Rol del usuario en el centro, leído del pivote de la relación organization->users(). */
+    private static function pivotRole(User $user): Role
+    {
+        $role = $user->getRelationValue('pivot')?->getAttribute('role');
+
+        return $role instanceof Role ? $role : Role::from((string) $role);
     }
 }

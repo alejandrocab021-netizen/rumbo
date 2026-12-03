@@ -3,17 +3,28 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Consentimiento de un residente (LFPDPPP). Tipos obligatorios para el ingreso:
  * privacy_notice y sensitive_data.
+ *
+ * @property int $id
+ * @property int $resident_id
+ * @property string $type
+ * @property bool $granted
+ * @property array<string, mixed>|null $details
+ * @property string|null $notice_version
+ * @property string|null $signature_path
+ * @property int|null $recorded_by
+ * @property CarbonImmutable|null $granted_at
+ * @property CarbonImmutable|null $revoked_at
  */
 class Consent extends Model
 {
-    use BelongsToOrganization, HasFactory;
+    use BelongsToOrganization;
 
     public const TYPES = [
         'privacy_notice' => 'Aviso de privacidad',

@@ -243,9 +243,12 @@ class ArcoRequestController extends Controller
         ];
     }
 
-    /** @param array<string, string> $map @return list<array{value: string, label: string}> */
+    /**
+     * @param  array<string, string>  $map
+     * @return list<array{value: string, label: string}>
+     */
     private static function pairs(array $map): array
     {
-        return collect($map)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
+        return array_values(collect($map)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->all());
     }
 }

@@ -59,14 +59,17 @@ class AuditLogController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF"); // BOM para que Excel respete los acentos
             fputcsv($out, ['Fecha y hora', 'Usuario', 'Acción', 'Descripción', 'Dirección IP'], escape: '');
 
             $query->chunk(500, function ($logs) use ($out) {
                 foreach ($logs as $log) {
                     fputcsv($out, [
-                        $log->created_at?->timezone(self::TIMEZONE)->format('Y-m-d H:i'),
-                        $log->user?->name ?? 'Sistema',
+                        $log->created_at->timezone(self::TIMEZONE)->format('Y-m-d H:i'),
+                        $log->user->name ?? 'Sistema',
                         AuditLogPresenter::actionLabel($log->action),
                         $log->description,
                         $log->ip_address,

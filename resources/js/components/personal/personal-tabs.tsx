@@ -11,9 +11,21 @@ export type PersonalTab =
 
 const tabs: { key: PersonalTab; label: string; href: string }[] = [
     { key: 'colaboradores', label: 'Colaboradores', href: '/personal' },
-    { key: 'voluntarios', label: 'Voluntarios', href: '/personal?pestana=voluntarios' },
-    { key: 'eventos', label: 'Cursos y eventos', href: '/personal?pestana=eventos' },
-    { key: 'convenios', label: 'Convenios', href: '/personal?pestana=convenios' },
+    {
+        key: 'voluntarios',
+        label: 'Voluntarios',
+        href: '/personal?pestana=voluntarios',
+    },
+    {
+        key: 'eventos',
+        label: 'Cursos y eventos',
+        href: '/personal?pestana=eventos',
+    },
+    {
+        key: 'convenios',
+        label: 'Convenios',
+        href: '/personal?pestana=convenios',
+    },
     { key: 'cuentas', label: 'Cuentas de acceso', href: '/personal/cuentas' },
 ];
 
@@ -37,7 +49,10 @@ export default function PersonalTabs({
     }
 
     return (
-        <nav aria-label="Secciones de personal" className="flex flex-wrap gap-2">
+        <nav
+            aria-label="Secciones de personal"
+            className="flex flex-wrap gap-2"
+        >
             {visible.map((t) => (
                 <Link
                     key={t.key}

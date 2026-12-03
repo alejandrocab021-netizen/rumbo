@@ -1,8 +1,8 @@
-import { useForm } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
-import { useState } from "react";
-import FormField from "@/components/form-field";
-import { Button } from "@/components/ui/button";
+import { useForm } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
+import { useState } from 'react';
+import FormField from '@/components/form-field';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -11,8 +11,8 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
+} from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 
 /** Diálogo para cancelar (no borrar) un movimiento o un recibo, con motivo obligatorio. */
 export default function CancelDialog({
@@ -28,7 +28,7 @@ export default function CancelDialog({
 }) {
     const [open, setOpen] = useState(false);
     const { data, setData, post, processing, errors, reset, clearErrors } =
-        useForm({ reason: "" });
+        useForm({ reason: '' });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -67,7 +67,7 @@ export default function CancelDialog({
                         <Textarea
                             id="reason"
                             value={data.reason}
-                            onChange={(e) => setData("reason", e.target.value)}
+                            onChange={(e) => setData('reason', e.target.value)}
                             placeholder="Ej. Se registró dos veces"
                             autoFocus
                         />

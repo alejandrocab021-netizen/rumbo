@@ -13,7 +13,9 @@ export default function EmptyState({
         <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-center">
             <p className="font-medium">{title}</p>
             {description && (
-                <p className="max-w-md text-sm text-muted-foreground">{description}</p>
+                <p className="max-w-md text-sm text-muted-foreground">
+                    {description}
+                </p>
             )}
             {action}
         </div>

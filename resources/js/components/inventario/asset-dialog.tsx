@@ -1,19 +1,19 @@
-import { useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import FormField from "@/components/form-field";
-import { Button } from "@/components/ui/button";
+import { useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import FormField from '@/components/form-field';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
-import type { Asset, AssetOptions } from "./types";
-import { today } from "./types";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import type { Asset, AssetOptions } from './types';
+import { today } from './types';
 
 /** Alta o edición de los datos de un activo (el estado se cambia aparte). */
 export default function AssetDialog({
@@ -26,16 +26,16 @@ export default function AssetDialog({
     onClose: () => void;
 }) {
     const { data, setData, post, put, processing, errors } = useForm({
-        name: asset?.name ?? "",
+        name: asset?.name ?? '',
         category_id: String(
-            asset?.category_id ?? options.categories[0]?.value ?? "",
+            asset?.category_id ?? options.categories[0]?.value ?? '',
         ),
-        serial: asset?.serial ?? "",
-        value: asset ? String(asset.value) : "",
-        acquired_on: asset?.acquired_on ?? "",
-        location: asset?.location ?? "",
-        condition: asset?.condition ?? "bueno",
-        notes: asset?.notes ?? "",
+        serial: asset?.serial ?? '',
+        value: asset ? String(asset.value) : '',
+        acquired_on: asset?.acquired_on ?? '',
+        location: asset?.location ?? '',
+        condition: asset?.condition ?? 'bueno',
+        notes: asset?.notes ?? '',
     });
 
     const submit = (e: FormEvent) => {
@@ -44,7 +44,7 @@ export default function AssetDialog({
         if (asset) {
             put(`/inventario/activos/${asset.id}`, opts);
         } else {
-            post("/inventario/activos", opts);
+            post('/inventario/activos', opts);
         }
     };
 
@@ -54,7 +54,7 @@ export default function AssetDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {asset ? `Editar ${asset.folio}` : "Nuevo activo"}
+                            {asset ? `Editar ${asset.folio}` : 'Nuevo activo'}
                         </DialogTitle>
                     </DialogHeader>
                     <FormField
@@ -67,7 +67,7 @@ export default function AssetDialog({
                             id="name"
                             value={data.name}
                             placeholder="Ej. Taladro inalámbrico"
-                            onChange={(e) => setData("name", e.target.value)}
+                            onChange={(e) => setData('name', e.target.value)}
                         />
                     </FormField>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -81,7 +81,7 @@ export default function AssetDialog({
                                 id="category_id"
                                 value={data.category_id}
                                 onChange={(e) =>
-                                    setData("category_id", e.target.value)
+                                    setData('category_id', e.target.value)
                                 }
                             >
                                 {options.categories.map((o) => (
@@ -101,7 +101,7 @@ export default function AssetDialog({
                                 id="condition"
                                 value={data.condition}
                                 onChange={(e) =>
-                                    setData("condition", e.target.value)
+                                    setData('condition', e.target.value)
                                 }
                             >
                                 {options.conditions.map((o) => (
@@ -120,7 +120,7 @@ export default function AssetDialog({
                                 id="serial"
                                 value={data.serial}
                                 onChange={(e) =>
-                                    setData("serial", e.target.value)
+                                    setData('serial', e.target.value)
                                 }
                             />
                         </FormField>
@@ -136,7 +136,7 @@ export default function AssetDialog({
                                 step="0.01"
                                 value={data.value}
                                 onChange={(e) =>
-                                    setData("value", e.target.value)
+                                    setData('value', e.target.value)
                                 }
                             />
                         </FormField>
@@ -151,7 +151,7 @@ export default function AssetDialog({
                                 max={today()}
                                 value={data.acquired_on}
                                 onChange={(e) =>
-                                    setData("acquired_on", e.target.value)
+                                    setData('acquired_on', e.target.value)
                                 }
                             />
                         </FormField>
@@ -164,7 +164,7 @@ export default function AssetDialog({
                                 id="location"
                                 value={data.location}
                                 onChange={(e) =>
-                                    setData("location", e.target.value)
+                                    setData('location', e.target.value)
                                 }
                             />
                         </FormField>
@@ -177,7 +177,7 @@ export default function AssetDialog({
                         <Textarea
                             id="notes"
                             value={data.notes}
-                            onChange={(e) => setData("notes", e.target.value)}
+                            onChange={(e) => setData('notes', e.target.value)}
                         />
                     </FormField>
                     <DialogFooter>

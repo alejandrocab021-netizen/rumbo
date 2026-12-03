@@ -16,6 +16,7 @@ Estilo de la pantalla de acceso llevado a toda la app (2026-12-03): marco con de
 - Tipografía `Roboto Flex`; títulos de página en seminegritas `text-indigo-950`.
 
 Evita:
+
 - Texto de color pleno sobre el degradado: sobre él solo va texto blanco (≥4.5:1 en todo el rango).
 - Tarjetas dentro de tarjetas y sombras fuertes fuera de la superficie principal.
 - Usar el color como único indicador de estado.
@@ -54,34 +55,34 @@ Evita:
 
 ## 3. Color
 
-| Rol | Token / clase | Valor | Uso |
-|---|---|---|---|
-| Fondo / superficie | `bg-background`, `bg-card`, `bg-popover` | `#ffffff` | Contenido, tarjetas, menús, diálogos |
-| Superficie secundaria | `bg-muted` | `#f0f4f9` | Bloques de apoyo, encabezado de tabla |
-| Hover | `bg-accent` | `#eef0fb` | Filas de tabla, botones ghost |
-| Borde | `border-border` | `#dde3ea` | Separadores y tarjetas |
-| Borde de control | `border-input` | `#747775` | Inputs, selects, checkboxes y botón outline (4.6:1) |
-| Texto | `text-foreground` | `#1f1f1f` | Texto general (16:1) |
-| Texto secundario | `text-muted-foreground` | `#444746` | Descripciones, etiquetas de campo (9.4:1) |
-| Primario | `bg-primary`, `ring`, `text-link` | `#4f46e5` | Foco, enlaces, rellenos sólidos (6.3:1). El botón primario usa el degradado `from-g-purple to-g-blue` |
-| Tonal | `bg-secondary` / `text-secondary-foreground` | `#e0e7ff` / `#1e1b4b` | Botón tonal y selección |
-| Marco | degradado `from-g-blue via-indigo-600 to-g-purple` | — | Fondo de la app y del acceso; solo texto blanco encima |
-| Éxito | `text-success` | `#146c2e` | Confirmaciones |
-| Aviso | `bg-warning` | `#f9ab00` | Solo fondos o barras, nunca texto |
-| Peligro | `destructive` | `#b3261e` | Errores y acciones destructivas (6.6:1) |
+| Rol                   | Token / clase                                      | Valor                 | Uso                                                                                                   |
+| --------------------- | -------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| Fondo / superficie    | `bg-background`, `bg-card`, `bg-popover`           | `#ffffff`             | Contenido, tarjetas, menús, diálogos                                                                  |
+| Superficie secundaria | `bg-muted`                                         | `#f0f4f9`             | Bloques de apoyo, encabezado de tabla                                                                 |
+| Hover                 | `bg-accent`                                        | `#eef0fb`             | Filas de tabla, botones ghost                                                                         |
+| Borde                 | `border-border`                                    | `#dde3ea`             | Separadores y tarjetas                                                                                |
+| Borde de control      | `border-input`                                     | `#747775`             | Inputs, selects, checkboxes y botón outline (4.6:1)                                                   |
+| Texto                 | `text-foreground`                                  | `#1f1f1f`             | Texto general (16:1)                                                                                  |
+| Texto secundario      | `text-muted-foreground`                            | `#444746`             | Descripciones, etiquetas de campo (9.4:1)                                                             |
+| Primario              | `bg-primary`, `ring`, `text-link`                  | `#4f46e5`             | Foco, enlaces, rellenos sólidos (6.3:1). El botón primario usa el degradado `from-g-purple to-g-blue` |
+| Tonal                 | `bg-secondary` / `text-secondary-foreground`       | `#e0e7ff` / `#1e1b4b` | Botón tonal y selección                                                                               |
+| Marco                 | degradado `from-g-blue via-indigo-600 to-g-purple` | —                     | Fondo de la app y del acceso; solo texto blanco encima                                                |
+| Éxito                 | `text-success`                                     | `#146c2e`             | Confirmaciones                                                                                        |
+| Aviso                 | `bg-warning`                                       | `#f9ab00`             | Solo fondos o barras, nunca texto                                                                     |
+| Peligro               | `destructive`                                      | `#b3261e`             | Errores y acciones destructivas (6.6:1)                                                               |
 
 ### Paleta de acento (`g-*`)
 
 Cada color tiene tres tonos: pleno (`bg-g-x`: barras, iconos, rellenos), contenedor (`bg-g-x-soft`) y tinta (`text-g-x-ink`: texto sobre el contenedor, ≥5:1).
 
-| Color | Pleno | Contenedor | Tinta |
-|---|---|---|---|
-| Azul | `#1a73e8` | `#d3e3fd` | `#0842a0` |
-| Rojo | `#d93025` | `#fce8e6` | `#b3261e` |
-| Amarillo | `#f9ab00` | `#feefc3` | `#7a5900` |
-| Verde | `#188038` | `#ceead6` | `#0d652d` |
-| Morado | `#8430ce` | `#e9def8` | `#5b2c9f` |
-| Naranja | `#e37400` | — | — (solo iconos) |
+| Color    | Pleno     | Contenedor | Tinta           |
+| -------- | --------- | ---------- | --------------- |
+| Azul     | `#1a73e8` | `#d3e3fd`  | `#0842a0`       |
+| Rojo     | `#d93025` | `#fce8e6`  | `#b3261e`       |
+| Amarillo | `#f9ab00` | `#feefc3`  | `#7a5900`       |
+| Verde    | `#188038` | `#ceead6`  | `#0d652d`       |
+| Morado   | `#8430ce` | `#e9def8`  | `#5b2c9f`       |
+| Naranja  | `#e37400` | —          | — (solo iconos) |
 
 - Úsala para identificar pasos de un asistente, estados e indicadores, no como decoración suelta.
 - Para texto usa la tinta, no el color pleno.

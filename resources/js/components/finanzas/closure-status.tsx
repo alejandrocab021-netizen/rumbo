@@ -1,5 +1,5 @@
-import StatusBadge from "@/components/status-badge";
-import type { Closure } from "./types";
+import StatusBadge from '@/components/status-badge';
+import type { Closure } from './types';
 
 /** Estado de un cierre mensual: firmado, en espera de firma o cerrado. */
 export default function ClosureStatus({
@@ -21,7 +21,7 @@ export default function ClosureStatus({
 
     return (
         <StatusBadge tone="neutral">
-            {requiresSignature ? "Cerrado" : "Cerrado (sin firma requerida)"}
+            {requiresSignature ? 'Cerrado' : 'Cerrado (sin firma requerida)'}
         </StatusBadge>
     );
 }

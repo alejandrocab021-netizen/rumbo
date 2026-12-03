@@ -1,19 +1,19 @@
-import { useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import FormField from "@/components/form-field";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import FormField from '@/components/form-field';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
-import type { Item, ItemOptions } from "./types";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import type { Item, ItemOptions } from './types';
 
 /** Alta o edición de un artículo consumible. */
 export default function ItemDialog({
@@ -28,17 +28,17 @@ export default function ItemDialog({
     onClose: () => void;
 }) {
     const { data, setData, post, put, processing, errors } = useForm({
-        name: item?.name ?? "",
+        name: item?.name ?? '',
         category_id: String(
             item?.category_id ??
                 defaultCategory ??
                 options.categories[0]?.value ??
-                "",
+                '',
         ),
-        unit: item?.unit ?? "pieza",
-        min_stock: item ? String(item.min_stock) : "",
-        location: item?.location ?? "",
-        notes: item?.notes ?? "",
+        unit: item?.unit ?? 'pieza',
+        min_stock: item ? String(item.min_stock) : '',
+        location: item?.location ?? '',
+        notes: item?.notes ?? '',
         active: item?.active ?? true,
     });
 
@@ -48,7 +48,7 @@ export default function ItemDialog({
         if (item) {
             put(`/inventario/articulos/${item.id}`, opts);
         } else {
-            post("/inventario/articulos", opts);
+            post('/inventario/articulos', opts);
         }
     };
 
@@ -58,7 +58,7 @@ export default function ItemDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {item ? "Editar artículo" : "Nuevo artículo"}
+                            {item ? 'Editar artículo' : 'Nuevo artículo'}
                         </DialogTitle>
                     </DialogHeader>
                     <FormField
@@ -71,7 +71,7 @@ export default function ItemDialog({
                             id="name"
                             value={data.name}
                             placeholder="Ej. Paracetamol 500 mg"
-                            onChange={(e) => setData("name", e.target.value)}
+                            onChange={(e) => setData('name', e.target.value)}
                         />
                     </FormField>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -85,7 +85,7 @@ export default function ItemDialog({
                                 id="category_id"
                                 value={data.category_id}
                                 onChange={(e) =>
-                                    setData("category_id", e.target.value)
+                                    setData('category_id', e.target.value)
                                 }
                             >
                                 {options.categories.map((o) => (
@@ -105,7 +105,7 @@ export default function ItemDialog({
                                 id="unit"
                                 value={data.unit}
                                 onChange={(e) =>
-                                    setData("unit", e.target.value)
+                                    setData('unit', e.target.value)
                                 }
                             >
                                 {options.units.map((o) => (
@@ -128,7 +128,7 @@ export default function ItemDialog({
                                 step="0.01"
                                 value={data.min_stock}
                                 onChange={(e) =>
-                                    setData("min_stock", e.target.value)
+                                    setData('min_stock', e.target.value)
                                 }
                             />
                         </FormField>
@@ -142,7 +142,7 @@ export default function ItemDialog({
                                 value={data.location}
                                 placeholder="Ej. Botiquín, bodega"
                                 onChange={(e) =>
-                                    setData("location", e.target.value)
+                                    setData('location', e.target.value)
                                 }
                             />
                         </FormField>
@@ -155,7 +155,7 @@ export default function ItemDialog({
                         <Textarea
                             id="notes"
                             value={data.notes}
-                            onChange={(e) => setData("notes", e.target.value)}
+                            onChange={(e) => setData('notes', e.target.value)}
                         />
                     </FormField>
                     {item && (
@@ -163,7 +163,7 @@ export default function ItemDialog({
                             <Checkbox
                                 checked={data.active}
                                 onCheckedChange={(v) =>
-                                    setData("active", v === true)
+                                    setData('active', v === true)
                                 }
                             />
                             Artículo activo (desmarca para dejar de usarlo)

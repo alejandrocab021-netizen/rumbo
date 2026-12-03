@@ -1,22 +1,22 @@
-import { Head } from "@inertiajs/react";
-import { ArrowDownToLine, ArrowUpFromLine, Pencil } from "lucide-react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import InventoryNav from "@/components/inventario/inventory-nav";
-import ItemDialog from "@/components/inventario/item-dialog";
-import MovementDialog from "@/components/inventario/movement-dialog";
+import { Head } from '@inertiajs/react';
+import { ArrowDownToLine, ArrowUpFromLine, Pencil } from 'lucide-react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import InventoryNav from '@/components/inventario/inventory-nav';
+import ItemDialog from '@/components/inventario/item-dialog';
+import MovementDialog from '@/components/inventario/movement-dialog';
 import type {
     Item,
     ItemOptions,
     Lot,
     Movement,
-} from "@/components/inventario/types";
-import { formatQty } from "@/components/inventario/types";
-import PageHeader from "@/components/page-header";
-import StatCard from "@/components/stat-card";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from '@/components/inventario/types';
+import { formatQty } from '@/components/inventario/types';
+import PageHeader from '@/components/page-header';
+import StatCard from '@/components/stat-card';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -24,9 +24,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Props = {
     item: Item;
@@ -36,16 +36,16 @@ type Props = {
 };
 
 const expiryBadge = {
-    caducado: { tone: "danger", label: "Caducado" },
-    por_caducar: { tone: "warning", label: "Por caducar" },
-    vigente: { tone: "success", label: "Vigente" },
+    caducado: { tone: 'danger', label: 'Caducado' },
+    por_caducar: { tone: 'warning', label: 'Por caducar' },
+    vigente: { tone: 'success', label: 'Vigente' },
 } as const;
 
 export default function Articulo({ item, lots, movements, options }: Props) {
-    const canManage = useCan("inventory.manage");
-    const canMove = useCan("inventory.move");
+    const canManage = useCan('inventory.manage');
+    const canMove = useCan('inventory.move');
     const [editing, setEditing] = useState(false);
-    const [moving, setMoving] = useState<"entrada" | "salida" | null>(null);
+    const [moving, setMoving] = useState<'entrada' | 'salida' | null>(null);
     const unit = item.unit_label.toLowerCase();
 
     return (
@@ -53,26 +53,26 @@ export default function Articulo({ item, lots, movements, options }: Props) {
             <Head title={item.name} />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <PageHeader
-                    eyebrow={item.category ?? "Inventario"}
+                    eyebrow={item.category ?? 'Inventario'}
                     title={item.name}
                     description={
-                        [item.location, item.active ? null : "Inactivo"]
+                        [item.location, item.active ? null : 'Inactivo']
                             .filter(Boolean)
-                            .join(" · ") || undefined
+                            .join(' · ') || undefined
                     }
                     actions={
                         <div className="flex flex-wrap gap-2">
                             {canMove && item.active && (
                                 <>
                                     <Button
-                                        onClick={() => setMoving("entrada")}
+                                        onClick={() => setMoving('entrada')}
                                     >
                                         <ArrowDownToLine /> Entrada
                                     </Button>
                                     <Button
                                         variant="outline"
                                         disabled={item.stock <= 0}
-                                        onClick={() => setMoving("salida")}
+                                        onClick={() => setMoving('salida')}
                                     >
                                         <ArrowUpFromLine /> Salida
                                     </Button>
@@ -96,7 +96,7 @@ export default function Articulo({ item, lots, movements, options }: Props) {
                         label="Existencia"
                         value={`${formatQty(item.stock)} ${unit}`}
                         detail={
-                            item.below_minimum ? "Bajo el mínimo" : undefined
+                            item.below_minimum ? 'Bajo el mínimo' : undefined
                         }
                     />
                     <StatCard
@@ -104,7 +104,7 @@ export default function Articulo({ item, lots, movements, options }: Props) {
                         value={
                             item.min_stock > 0
                                 ? `${formatQty(item.min_stock)} ${unit}`
-                                : "—"
+                                : '—'
                         }
                     />
                     <StatCard
@@ -112,7 +112,7 @@ export default function Articulo({ item, lots, movements, options }: Props) {
                         value={
                             item.next_expiry
                                 ? formatDate(item.next_expiry)
-                                : "—"
+                                : '—'
                         }
                     />
                 </div>
@@ -148,7 +148,7 @@ export default function Articulo({ item, lots, movements, options }: Props) {
                                     {lots.map((l) => (
                                         <TableRow key={l.id}>
                                             <TableCell>
-                                                {l.lot_code ?? "—"}
+                                                {l.lot_code ?? '—'}
                                             </TableCell>
                                             <TableCell>
                                                 {formatDate(l.received_on)}
@@ -159,7 +159,7 @@ export default function Articulo({ item, lots, movements, options }: Props) {
                                                         ? formatDate(
                                                               l.expires_on,
                                                           )
-                                                        : "—"}
+                                                        : '—'}
                                                 </span>
                                                 {l.expiry_status && (
                                                     <StatusBadge
@@ -221,33 +221,33 @@ export default function Articulo({ item, lots, movements, options }: Props) {
                                             <TableCell>
                                                 <StatusBadge
                                                     tone={
-                                                        m.type === "entrada"
-                                                            ? "success"
-                                                            : "info"
+                                                        m.type === 'entrada'
+                                                            ? 'success'
+                                                            : 'info'
                                                     }
                                                 >
-                                                    {m.type === "entrada"
-                                                        ? "Entrada"
-                                                        : "Salida"}
-                                                </StatusBadge>{" "}
+                                                    {m.type === 'entrada'
+                                                        ? 'Entrada'
+                                                        : 'Salida'}
+                                                </StatusBadge>{' '}
                                                 <span className="text-sm">
                                                     {m.reason_label}
                                                 </span>
                                             </TableCell>
                                             <TableCell>
-                                                {m.lot_code ?? "—"}
+                                                {m.lot_code ?? '—'}
                                             </TableCell>
                                             <TableCell className="text-right tabular-nums">
-                                                {m.type === "entrada"
-                                                    ? "+"
-                                                    : "−"}
+                                                {m.type === 'entrada'
+                                                    ? '+'
+                                                    : '−'}
                                                 {formatQty(m.quantity)}
                                             </TableCell>
                                             <TableCell>
-                                                {m.user ?? "—"}
+                                                {m.user ?? '—'}
                                             </TableCell>
                                             <TableCell className="min-w-40 whitespace-normal text-muted-foreground">
-                                                {m.notes ?? ""}
+                                                {m.notes ?? ''}
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -280,7 +280,7 @@ export default function Articulo({ item, lots, movements, options }: Props) {
 
 Articulo.layout = {
     breadcrumbs: [
-        { title: "Inventario", href: "/inventario" },
-        { title: "Artículo", href: "#" },
+        { title: 'Inventario', href: '/inventario' },
+        { title: 'Artículo', href: '#' },
     ],
 };

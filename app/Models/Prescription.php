@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToOrganization;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Database\Factories\PrescriptionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Prescription extends Model
 {
+    /** @use HasFactory<PrescriptionFactory> */
     use BelongsToOrganization, HasFactory;
 
     protected $guarded = ['id', 'organization_id'];

@@ -65,5 +65,6 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
 ForgotPassword.layout = {
     title: '¿Olvidaste tu contraseña?',
-    description: 'Escribe tu correo y te enviaremos un enlace para crear una nueva',
+    description:
+        'Escribe tu correo y te enviaremos un enlace para crear una nueva',
 };

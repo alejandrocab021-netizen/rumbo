@@ -23,14 +23,14 @@ export type Lot = {
     id: number;
     lot_code: string | null;
     expires_on: string | null;
-    expiry_status: "vigente" | "por_caducar" | "caducado" | null;
+    expiry_status: 'vigente' | 'por_caducar' | 'caducado' | null;
     received_on: string;
     quantity: number;
 };
 
 export type Movement = {
     id: number;
-    type: "entrada" | "salida";
+    type: 'entrada' | 'salida';
     reason: string;
     reason_label: string;
     quantity: number;
@@ -87,20 +87,20 @@ export type AssetOptions = {
 };
 
 export const assetStatusTone = {
-    disponible: "success",
-    en_uso: "info",
-    prestado: "warning",
-    reparacion: "warning",
-    baja: "neutral",
+    disponible: 'success',
+    en_uso: 'info',
+    prestado: 'warning',
+    reparacion: 'warning',
+    baja: 'neutral',
 } as const;
 
 export function formatQty(n: number): string {
-    return n.toLocaleString("es-MX", { maximumFractionDigits: 2 });
+    return n.toLocaleString('es-MX', { maximumFractionDigits: 2 });
 }
 
 export function today(): string {
     const d = new Date();
-    const pad = (n: number) => String(n).padStart(2, "0");
+    const pad = (n: number) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
@@ -108,7 +108,7 @@ export function today(): string {
 export function expiryTone(date: string | null) {
     if (!date) return null;
     const days = (new Date(date).getTime() - Date.now()) / 86_400_000;
-    if (days < -1) return "danger" as const;
-    if (days <= 30) return "warning" as const;
+    if (days < -1) return 'danger' as const;
+    if (days <= 30) return 'warning' as const;
     return null;
 }

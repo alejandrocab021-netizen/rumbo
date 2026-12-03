@@ -1,16 +1,16 @@
-import { Link } from "@inertiajs/react";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import { Link } from '@inertiajs/react';
+import { ChevronRight, ShieldCheck } from 'lucide-react';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 type Alert = {
-    tone: "warning" | "danger";
+    tone: 'warning' | 'danger';
     title: string;
     detail: string;
     href: string;
@@ -39,7 +39,7 @@ export default function PrivacidadDashboard({
                 <CardDescription>
                     {consents
                         ? `Consentimientos al día: ${consents.compliant} de ${consents.active}`
-                        : ""}
+                        : ''}
                     {` · Solicitudes ARCO abiertas: ${open_requests}`}
                 </CardDescription>
             </CardHeader>
@@ -58,10 +58,10 @@ export default function PrivacidadDashboard({
                                 >
                                     <span
                                         className={cn(
-                                            "size-2 shrink-0 rounded-full",
-                                            alert.tone === "danger"
-                                                ? "bg-red-500"
-                                                : "bg-amber-500",
+                                            'size-2 shrink-0 rounded-full',
+                                            alert.tone === 'danger'
+                                                ? 'bg-red-500'
+                                                : 'bg-amber-500',
                                         )}
                                     />
                                     <span className="flex-1">

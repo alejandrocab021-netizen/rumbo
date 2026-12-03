@@ -82,8 +82,8 @@ class ArcoRequest extends Model
     protected static function booted(): void
     {
         static::saving(function (self $request) {
-            if ($request->isDirty('received_on') && $request->received_on) {
-                $request->due_on = ArcoDeadline::for($request->received_on)->toDateString();
+            if ($request->isDirty('received_on')) {
+                $request->due_on = ArcoDeadline::for($request->received_on);
             }
         });
     }
@@ -94,10 +94,14 @@ class ArcoRequest extends Model
         $query->whereIn('status', self::OPEN_STATUSES);
     }
 
-    /** Abiertas que vencen en los próximos $days días naturales (o ya vencidas). @param Builder<self> $query */
+    /**
+     * Abiertas que vencen en los próximos $days días naturales (o ya vencidas).
+     *
+     * @param  Builder<self>  $query
+     */
     public function scopeDueSoon(Builder $query, int $days = 3): void
     {
-        $query->open()->whereDate('due_on', '<=', self::today()->addDays($days)->toDateString());
+        $query->whereIn('status', self::OPEN_STATUSES)->whereDate('due_on', '<=', self::today()->addDays($days)->toDateString());
     }
 
     public static function today(): CarbonImmutable

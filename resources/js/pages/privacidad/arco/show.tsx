@@ -1,24 +1,24 @@
-import { Head, useForm } from "@inertiajs/react";
-import type { FormEvent, ReactNode } from "react";
-import FormField from "@/components/form-field";
-import PageHeader from "@/components/page-header";
-import ArcoStatusBadge from "@/components/privacidad/arco-status-badge";
-import AuditLogList from "@/components/privacidad/audit-log-list";
-import type { ArcoRow, AuditRow, Option } from "@/components/privacidad/types";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+import { Head, useForm } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
+import FormField from '@/components/form-field';
+import PageHeader from '@/components/page-header';
+import ArcoStatusBadge from '@/components/privacidad/arco-status-badge';
+import AuditLogList from '@/components/privacidad/audit-log-list';
+import type { ArcoRow, AuditRow, Option } from '@/components/privacidad/types';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import { formatDate, formatDateTime } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type ArcoDetail = ArcoRow & {
     holder_type: string;
@@ -58,16 +58,16 @@ export default function ArcoShow({
     statuses: Option[];
     history: AuditRow[];
 }) {
-    const canManage = useCan("privacy.manage");
-    const today = new Date().toLocaleDateString("en-CA");
+    const canManage = useCan('privacy.manage');
+    const today = new Date().toLocaleDateString('en-CA');
 
     const statusForm = useForm({
         status: request.status,
-        response: request.response ?? "",
-        responded_on: request.responded_on ?? "",
+        response: request.response ?? '',
+        responded_on: request.responded_on ?? '',
     });
 
-    const closing = ["attended", "rejected"].includes(statusForm.data.status);
+    const closing = ['attended', 'rejected'].includes(statusForm.data.status);
 
     const saveStatus = (e: FormEvent) => {
         e.preventDefault();
@@ -80,13 +80,13 @@ export default function ArcoShow({
         consents.some((c) => c.type === t.value && c.granted && !c.revoked_at),
     );
 
-    const revokeForm = useForm({ type: activeTypes[0]?.value ?? "" });
+    const revokeForm = useForm({ type: activeTypes[0]?.value ?? '' });
 
     const revoke = (e: FormEvent) => {
         e.preventDefault();
         const label =
             consentTypes.find((t) => t.value === revokeForm.data.type)?.label ??
-            "";
+            '';
 
         if (
             window.confirm(
@@ -103,7 +103,7 @@ export default function ArcoShow({
     };
 
     const isRevocation =
-        request.right === "revocation" && request.resident_id !== null;
+        request.right === 'revocation' && request.resident_id !== null;
 
     return (
         <>
@@ -122,10 +122,10 @@ export default function ArcoShow({
                                 <span
                                     className={
                                         request.days_left < 0
-                                            ? "font-medium text-red-700"
+                                            ? 'font-medium text-red-700'
                                             : request.days_left <= 3
-                                              ? "font-medium text-amber-700"
-                                              : ""
+                                              ? 'font-medium text-amber-700'
+                                              : ''
                                     }
                                 >
                                     Fecha límite {formatDate(request.due_on)} (
@@ -145,7 +145,7 @@ export default function ArcoShow({
                             <CardContent>
                                 <dl className="grid gap-4 text-sm sm:grid-cols-2">
                                     <Item label="Titular">
-                                        {request.holder}{" "}
+                                        {request.holder}{' '}
                                         <span className="text-muted-foreground">
                                             ({request.holder_type_label})
                                         </span>
@@ -160,12 +160,12 @@ export default function ArcoShow({
                                         {formatDate(request.due_on)}
                                     </Item>
                                     <Item label="Responsable de atenderla">
-                                        {request.assignee ?? "—"}
+                                        {request.assignee ?? '—'}
                                     </Item>
                                     <Item label="Identidad verificada">
                                         {request.identity_verified
-                                            ? "Sí"
-                                            : "No"}
+                                            ? 'Sí'
+                                            : 'No'}
                                     </Item>
                                     <Item
                                         label="Descripción"
@@ -177,7 +177,7 @@ export default function ArcoShow({
                                     </Item>
                                     {request.response && (
                                         <Item
-                                            label={`Respuesta${request.responded_on ? ` (${formatDate(request.responded_on)})` : ""}`}
+                                            label={`Respuesta${request.responded_on ? ` (${formatDate(request.responded_on)})` : ''}`}
                                             className="sm:col-span-2"
                                         >
                                             <p className="whitespace-pre-line">
@@ -189,7 +189,7 @@ export default function ArcoShow({
                                         label="Registrada por"
                                         className="sm:col-span-2"
                                     >
-                                        {request.creator ?? "—"} ·{" "}
+                                        {request.creator ?? '—'} ·{' '}
                                         {formatDateTime(request.created_at)}
                                     </Item>
                                 </dl>
@@ -233,7 +233,7 @@ export default function ArcoShow({
                                                 value={statusForm.data.status}
                                                 onChange={(e) =>
                                                     statusForm.setData(
-                                                        "status",
+                                                        'status',
                                                         e.target.value,
                                                     )
                                                 }
@@ -260,7 +260,7 @@ export default function ArcoShow({
                                                 value={statusForm.data.response}
                                                 onChange={(e) =>
                                                     statusForm.setData(
-                                                        "response",
+                                                        'response',
                                                         e.target.value,
                                                     )
                                                 }
@@ -283,7 +283,7 @@ export default function ArcoShow({
                                                 }
                                                 onChange={(e) =>
                                                     statusForm.setData(
-                                                        "responded_on",
+                                                        'responded_on',
                                                         e.target.value,
                                                     )
                                                 }
@@ -322,7 +322,7 @@ export default function ArcoShow({
                                                     <span>{c.type_label}</span>
                                                     {c.revoked_at ? (
                                                         <StatusBadge tone="danger">
-                                                            Revocado{" "}
+                                                            Revocado{' '}
                                                             {formatDate(
                                                                 c.revoked_at,
                                                             )}
@@ -362,7 +362,7 @@ export default function ArcoShow({
                                                         }
                                                         onChange={(e) =>
                                                             revokeForm.setData(
-                                                                "type",
+                                                                'type',
                                                                 e.target.value,
                                                             )
                                                         }
@@ -423,7 +423,7 @@ function Item({
 
 ArcoShow.layout = {
     breadcrumbs: [
-        { title: "Privacidad y datos", href: "/privacidad" },
-        { title: "Solicitud ARCO", href: "#" },
+        { title: 'Privacidad y datos', href: '/privacidad' },
+        { title: 'Solicitud ARCO', href: '#' },
     ],
 };

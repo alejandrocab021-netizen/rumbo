@@ -1,23 +1,23 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { Download, ExternalLink, Plus } from "lucide-react";
-import type { FormEvent } from "react";
-import EmptyState from "@/components/empty-state";
-import FormField from "@/components/form-field";
-import PageHeader from "@/components/page-header";
-import LegalReviewNotice from "@/components/privacidad/legal-review-notice";
-import NoticeContent from "@/components/privacidad/notice-content";
-import NoticeStatusBadge from "@/components/privacidad/notice-status-badge";
-import type { NoticeSummary } from "@/components/privacidad/types";
-import { Button } from "@/components/ui/button";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Download, ExternalLink, Plus } from 'lucide-react';
+import type { FormEvent } from 'react';
+import EmptyState from '@/components/empty-state';
+import FormField from '@/components/form-field';
+import PageHeader from '@/components/page-header';
+import LegalReviewNotice from '@/components/privacidad/legal-review-notice';
+import NoticeContent from '@/components/privacidad/notice-content';
+import NoticeStatusBadge from '@/components/privacidad/notice-status-badge';
+import type { NoticeSummary } from '@/components/privacidad/types';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -25,9 +25,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 export default function AvisoIndex({
     current,
@@ -40,16 +40,16 @@ export default function AvisoIndex({
     suggestedVersion: string;
     publicUrl: string;
 }) {
-    const canManage = useCan("privacy.manage");
+    const canManage = useCan('privacy.manage');
     const hasVersions = versions.length > 0;
     const form = useForm({
         version: suggestedVersion,
-        source: hasVersions ? "previous" : "template",
+        source: hasVersions ? 'previous' : 'template',
     });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.post("/privacidad/aviso");
+        form.post('/privacidad/aviso');
     };
 
     return (
@@ -90,11 +90,11 @@ export default function AvisoIndex({
                             <CardTitle>
                                 {current
                                     ? `Versión vigente ${current.version}`
-                                    : "Sin aviso publicado"}
+                                    : 'Sin aviso publicado'}
                             </CardTitle>
                             {current && (
                                 <CardDescription>
-                                    Publicado el{" "}
+                                    Publicado el{' '}
                                     {formatDate(current.published_at)}
                                 </CardDescription>
                             )}
@@ -139,7 +139,7 @@ export default function AvisoIndex({
                                                 value={form.data.version}
                                                 onChange={(e) =>
                                                     form.setData(
-                                                        "version",
+                                                        'version',
                                                         e.target.value,
                                                     )
                                                 }
@@ -155,7 +155,7 @@ export default function AvisoIndex({
                                                 value={form.data.source}
                                                 onChange={(e) =>
                                                     form.setData(
-                                                        "source",
+                                                        'source',
                                                         e.target.value,
                                                     )
                                                 }
@@ -243,7 +243,7 @@ export default function AvisoIndex({
 
 AvisoIndex.layout = {
     breadcrumbs: [
-        { title: "Privacidad y datos", href: "/privacidad" },
-        { title: "Aviso de privacidad", href: "/privacidad/aviso" },
+        { title: 'Privacidad y datos', href: '/privacidad' },
+        { title: 'Aviso de privacidad', href: '/privacidad/aviso' },
     ],
 };
