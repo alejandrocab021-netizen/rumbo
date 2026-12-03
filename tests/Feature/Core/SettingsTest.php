@@ -39,8 +39,10 @@ class SettingsTest extends TestCase
     {
         Organization::factory()->create(['system_name' => 'Sistema Esperanza']);
 
-        $this->get('/login')->assertInertia(fn (Assert $page) => $page
-            ->where('organization.system_name', 'Sistema Esperanza'));
+        $this->get('/login')
+            ->assertSee('<title>Sistema Esperanza</title>', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('organization.system_name', 'Sistema Esperanza'));
 
         Organization::factory()->create();
 

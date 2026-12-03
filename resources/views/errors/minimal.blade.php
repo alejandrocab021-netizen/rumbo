@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>@yield('title') · {{ config('app.name', 'Rumbo') }}</title>
+    <title>@yield('title') · {{ current_organization()?->system_name ?? config('app.name', 'Rumbo') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         html, body { margin: 0; min-height: 100%; }
