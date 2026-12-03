@@ -12,43 +12,43 @@ El seeder es idempotente (`firstOrCreate`), así que `php artisan db:seed` tambi
 
 ## Acceso
 
-| Qué | URL |
-|---|---|
-| Entrada general | http://rumbo.test (sin subdominio se usa el primer centro del usuario) |
-| Centro demo por subdominio | http://demo.rumbo.test |
+| Qué                        | URL                                                                    |
+| -------------------------- | ---------------------------------------------------------------------- |
+| Entrada general            | http://rumbo.test (sin subdominio se usa el primer centro del usuario) |
+| Centro demo por subdominio | http://demo.rumbo.test                                                 |
 
 - Dominio base: `RUMBO_BASE_DOMAIN=rumbo.test` (en `.env`). Cada centro entra por `<slug>.rumbo.test`.
 - Para usar `demo.rumbo.test` agrega al archivo hosts de Windows (`C:\Windows\System32\drivers\etc\hosts`, como administrador):
-  ```
-  127.0.0.1  demo.rumbo.test
-  ```
+    ```
+    127.0.0.1  demo.rumbo.test
+    ```
 - La verificación en dos pasos está desactivada en local (`RUMBO_REQUIRE_2FA=false`). Si la activas, se pedirá a todos los roles excepto Voluntario, y también al superadmin.
 
 ## Centro demo
 
-| Campo | Valor |
-|---|---|
-| Nombre | Centro de Rehabilitación Demo, A.C. (Centro Demo) |
-| Slug / subdominio | `demo` → demo.rumbo.test |
-| Ciudad | Playa del Carmen, Quintana Roo |
-| Camas | 24 |
-| Módulos | residencia, finanzas, personal, comité |
+| Campo             | Valor                                             |
+| ----------------- | ------------------------------------------------- |
+| Nombre            | Centro de Rehabilitación Demo, A.C. (Centro Demo) |
+| Slug / subdominio | `demo` → demo.rumbo.test                          |
+| Ciudad            | Playa del Carmen, Quintana Roo                    |
+| Camas             | 24                                                |
+| Módulos           | residencia, finanzas, personal, comité            |
 
 ## Cuentas
 
 Contraseña de **todas** las cuentas: `password`. Todas tienen el correo verificado.
 
-| Correo | Nombre | Rol en el centro demo | Qué puede hacer |
-|---|---|---|---|
-| `admin@rumbo.test` | Administración | Administración | Todo (todos los permisos) |
-| `consejo@rumbo.test` | Consejo Directivo | Consejo Directivo | Ver residentes; ver y gestionar finanzas, personal y privacidad |
-| `comite@rumbo.test` | Comité de Vigilancia | Comité de Vigilancia | Ver residentes, finanzas, personal y privacidad; revisar finanzas y aprobar bajas de personal |
-| `terapeuta@rumbo.test` | Mariana Torres | Terapeuta | Ver residentes; ver y escribir expediente clínico |
-| `terapeuta2@rumbo.test` | Jorge Ramos | Terapeuta | Igual que el anterior (sirve para probar expedientes asignados a otra persona) |
-| `medico@rumbo.test` | Luis Herrera | Médico | Ver residentes; consultas y valoraciones médicas, historia médica y prescripción de sus pacientes asignados; registrar las tomas del día de todos los residentes. No edita datos personales, ingresos ni egresos |
-| `administrativo@rumbo.test` | Ana Gómez | Administrativo | Ver y dar de alta residentes; ver y gestionar finanzas; ver personal |
-| `voluntario@rumbo.test` | Pedro Sánchez | Voluntario | Acceso mínimo (sin permisos de módulo) |
-| `super@rumbo.test` | alxforge | Superadmin de la plataforma | Entra a cualquier centro sin ser miembro |
+| Correo                      | Nombre               | Rol en el centro demo       | Qué puede hacer                                                                                                                                                                                                  |
+| --------------------------- | -------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin@rumbo.test`          | Administración       | Administración              | Todo (todos los permisos)                                                                                                                                                                                        |
+| `consejo@rumbo.test`        | Consejo Directivo    | Consejo Directivo           | Ver residentes; ver y gestionar finanzas, personal y privacidad                                                                                                                                                  |
+| `comite@rumbo.test`         | Comité de Vigilancia | Comité de Vigilancia        | Ver residentes, finanzas, personal y privacidad; revisar finanzas y aprobar bajas de personal                                                                                                                    |
+| `terapeuta@rumbo.test`      | Mariana Torres       | Terapeuta                   | Ver residentes; ver y escribir expediente clínico                                                                                                                                                                |
+| `terapeuta2@rumbo.test`     | Jorge Ramos          | Terapeuta                   | Igual que el anterior (sirve para probar expedientes asignados a otra persona)                                                                                                                                   |
+| `medico@rumbo.test`         | Luis Herrera         | Médico                      | Ver residentes; consultas y valoraciones médicas, historia médica y prescripción de sus pacientes asignados; registrar las tomas del día de todos los residentes. No edita datos personales, ingresos ni egresos |
+| `administrativo@rumbo.test` | Ana Gómez            | Administrativo              | Ver y dar de alta residentes; ver y gestionar finanzas; ver personal                                                                                                                                             |
+| `voluntario@rumbo.test`     | Pedro Sánchez        | Voluntario                  | Acceso mínimo (sin permisos de módulo)                                                                                                                                                                           |
+| `super@rumbo.test`          | alxforge             | Superadmin de la plataforma | Entra a cualquier centro sin ser miembro                                                                                                                                                                         |
 
 Los permisos de cada rol están en `app/Enums/Role.php`; si cambian allí, actualiza esta tabla.
 
