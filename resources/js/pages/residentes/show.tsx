@@ -6,11 +6,14 @@ import {
     Pencil,
     Printer,
     Plus,
+    Stethoscope,
+    TriangleAlert,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import EmptyState from "@/components/empty-state";
 import { formatNextSession, sexLabel } from "@/components/residentes/format";
+import MedicalSection from "@/components/residentes/medical-section";
 import MedicationSection from "@/components/residentes/medication-section";
 import PlanSection from "@/components/residentes/plan-section";
 import {
@@ -20,6 +23,7 @@ import {
 import ResidentStatus from "@/components/residentes/resident-status";
 import type {
     ConsentRow,
+    MedicalData,
     MedicationSlot,
     Option,
     PlanItem,
@@ -63,6 +67,7 @@ type Props = {
         today: MedicationSlot[];
         prescriptions: PrescriptionRow[];
     } | null;
+    medical: MedicalData | null;
     consents: ConsentRow[];
     can: {
         manage: boolean;
@@ -70,6 +75,8 @@ type Props = {
         writeClinical: boolean;
         viewMedication: boolean;
         manageMedication: boolean;
+        prescribe: boolean;
+        writeMedical: boolean;
         viewSignature: boolean;
     };
     options: {
@@ -83,13 +90,20 @@ type Props = {
     today: string;
 };
 
-type Tab = "resumen" | "plan" | "sesiones" | "medicacion" | "consentimientos";
+type Tab =
+    | "resumen"
+    | "medico"
+    | "plan"
+    | "sesiones"
+    | "medicacion"
+    | "consentimientos";
 
 export default function ResidentesShow(props: Props) {
     const { resident, progress, can } = props;
 
     const tabs: { key: Tab; label: string }[] = [
         { key: "resumen", label: "Datos generales" },
+        ...(props.medical ? [{ key: "medico" as Tab, label: "Médico" }] : []),
         { key: "plan", label: "Plan de tratamiento" },
         { key: "sesiones", label: "Sesiones" },
         ...(can.viewMedication
@@ -178,8 +192,22 @@ export default function ResidentesShow(props: Props) {
                                 </Button>
                             </>
                         )}
-                        {can.writeClinical && (
+                        {can.writeMedical && (
                             <Button asChild>
+                                <Link
+                                    href={`/residentes/${resident.id}/sesiones/nueva?tipo=consulta_medica`}
+                                >
+                                    <Stethoscope /> Consulta médica
+                                </Link>
+                            </Button>
+                        )}
+                        {can.writeClinical && (
+                            <Button
+                                asChild
+                                variant={
+                                    can.writeMedical ? "outline" : "default"
+                                }
+                            >
                                 <Link
                                     href={`/residentes/${resident.id}/sesiones/nueva`}
                                 >
@@ -189,6 +217,16 @@ export default function ResidentesShow(props: Props) {
                         )}
                     </div>
                 </div>
+
+                {props.medical?.history?.allergies && (
+                    <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                        <span>
+                            <span className="font-medium">Alergias: </span>
+                            {props.medical.history.allergies}
+                        </span>
+                    </div>
+                )}
 
                 <div
                     role="tablist"
@@ -215,6 +253,14 @@ export default function ResidentesShow(props: Props) {
 
                 {tab === "resumen" && <Summary {...props} />}
 
+                {tab === "medico" && props.medical && (
+                    <MedicalSection
+                        residentId={resident.id}
+                        data={props.medical}
+                        canWrite={can.writeMedical}
+                    />
+                )}
+
                 {tab === "plan" && (
                     <PlanSection
                         residentId={resident.id}
@@ -234,6 +280,8 @@ export default function ResidentesShow(props: Props) {
                         today={props.medication.today}
                         prescriptions={props.medication.prescriptions}
                         canManage={can.manageMedication}
+                        canPrescribe={can.prescribe}
+                        allergies={props.medical?.history?.allergies}
                         todayDate={props.today}
                     />
                 )}
@@ -398,7 +446,7 @@ function Summary({ resident, progress, can, appointments }: Props) {
                                     ? `${progress.attendance}%`
                                     : "Sin sesiones"}
                             </Field>
-                            <Field label="Última valoración médica">
+                            <Field label="Última atención médica">
                                 {progress.last_medical
                                     ? formatDate(progress.last_medical)
                                     : null}
@@ -483,7 +531,7 @@ function Sessions({ resident, sessions, can }: Props) {
                             <TableRow>
                                 <TableHead>Fecha</TableHead>
                                 <TableHead>Tipo</TableHead>
-                                <TableHead>Terapeuta</TableHead>
+                                <TableHead>Atendió</TableHead>
                                 <TableHead>Asistencia</TableHead>
                                 <TableHead>Nota</TableHead>
                             </TableRow>

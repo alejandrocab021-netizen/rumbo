@@ -24,6 +24,13 @@ type Props = {
         agreements: string | null;
         next_session: string | null;
         created_at: string | null;
+        medical: {
+            vitals: { key: string; label: string; value: string }[];
+            chief_complaint: string | null;
+            physical_exam: string | null;
+            diagnosis: string | null;
+            withdrawal_risk: string | null;
+        } | null;
     };
 };
 
@@ -59,7 +66,7 @@ export default function SesionShow({ resident, session }: Props) {
                     actions={
                         <Button variant="outline" asChild>
                             <Link
-                                href={`/residentes/${resident.id}?tab=sesiones`}
+                                href={`/residentes/${resident.id}?tab=${session.medical ? "medico" : "sesiones"}`}
                             >
                                 <ArrowLeft /> Volver al expediente
                             </Link>
@@ -70,7 +77,7 @@ export default function SesionShow({ resident, session }: Props) {
                 <Card>
                     <CardContent>
                         <dl className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-                            <Item label="Terapeuta">
+                            <Item label="Atendió">
                                 {session.therapist ?? "—"}
                             </Item>
                             <Item label="Hora y duración">
@@ -101,9 +108,65 @@ export default function SesionShow({ resident, session }: Props) {
                     </CardContent>
                 </Card>
 
+                {session.medical && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Datos médicos</CardTitle>
+                        </CardHeader>
+                        <CardContent className="grid gap-4">
+                            {session.medical.vitals.length > 0 && (
+                                <dl className="grid gap-4 sm:grid-cols-2 md:grid-cols-5">
+                                    {session.medical.vitals.map((v) => (
+                                        <Item key={v.key} label={v.label}>
+                                            <span className="tabular-nums">
+                                                {v.value}
+                                            </span>
+                                        </Item>
+                                    ))}
+                                </dl>
+                            )}
+                            {(
+                                [
+                                    [
+                                        "Motivo de consulta",
+                                        session.medical.chief_complaint,
+                                    ],
+                                    [
+                                        "Exploración física",
+                                        session.medical.physical_exam,
+                                    ],
+                                    [
+                                        "Impresión diagnóstica",
+                                        session.medical.diagnosis,
+                                    ],
+                                    [
+                                        "Datos de abstinencia",
+                                        session.medical.withdrawal_risk,
+                                    ],
+                                ] as const
+                            )
+                                .filter(([, value]) => value)
+                                .map(([label, value]) => (
+                                    <div key={label} className="grid gap-1">
+                                        <p className="text-sm font-medium">
+                                            {label}
+                                        </p>
+                                        <p className="text-sm whitespace-pre-line text-muted-foreground">
+                                            {value}
+                                        </p>
+                                    </div>
+                                ))}
+                        </CardContent>
+                    </Card>
+                )}
+
                 <Card>
                     <CardHeader>
-                        <CardTitle>Nota de la sesión</CardTitle>
+                        <CardTitle>
+                            {session.medical
+                                ? "Nota médica"
+                                : "Nota de la sesión"}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4">
                         <p className="text-sm leading-relaxed whitespace-pre-line">

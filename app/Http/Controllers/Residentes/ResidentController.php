@@ -9,6 +9,8 @@ use App\Http\Controllers\Residentes\Concerns\ResolvesClinicalStaff;
 use App\Models\Bed;
 use App\Models\ClinicalSession;
 use App\Models\Consent;
+use App\Models\MedicalAssessment;
+use App\Models\MedicalHistory;
 use App\Models\MedicationAdministration;
 use App\Models\Prescription;
 use App\Models\Resident;
@@ -261,7 +263,7 @@ class ResidentController extends Controller
 
         $attended = $sessions->where('attendance', 'asistio')->count();
         $countable = $sessions->whereIn('attendance', ['asistio', 'falto'])->count();
-        $lastMedical = $resident->clinicalSessions()->where('type', 'valoracion_medica')
+        $lastMedical = $resident->clinicalSessions()->whereIn('type', ClinicalSession::MEDICAL_TYPES)
             ->where('attendance', 'asistio')->max('session_date');
 
         $week = $resident->programWeek();
@@ -341,6 +343,7 @@ class ResidentController extends Controller
                     'therapist' => $a->therapist?->name,
                 ]),
             'medication' => $canMedication ? $this->medicationData($resident) : null,
+            'medical' => $canClinical ? $this->medicalData($resident) : null,
             'consents' => $resident->consents()->orderBy('id')->get()->map(fn (Consent $c) => [
                 'id' => $c->id,
                 'type' => $c->type,
@@ -360,6 +363,8 @@ class ResidentController extends Controller
                 'writeClinical' => Gate::allows('writeClinical', $resident),
                 'viewMedication' => $canMedication,
                 'manageMedication' => Gate::allows('manageMedication', $resident) && $resident->isActive(),
+                'prescribe' => Gate::allows('prescribe', $resident),
+                'writeMedical' => Gate::allows('writeMedical', $resident),
                 'viewSignature' => $user->can(Permission::ResidentsManage->value) || $user->can(Permission::PrivacyView->value),
             ],
             'options' => [
@@ -544,6 +549,41 @@ class ResidentController extends Controller
                     'active' => $p->active,
                     'prescriber' => $p->prescriber?->name,
                 ]),
+        ];
+    }
+
+    /** Historia médica y consultas o valoraciones médicas (solo personal clínico asignado). @return array<string, mixed> */
+    private function medicalData(Resident $resident): array
+    {
+        $history = $resident->medicalHistory()->with('editor:id,name')->first();
+
+        $assessments = $resident->medicalAssessments()
+            ->with(['session' => fn ($q) => $q->with('therapist:id,name')])
+            ->get()
+            ->sortByDesc(fn (MedicalAssessment $a) => $a->session?->session_date?->toDateString().' '.$a->session?->session_time)
+            ->take(20)
+            ->values();
+
+        return [
+            'history' => $history ? [
+                'blood_type' => $history->blood_type,
+                ...collect(MedicalHistory::TEXT_FIELDS)->mapWithKeys(fn ($label, $key) => [$key => $history->{$key}])->all(),
+                'updated_by' => $history->editor?->name,
+                'updated_at' => $history->updated_at?->toIso8601String(),
+            ] : null,
+            'fields' => $this->options(MedicalHistory::TEXT_FIELDS),
+            'bloodTypes' => MedicalHistory::BLOOD_TYPES,
+            'assessments' => $assessments->map(fn (MedicalAssessment $a) => [
+                'id' => $a->id,
+                'session_id' => $a->clinical_session_id,
+                'date' => $a->session?->session_date?->toDateString(),
+                'type_label' => $a->session?->typeLabel(),
+                'physician' => $a->session?->therapist?->name,
+                'vitals' => $a->vitals(),
+                'diagnosis' => $a->diagnosis,
+                'withdrawal_risk' => $a->withdrawal_risk,
+                'withdrawal_label' => $a->withdrawal_risk ? (MedicalAssessment::WITHDRAWAL_RISK[$a->withdrawal_risk] ?? null) : null,
+            ]),
         ];
     }
 

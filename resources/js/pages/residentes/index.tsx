@@ -1,5 +1,5 @@
 import { Head, Link, router } from "@inertiajs/react";
-import { BedDouble, Plus, Search } from "lucide-react";
+import { BedDouble, Pill, Plus, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import EmptyState from "@/components/empty-state";
 import PageHeader from "@/components/page-header";
@@ -61,6 +61,7 @@ const tabs: { key: Tab; label: string }[] = [
 
 export default function ResidentesIndex({ residents, counts, filters }: Props) {
     const canManage = useCan("residents.manage");
+    const canMedication = useCan("medication.manage");
     const [q, setQ] = useState(filters.q);
     const first = useRef(true);
 
@@ -97,18 +98,29 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
                     eyebrow="Atención a residentes"
                     title="Residentes"
                     actions={
-                        canManage && (
+                        (canManage || canMedication) && (
                             <>
-                                <Button variant="outline" asChild>
-                                    <Link href="/residentes/camas">
-                                        <BedDouble /> Áreas y camas
-                                    </Link>
-                                </Button>
-                                <Button asChild>
-                                    <Link href="/residentes/nuevo">
-                                        <Plus /> Nuevo ingreso
-                                    </Link>
-                                </Button>
+                                {canMedication && (
+                                    <Button variant="outline" asChild>
+                                        <Link href="/residentes/medicacion">
+                                            <Pill /> Medicación del día
+                                        </Link>
+                                    </Button>
+                                )}
+                                {canManage && (
+                                    <>
+                                        <Button variant="outline" asChild>
+                                            <Link href="/residentes/camas">
+                                                <BedDouble /> Áreas y camas
+                                            </Link>
+                                        </Button>
+                                        <Button asChild>
+                                            <Link href="/residentes/nuevo">
+                                                <Plus /> Nuevo ingreso
+                                            </Link>
+                                        </Button>
+                                    </>
+                                )}
                             </>
                         )
                     }

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Residente (paciente) de un centro. Modelo compartido: el módulo de Residentes
@@ -176,6 +177,18 @@ class Resident extends Model
     public function planItems(): HasMany
     {
         return $this->hasMany(TreatmentPlanItem::class);
+    }
+
+    /** @return HasOne<MedicalHistory, $this> */
+    public function medicalHistory(): HasOne
+    {
+        return $this->hasOne(MedicalHistory::class);
+    }
+
+    /** @return HasMany<MedicalAssessment, $this> */
+    public function medicalAssessments(): HasMany
+    {
+        return $this->hasMany(MedicalAssessment::class);
     }
 
     /** @return HasMany<ClinicalSession, $this> */

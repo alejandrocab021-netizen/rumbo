@@ -7,9 +7,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * Sesión clínica registrada (terapia o valoración médica). La nota y los acuerdos van cifrados
+ * Sesión clínica registrada (terapia, valoración o consulta médica). La nota y los acuerdos van cifrados
  * y solo los ve el personal asignado (ver ResidentPolicy / ClinicalSessionPolicy).
  *
  * @property int $id
@@ -36,7 +37,11 @@ class ClinicalSession extends Model
         'familiar' => 'Terapia familiar',
         'grupal' => 'Terapia grupal',
         'valoracion_medica' => 'Valoración médica',
+        'consulta_medica' => 'Consulta médica',
     ];
+
+    /** Tipos que solo registra el médico y que llevan signos vitales, exploración y diagnóstico. */
+    public const MEDICAL_TYPES = ['valoracion_medica', 'consulta_medica'];
 
     public const ATTENDANCE = [
         'asistio' => 'Asistió',
@@ -80,6 +85,17 @@ class ClinicalSession extends Model
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /** @return HasOne<MedicalAssessment, $this> */
+    public function assessment(): HasOne
+    {
+        return $this->hasOne(MedicalAssessment::class);
+    }
+
+    public function isMedical(): bool
+    {
+        return in_array($this->type, self::MEDICAL_TYPES, true);
     }
 
     public function typeLabel(): string

@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { Check, Plus, RotateCcw, X } from "lucide-react";
+import { Check, Plus, RotateCcw, TriangleAlert, X } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import EmptyState from "@/components/empty-state";
@@ -49,12 +49,18 @@ export default function MedicationSection({
     today,
     prescriptions,
     canManage,
+    canPrescribe,
+    allergies,
     todayDate,
 }: {
     residentId: number;
     today: MedicationSlot[];
     prescriptions: PrescriptionRow[];
+    /** Registrar las tomas del día. */
     canManage: boolean;
+    /** Prescribir y suspender (médico asignado). */
+    canPrescribe: boolean;
+    allergies?: string | null;
     todayDate: string;
 }) {
     const [open, setOpen] = useState(false);
@@ -103,7 +109,7 @@ export default function MedicationSection({
                             })}
                         </CardDescription>
                     </div>
-                    {canManage && (
+                    {canPrescribe && (
                         <Button
                             size="sm"
                             variant="outline"
@@ -258,7 +264,7 @@ export default function MedicationSection({
                                         >
                                             {p.active ? "Activa" : "Suspendida"}
                                         </StatusBadge>
-                                        {canManage && p.active && (
+                                        {canPrescribe && p.active && (
                                             <Button
                                                 size="sm"
                                                 variant="ghost"
@@ -279,6 +285,7 @@ export default function MedicationSection({
                 <PrescriptionDialog
                     residentId={residentId}
                     todayDate={todayDate}
+                    allergies={allergies}
                     onClose={() => setOpen(false)}
                 />
             )}
@@ -289,10 +296,12 @@ export default function MedicationSection({
 function PrescriptionDialog({
     residentId,
     todayDate,
+    allergies,
     onClose,
 }: {
     residentId: number;
     todayDate: string;
+    allergies?: string | null;
     onClose: () => void;
 }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -327,6 +336,17 @@ function PrescriptionDialog({
                             guardan cifrados.
                         </DialogDescription>
                     </DialogHeader>
+                    {allergies && (
+                        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+                            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                            <span>
+                                <span className="font-medium">
+                                    Alergias registradas:{" "}
+                                </span>
+                                {allergies}
+                            </span>
+                        </div>
+                    )}
                     <div className="grid gap-4 md:grid-cols-2">
                         <FormField
                             label="Medicamento"

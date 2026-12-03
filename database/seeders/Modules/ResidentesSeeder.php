@@ -5,6 +5,8 @@ namespace Database\Seeders\Modules;
 use App\Models\Bed;
 use App\Models\ClinicalSession;
 use App\Models\Consent;
+use App\Models\MedicalAssessment;
+use App\Models\MedicalHistory;
 use App\Models\MedicationAdministration;
 use App\Models\Prescription;
 use App\Models\ResidenceArea;
@@ -175,16 +177,70 @@ class ResidentesSeeder extends Seeder
         }
     }
 
+    /** Historia médica y datos de la valoración de ingreso (y una consulta de seguimiento). */
+    private function medical(Resident $resident, ClinicalSession $assessment, ?User $luis, int $i): void
+    {
+        $substance = mb_strtolower((string) $resident->primary_substance);
+        MedicalHistory::create([
+            'resident_id' => $resident->id,
+            'blood_type' => ['O+', 'A+', 'B+', 'O-', 'AB+'][$i % 5],
+            'allergies' => $i % 6 === 0 ? 'Penicilina' : ($i % 6 === 3 ? 'Sulfas y AINE' : null),
+            'chronic_conditions' => $i % 4 === 0 ? 'Hipertensión arterial controlada' : ($i % 7 === 2 ? 'Gastritis crónica' : null),
+            'current_medications' => $i % 4 === 0 ? 'Losartán 50 mg cada 24 h' : null,
+            'surgical_history' => $i % 5 === 1 ? 'Apendicectomía (2015)' : null,
+            'psychiatric_history' => $i % 3 === 1 ? 'Episodios de ansiedad; sin tratamiento previo' : null,
+            'family_history' => $i % 2 === 0 ? 'Padre con consumo de alcohol; madre con diabetes tipo 2' : 'Sin antecedentes relevantes',
+            'substance_history' => "Consumo de {$substance} desde los ".(15 + $i % 8).' años, diario en el último año. Último consumo un día antes del ingreso.',
+            'updated_by' => $luis?->id,
+        ]);
+
+        $vitals = fn (int $k) => [
+            'systolic' => 115 + ($i + $k) % 4 * 5, 'diastolic' => 75 + ($i + $k) % 3 * 5, 'heart_rate' => 68 + ($i * 3 + $k) % 20,
+            'respiratory_rate' => 16 + $k % 3, 'temperature' => 36.4 + ($i % 4) / 10, 'oxygen_saturation' => 96 + $i % 4,
+            'weight_kg' => 62 + $i % 20, 'height_cm' => 160 + $i % 22, 'glucose' => 88 + $i % 15,
+        ];
+
+        $risk = ['leve', 'moderado', 'sin_datos', 'leve'][$i % 4];
+        $assessment->assessment()->create([
+            'resident_id' => $resident->id,
+            ...$vitals(0),
+            'chief_complaint' => "Ingreso para tratamiento por consumo de {$substance}. Refiere insomnio y ansiedad.",
+            'physical_exam' => 'Consciente, orientado, hidratado. Sin focalización neurológica. Leve temblor distal.',
+            'diagnosis' => "Trastorno por consumo de {$substance}; ".mb_strtolower(MedicalAssessment::WITHDRAWAL_RISK[$risk]).'.',
+            'withdrawal_risk' => $risk,
+        ]);
+
+        // Consulta de seguimiento a la semana para quienes siguen en tratamiento.
+        $followUp = $resident->admission_date->addDays(7);
+        if ($resident->status === 'tratamiento' && $followUp->lt(CarbonImmutable::today())) {
+            $session = ClinicalSession::create([
+                'resident_id' => $resident->id, 'type' => 'consulta_medica', 'therapist_id' => $luis?->id, 'recorded_by' => $luis?->id,
+                'session_date' => $followUp->toDateString(), 'session_time' => '11:00', 'duration_minutes' => 20,
+                'attendance' => 'asistio', 'evolution' => 'favorable',
+                'note' => 'Mejoría del patrón de sueño. Sin datos de abstinencia. Se mantiene tratamiento y vigilancia.',
+            ]);
+            $session->assessment()->create([
+                'resident_id' => $resident->id,
+                ...$vitals(1),
+                'chief_complaint' => 'Seguimiento semanal.',
+                'physical_exam' => 'Sin temblor. Buen estado general.',
+                'diagnosis' => "Trastorno por consumo de {$substance} en remisión temprana, sin abstinencia.",
+                'withdrawal_risk' => 'sin_datos',
+            ]);
+        }
+    }
+
     private function sessions(Resident $resident, ?User $mariana, ?User $jorge, ?User $luis, CarbonImmutable $today, int $i): void
     {
         $start = $resident->admission_date;
         $end = $resident->discharge_date ?? $today->subDay();
 
-        ClinicalSession::create([
+        $assessment = ClinicalSession::create([
             'resident_id' => $resident->id, 'type' => 'valoracion_medica', 'therapist_id' => $luis?->id, 'recorded_by' => $luis?->id,
             'session_date' => $start->toDateString(), 'session_time' => '12:00', 'duration_minutes' => 40,
             'attendance' => 'asistio', 'evolution' => 'estable', 'note' => self::NOTES[6],
         ]);
+        $this->medical($resident, $assessment, $luis, $i);
 
         // Últimas ~3 semanas: individual con su terapeuta y grupal con Jorge Ramos.
         $from = $end->subDays(20)->max($start->addDay());

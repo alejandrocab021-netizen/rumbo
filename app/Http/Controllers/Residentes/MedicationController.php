@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Residentes;
 
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\MedicationAdministration;
 use App\Models\Prescription;
@@ -13,13 +14,53 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
-/** Prescripciones y registro diario de administración (médico y administración). */
+/** Prescripciones (médico asignado) y registro diario de las tomas (médico y administración). */
 class MedicationController extends Controller
 {
+    /** Tomas del día de todos los residentes activos, por horario, para registrarlas en el turno. */
+    public function today(Request $request): Response
+    {
+        Gate::authorize(Permission::MedicationManage->value);
+
+        $user = $request->user();
+        $today = now();
+        $slots = collect(MedicationAdministration::slotsFor($today));
+
+        $residents = Resident::query()
+            ->whereIn('id', $slots->pluck('resident_id')->unique())
+            ->with(['bed:id,label', 'medicalHistory:id,resident_id,allergies'])
+            ->get()
+            ->keyBy('id');
+
+        Audit::log('viewed', null, 'consultó la medicación del día');
+
+        return Inertia::render('residentes/medicacion', [
+            'date' => $today->toDateString(),
+            'now' => $today->format('H:i'),
+            'slots' => $slots->map(function (array $slot) use ($residents, $user) {
+                /** @var Resident|null $r */
+                $r = $residents->get($slot['resident_id']);
+
+                return [
+                    ...$slot,
+                    'resident' => $r ? [
+                        'id' => $r->id,
+                        'folio' => $r->folio,
+                        'full_name' => $r->fullName(),
+                        'bed' => $r->bed?->label,
+                        'has_allergies' => filled($r->medicalHistory?->allergies),
+                        'mine' => $r->physician_id === $user->id,
+                    ] : null,
+                ];
+            })->values(),
+        ]);
+    }
+
     public function store(Request $request, Resident $resident): RedirectResponse
     {
-        Gate::authorize('manageMedication', $resident);
+        Gate::authorize('prescribe', $resident);
         $this->ensureActive($resident);
 
         $data = $request->validate([
@@ -59,7 +100,7 @@ class MedicationController extends Controller
     public function suspend(Request $request, Resident $resident, Prescription $prescription): RedirectResponse
     {
         abort_unless($prescription->resident_id === $resident->id, 404);
-        Gate::authorize('manageMedication', $resident);
+        Gate::authorize('prescribe', $resident);
 
         $prescription->update([
             'active' => false,

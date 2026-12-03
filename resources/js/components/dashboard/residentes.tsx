@@ -4,6 +4,7 @@ import StatCard from "@/components/stat-card";
 import type { StatusTone } from "@/components/status-badge";
 import StatusBadge from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useCan } from "@/lib/permissions";
 
 type ResidentesData = {
     active: number;
@@ -40,6 +41,27 @@ export default function ResidentesDashboard({
 }) {
     const d = data as ResidentesData;
     const pendingSessions = d.sessions_scheduled - d.sessions_done;
+    const canMedication = useCan("medication.manage");
+    const medsClass =
+        "flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900";
+    const medsContent = (
+        <>
+            <Pill className="size-4 shrink-0" />
+            <span>
+                <span className="font-medium">
+                    {d.meds_pending}{" "}
+                    {d.meds_pending === 1 ? "medicamento" : "medicamentos"} por
+                    administrar
+                </span>
+                {d.meds_next && (
+                    <span className="block text-xs">
+                        Siguiente toma a las {d.meds_next}
+                        {canMedication ? " · Registrar tomas" : ""}
+                    </span>
+                )}
+            </span>
+        </>
+    );
 
     return (
         <section aria-labelledby="dashboard-residentes" className="space-y-3">
@@ -130,25 +152,17 @@ export default function ResidentesDashboard({
                 </Card>
 
                 <div className="grid content-start gap-4">
-                    {d.meds_pending > 0 && (
-                        <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                            <Pill className="size-4 shrink-0" />
-                            <span>
-                                <span className="font-medium">
-                                    {d.meds_pending}{" "}
-                                    {d.meds_pending === 1
-                                        ? "medicamento"
-                                        : "medicamentos"}{" "}
-                                    por administrar
-                                </span>
-                                {d.meds_next && (
-                                    <span className="block text-xs">
-                                        Siguiente toma a las {d.meds_next}
-                                    </span>
-                                )}
-                            </span>
-                        </div>
-                    )}
+                    {d.meds_pending > 0 &&
+                        (canMedication ? (
+                            <Link
+                                href="/residentes/medicacion"
+                                className={`${medsClass} hover:bg-amber-100`}
+                            >
+                                {medsContent}
+                            </Link>
+                        ) : (
+                            <div className={medsClass}>{medsContent}</div>
+                        ))}
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base">

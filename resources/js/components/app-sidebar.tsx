@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     HandCoins,
     LayoutGrid,
+    Pill,
     Settings,
     ShieldCheck,
     UserCog,
@@ -44,6 +45,14 @@ const items: ModuleNavItem[] = [
         icon: UserRound,
         group: 'Operación',
         permission: 'residents.view',
+        module: 'residencia',
+    },
+    {
+        title: 'Medicación del día',
+        href: '/residentes/medicacion',
+        icon: Pill,
+        group: 'Operación',
+        permission: 'medication.manage',
         module: 'residencia',
     },
     {

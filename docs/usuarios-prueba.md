@@ -45,7 +45,7 @@ Contraseña de **todas** las cuentas: `password`. Todas tienen el correo verific
 | `comite@rumbo.test` | Comité de Vigilancia | Comité de Vigilancia | Ver residentes, finanzas, personal y privacidad; revisar finanzas y aprobar bajas de personal |
 | `terapeuta@rumbo.test` | Mariana Torres | Terapeuta | Ver residentes; ver y escribir expediente clínico |
 | `terapeuta2@rumbo.test` | Jorge Ramos | Terapeuta | Igual que el anterior (sirve para probar expedientes asignados a otra persona) |
-| `medico@rumbo.test` | Luis Herrera | Médico | Ver residentes; ver y escribir expediente clínico; gestionar medicación |
+| `medico@rumbo.test` | Luis Herrera | Médico | Ver residentes; consultas y valoraciones médicas, historia médica y prescripción de sus pacientes asignados; registrar las tomas del día de todos los residentes. No edita datos personales, ingresos ni egresos |
 | `administrativo@rumbo.test` | Ana Gómez | Administrativo | Ver y dar de alta residentes; ver y gestionar finanzas; ver personal |
 | `voluntario@rumbo.test` | Pedro Sánchez | Voluntario | Acceso mínimo (sin permisos de módulo) |
 | `super@rumbo.test` | alxforge | Superadmin de la plataforma | Entra a cualquier centro sin ser miembro |
@@ -59,6 +59,7 @@ Los seeders de `database/seeders/Modules/` se ejecutan con el centro demo activo
 - **Personal**: Mariana Torres, Jorge Ramos, Luis Herrera y Ana Gómez aparecen como colaboradores con su cuenta; Pedro Sánchez como voluntario con cuenta. Ricardo Soto tiene una baja pendiente de aprobar por el Comité (prueba con `comite@rumbo.test`).
 - **Finanzas**: los movimientos y recibos se registran a nombre de `administrativo@rumbo.test`. El mes anterior queda cerrado sin firma del Comité.
 - **Residentes y Privacidad**: residentes, aviso 2026-1, solicitudes ARCO y consentimientos de ejemplo.
+- **Médico**: Luis Herrera es el médico responsable de todos los residentes de ejemplo. Cada uno tiene historia médica y valoración de ingreso con signos vitales; los que siguen en tratamiento tienen además una consulta de seguimiento. Algunos tienen alergias registradas (se muestran como alerta).
 
 ## Botones de demostración en el login
 

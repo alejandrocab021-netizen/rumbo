@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Residentes\BedController;
 use App\Http\Controllers\Residentes\ClinicalSessionController;
+use App\Http\Controllers\Residentes\MedicalHistoryController;
 use App\Http\Controllers\Residentes\MedicationController;
 use App\Http\Controllers\Residentes\ResidentController;
 use App\Http\Controllers\Residentes\TreatmentPlanController;
@@ -15,6 +16,9 @@ Route::middleware('module:residencia')->prefix('residentes')->name('residentes.'
     Route::get('/', [ResidentController::class, 'index'])->name('index');
     Route::get('nuevo', [ResidentController::class, 'create'])->name('create');
     Route::post('/', [ResidentController::class, 'store'])->name('store');
+
+    // Tomas del día de todos los residentes (médico y administración).
+    Route::get('medicacion', [MedicationController::class, 'today'])->name('medication.today');
 
     // Áreas y camas
     Route::get('camas', [BedController::class, 'index'])->name('beds.index');
@@ -40,6 +44,8 @@ Route::middleware('module:residencia')->prefix('residentes')->name('residentes.'
         Route::post('plan', [TreatmentPlanController::class, 'store'])->name('plan.store');
         Route::put('plan/{item}', [TreatmentPlanController::class, 'update'])->whereNumber('item')->name('plan.update');
         Route::delete('plan/{item}', [TreatmentPlanController::class, 'destroy'])->whereNumber('item')->name('plan.destroy');
+
+        Route::put('historia-medica', [MedicalHistoryController::class, 'update'])->name('medical-history.update');
 
         Route::post('medicacion', [MedicationController::class, 'store'])->name('medication.store');
         Route::post('medicacion/{prescription}/suspender', [MedicationController::class, 'suspend'])->whereNumber('prescription')->name('medication.suspend');
