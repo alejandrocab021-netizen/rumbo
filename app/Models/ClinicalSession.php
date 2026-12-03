@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Carbon\CarbonImmutable;
+use Database\Factories\ClinicalSessionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class ClinicalSession extends Model
 {
+    /** @use HasFactory<ClinicalSessionFactory> */
     use BelongsToOrganization, HasFactory;
 
     public const TYPES = [

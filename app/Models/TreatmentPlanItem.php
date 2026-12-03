@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
+use Database\Factories\TreatmentPlanItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class TreatmentPlanItem extends Model
 {
+    /** @use HasFactory<TreatmentPlanItemFactory> */
     use BelongsToOrganization, HasFactory;
 
     public const TYPES = [

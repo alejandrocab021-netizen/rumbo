@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Carbon\CarbonImmutable;
+use Database\Factories\ResidentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -43,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Resident extends Model
 {
+    /** @use HasFactory<ResidentFactory> */
     use BelongsToOrganization, HasFactory;
 
     public const STATUSES = [

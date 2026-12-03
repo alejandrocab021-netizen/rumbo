@@ -78,7 +78,7 @@ class PrivacidadSeeder extends Seeder
             'status' => 'received',
             'channel' => 'privacy_email',
             'description' => 'Pide corregir su domicilio registrado; adjunta comprobante de domicilio reciente.',
-            'assigned_to' => $therapist?->id ?? $admin?->id,
+            'assigned_to' => $therapist->id ?? $admin?->id,
         ], $r2, 'Rosa Salazar Pérez');
 
         // 3) Revocación de finalidades voluntarias, atendida.

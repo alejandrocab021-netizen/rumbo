@@ -110,7 +110,7 @@ class AgreementController extends Controller
         $file = $request->file('document');
         $orgId = current_organization()->id;
 
-        $agreement->document_path = $file->store("organizations/{$orgId}/convenios", 'local');
+        $agreement->document_path = $file->store("organizations/{$orgId}/convenios", 'local') ?: null;
         $agreement->document_name = $file->getClientOriginalName();
     }
 

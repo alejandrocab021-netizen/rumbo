@@ -11,6 +11,7 @@ use LogicException;
  * Registro de la bitácora (solo inserción). Escribe con App\Support\Audit::log().
  *
  * @property int $id
+ * @property-read User|null $user
  * @property string $action
  * @property string $description
  */

@@ -81,7 +81,8 @@ class MedicationController extends Controller
             'instructions' => 'indicaciones',
         ]);
 
-        $schedule = collect($data['schedule'])->sort()->values()->all();
+        $schedule = (array) $data['schedule'];
+        sort($schedule);
 
         $prescription = $resident->prescriptions()->create([
             ...$data,

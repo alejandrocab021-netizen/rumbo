@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
+use Database\Factories\BedFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Bed extends Model
 {
+    /** @use HasFactory<BedFactory> */
     use BelongsToOrganization, HasFactory;
 
     protected $guarded = ['id', 'organization_id'];
@@ -40,7 +42,11 @@ class Bed extends Model
         return $this->hasOne(Resident::class)->whereIn('status', ['valoracion', 'tratamiento']);
     }
 
-    /** Camas activas sin residente activo. @param Builder<self> $query */
+    /**
+     * Camas activas sin residente activo.
+     *
+     * @param  Builder<self>  $query
+     */
     public function scopeFree(Builder $query): void
     {
         $query->where('active', true)->whereDoesntHave('occupant');
@@ -48,6 +54,6 @@ class Bed extends Model
 
     public function displayName(): string
     {
-        return ($this->area?->name ?? 'Sin área').' · cama '.$this->label;
+        return ($this->area->name ?? 'Sin área').' · cama '.$this->label;
     }
 }

@@ -43,7 +43,7 @@ class ResidentesSection implements DashboardSection
             ])
             ->orderBy('sort_order')->orderBy('name')
             ->get()
-            ->map(fn (ResidenceArea $a) => ['name' => $a->name, 'occupied' => (int) $a->occupied, 'total' => (int) $a->total]);
+            ->map(fn (ResidenceArea $a) => ['name' => $a->name, 'occupied' => (int) $a->getAttribute('occupied'), 'total' => (int) $a->getAttribute('total')]);
 
         $bedsTotal = Bed::query()->where('active', true)->count() ?: (int) (current_organization()->beds_total ?? 0);
 
@@ -66,7 +66,7 @@ class ResidentesSection implements DashboardSection
                 'id' => $a->id,
                 'resident_id' => $a->resident_id,
                 'time' => $a->scheduled_at->format('H:i'),
-                'title' => (ClinicalSession::TYPES[$a->type] ?? $a->type).' · '.($a->resident?->folio ?? ''),
+                'title' => (ClinicalSession::TYPES[$a->type] ?? $a->type).' · '.($a->resident->folio ?? ''),
                 'therapist' => $a->therapist?->name,
                 'status' => $a->status,
                 'status_label' => ResidentAppointment::STATUSES[$a->status] ?? $a->status,

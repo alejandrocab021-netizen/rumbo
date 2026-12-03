@@ -79,6 +79,9 @@ class FinanceController extends Controller
 
         return response()->streamDownload(function () use ($movements) {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF"); // BOM para que Excel lea los acentos
             fputcsv($out, ['Fecha', 'Tipo', 'Categoría', 'Concepto', 'Donante / proveedor', 'Residente', 'Comprobante', 'Recibo', 'Monto', 'Estado', 'Motivo de cancelación']);
 
@@ -117,6 +120,6 @@ class FinanceController extends Controller
         $options[$selected] ??= MonthlyClosure::monthLabel($year, $month);
         krsort($options);
 
-        return collect($options)->map(fn ($label, $value) => ['value' => (string) $value, 'label' => $label])->values()->all();
+        return array_values(collect($options)->map(fn ($label, $value) => ['value' => (string) $value, 'label' => $label])->all());
     }
 }

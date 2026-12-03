@@ -57,6 +57,7 @@ class ResidentesSeeder extends Seeder
         $recorder = $users['administrativo'] ?? $users['admin'];
 
         // Áreas y camas (24 en total, igual que la configuración del centro demo).
+        /** @var array<string, ResidenceArea> $areas */
         $areas = [];
         foreach ([['Área de hombres', 12], ['Área de mujeres', 8], ['Valoración y desintoxicación', 4]] as $i => [$name, $beds]) {
             $area = ResidenceArea::create(['name' => $name, 'sort_order' => $i + 1]);
@@ -69,6 +70,7 @@ class ResidentesSeeder extends Seeder
         $today = CarbonImmutable::today();
 
         // [nombre, apellidos, sexo, edad, área, cama, estatus, días desde ingreso, terapeuta, sustancia, tipo]
+        /** @var list<array{string, string, string, int, string, int|null, string, int, string, string, string}> $people */
         $people = [
             ['Ricardo', 'Alvarado Núñez', 'M', 41, 'Área de hombres', 1, 'tratamiento', 95, 'jorge', 'Alcohol', 'familiar'],
             ['Hugo', 'Benítez Salas', 'M', 29, 'Área de hombres', 2, 'tratamiento', 82, 'mariana', 'Estimulantes', 'voluntario'],

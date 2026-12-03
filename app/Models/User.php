@@ -20,6 +20,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
+ * @property-read Membership $pivot
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
@@ -54,7 +55,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
-    /** @return BelongsToMany<Organization, $this> */
+    /** @return BelongsToMany<Organization, $this, Membership> */
     public function organizations(): BelongsToMany
     {
         return $this->belongsToMany(Organization::class)

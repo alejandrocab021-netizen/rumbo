@@ -76,7 +76,11 @@ class MedicalAssessment extends Model
         return $this->belongsTo(Resident::class);
     }
 
-    /** Signos vitales capturados, listos para mostrar. @return list<array{key: string, label: string, value: string}> */
+    /**
+     * Signos vitales capturados, listos para mostrar.
+     *
+     * @return list<array{key: string, label: string, value: string}>
+     */
     public function vitals(): array
     {
         $out = [];
