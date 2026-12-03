@@ -1,21 +1,17 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
-import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
-import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
-    canResetPassword: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status }: Props) {
     return (
         <>
             <Head title="Iniciar sesión" />
@@ -26,8 +22,6 @@ export default function Login({ status, canResetPassword }: Props) {
                 </div>
             )}
 
-            <PasskeyVerify />
-
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
@@ -37,7 +31,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     <>
                         <div className="grid gap-2">
                             <Label htmlFor="email" className="font-semibold">
-                                Correo
+                                Usuario
                             </Label>
                             <Input
                                 id="email"
@@ -69,33 +63,16 @@ export default function Login({ status, canResetPassword }: Props) {
                             <InputError message={errors.password} />
                         </div>
 
-                        <div className="flex items-center gap-3">
-                            <Checkbox id="remember" name="remember" tabIndex={3} />
-                            <Label htmlFor="remember" className="font-normal">
-                                Recordarme
-                            </Label>
-                        </div>
-
                         <Button
                             type="submit"
                             className="h-11 w-full bg-[var(--brand)] text-[15px] font-semibold text-white hover:bg-[var(--brand-ink)]"
-                            tabIndex={4}
+                            tabIndex={3}
                             disabled={processing}
                             data-test="login-button"
                         >
                             {processing && <Spinner />}
-                            Entrar
+                            Iniciar sesión
                         </Button>
-
-                        {canResetPassword && (
-                            <Link
-                                href={request()}
-                                className="text-center text-sm font-semibold text-[var(--brand)] hover:underline"
-                                tabIndex={5}
-                            >
-                                ¿Olvidaste tu contraseña?
-                            </Link>
-                        )}
                     </>
                 )}
             </Form>

@@ -3,11 +3,14 @@
 namespace App\Providers;
 
 use App\Enums\Permission;
+use App\Http\Middleware\EnforceSessionMaxAge;
 use App\Models\User;
 use App\Support\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -29,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAuthorization();
+
+        // Marca el inicio de la sesión para cerrarla a las 24 horas (EnforceSessionMaxAge).
+        Event::listen(Login::class, fn () => session()->put(EnforceSessionMaxAge::SESSION_KEY, now()->getTimestamp()));
     }
 
     /**

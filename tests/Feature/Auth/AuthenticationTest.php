@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\Role;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -147,5 +148,36 @@ class AuthenticationTest extends TestCase
     public function test_registration_is_disabled()
     {
         $this->assertFalse(Route::has('register'));
+    }
+
+    public function test_login_starts_the_session_clock()
+    {
+        $user = User::factory()->create();
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
+
+        $this->assertSame(now()->getTimestamp(), session('auth.started_at'));
+    }
+
+    public function test_session_closes_after_24_hours_even_with_activity()
+    {
+        $this->actingAsMember(Role::Admin);
+
+        $this->get('/dashboard')->assertOk();
+
+        $this->travel(23)->hours();
+        $this->get('/dashboard')->assertOk();
+
+        $this->travel(1)->hours();
+        $this->get('/dashboard')
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
+        $this->assertGuest();
+    }
+
+    public function test_session_cookie_expires_when_the_browser_closes()
+    {
+        $this->assertTrue(config('session.expire_on_close'));
+        $this->assertSame(1440, config('session.lifetime'));
     }
 }

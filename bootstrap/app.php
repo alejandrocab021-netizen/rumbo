@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforceSessionMaxAge;
 use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $middleware->web(append: [
+            EnforceSessionMaxAge::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
