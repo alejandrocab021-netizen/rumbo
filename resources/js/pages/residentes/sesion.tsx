@@ -1,11 +1,11 @@
-import { Head, Link } from "@inertiajs/react";
-import { ArrowLeft, Lock } from "lucide-react";
-import type { ReactNode } from "react";
-import PageHeader from "@/components/page-header";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Lock } from 'lucide-react';
+import type { ReactNode } from 'react';
+import PageHeader from '@/components/page-header';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatDate, formatDateTime } from '@/lib/format';
 
 type Props = {
     resident: { id: number; folio: string; full_name: string };
@@ -35,9 +35,9 @@ type Props = {
 };
 
 const evolutionTone = {
-    favorable: "success",
-    estable: "info",
-    requiere_atencion: "warning",
+    favorable: 'success',
+    estable: 'info',
+    requiere_atencion: 'warning',
 } as const;
 
 function Item({ label, children }: { label: string; children: ReactNode }) {
@@ -66,7 +66,7 @@ export default function SesionShow({ resident, session }: Props) {
                     actions={
                         <Button variant="outline" asChild>
                             <Link
-                                href={`/residentes/${resident.id}?tab=${session.medical ? "medico" : "sesiones"}`}
+                                href={`/residentes/${resident.id}?tab=${session.medical ? 'medico' : 'sesiones'}`}
                             >
                                 <ArrowLeft /> Volver al expediente
                             </Link>
@@ -78,13 +78,13 @@ export default function SesionShow({ resident, session }: Props) {
                     <CardContent>
                         <dl className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
                             <Item label="Atendió">
-                                {session.therapist ?? "—"}
+                                {session.therapist ?? '—'}
                             </Item>
                             <Item label="Hora y duración">
-                                {session.time ?? "—"}
+                                {session.time ?? '—'}
                                 {session.duration_minutes
                                     ? ` · ${session.duration_minutes} min`
-                                    : ""}
+                                    : ''}
                             </Item>
                             <Item label="Asistencia">
                                 {session.attendance_label}
@@ -95,13 +95,13 @@ export default function SesionShow({ resident, session }: Props) {
                                         tone={
                                             evolutionTone[
                                                 session.evolution as keyof typeof evolutionTone
-                                            ] ?? "neutral"
+                                            ] ?? 'neutral'
                                         }
                                     >
                                         {session.evolution_label}
                                     </StatusBadge>
                                 ) : (
-                                    "—"
+                                    '—'
                                 )}
                             </Item>
                         </dl>
@@ -128,19 +128,19 @@ export default function SesionShow({ resident, session }: Props) {
                             {(
                                 [
                                     [
-                                        "Motivo de consulta",
+                                        'Motivo de consulta',
                                         session.medical.chief_complaint,
                                     ],
                                     [
-                                        "Exploración física",
+                                        'Exploración física',
                                         session.medical.physical_exam,
                                     ],
                                     [
-                                        "Impresión diagnóstica",
+                                        'Impresión diagnóstica',
                                         session.medical.diagnosis,
                                     ],
                                     [
-                                        "Datos de abstinencia",
+                                        'Datos de abstinencia',
                                         session.medical.withdrawal_risk,
                                     ],
                                 ] as const
@@ -164,8 +164,8 @@ export default function SesionShow({ resident, session }: Props) {
                     <CardHeader>
                         <CardTitle>
                             {session.medical
-                                ? "Nota médica"
-                                : "Nota de la sesión"}
+                                ? 'Nota médica'
+                                : 'Nota de la sesión'}
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4">
@@ -184,12 +184,12 @@ export default function SesionShow({ resident, session }: Props) {
                         )}
                         <p className="text-xs text-muted-foreground">
                             {session.next_session
-                                ? `Próxima sesión: ${formatDateTime(session.next_session.replace(" ", "T"))}. `
-                                : ""}
-                            Registrada por {session.recorded_by ?? "—"}
+                                ? `Próxima sesión: ${formatDateTime(session.next_session.replace(' ', 'T'))}. `
+                                : ''}
+                            Registrada por {session.recorded_by ?? '—'}
                             {session.created_at
                                 ? ` el ${formatDateTime(session.created_at)}`
-                                : ""}
+                                : ''}
                             .
                         </p>
                     </CardContent>
@@ -201,7 +201,7 @@ export default function SesionShow({ resident, session }: Props) {
 
 SesionShow.layout = {
     breadcrumbs: [
-        { title: "Residentes", href: "/residentes" },
-        { title: "Nota de sesión", href: "#" },
+        { title: 'Residentes', href: '/residentes' },
+        { title: 'Nota de sesión', href: '#' },
     ],
 };

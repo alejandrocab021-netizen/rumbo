@@ -111,10 +111,10 @@ export default function ConfiguracionEdit({
                                     className="size-16 rounded-lg border object-contain"
                                 />
                             ) : (
-                                <div
-                                    className="flex size-16 items-center justify-center rounded-lg bg-primary text-lg font-semibold text-primary-foreground"
-                                >
-                                    {initials(data.short_name || data.name || 'C')}
+                                <div className="flex size-16 items-center justify-center rounded-lg bg-primary text-lg font-semibold text-primary-foreground">
+                                    {initials(
+                                        data.short_name || data.name || 'C',
+                                    )}
                                 </div>
                             )}
                             <div className="grid gap-2">
@@ -122,7 +122,10 @@ export default function ConfiguracionEdit({
                                     type="file"
                                     accept=".png,.jpg,.jpeg,.svg"
                                     onChange={(e) =>
-                                        setData('logo', e.target.files?.[0] ?? null)
+                                        setData(
+                                            'logo',
+                                            e.target.files?.[0] ?? null,
+                                        )
                                     }
                                 />
                                 <p className="text-xs text-muted-foreground">
@@ -135,7 +138,10 @@ export default function ConfiguracionEdit({
                                         <Checkbox
                                             checked={data.remove_logo}
                                             onCheckedChange={(v) =>
-                                                setData('remove_logo', v === true)
+                                                setData(
+                                                    'remove_logo',
+                                                    v === true,
+                                                )
                                             }
                                         />
                                         Quitar logotipo
@@ -143,16 +149,36 @@ export default function ConfiguracionEdit({
                                 )}
                             </div>
                         </div>
-                        <FormField label="Nombre del centro" htmlFor="name" required error={errors.name}>
+                        <FormField
+                            label="Nombre del centro"
+                            htmlFor="name"
+                            required
+                            error={errors.name}
+                        >
                             <Input {...text('name')} />
                         </FormField>
-                        <FormField label="Nombre corto (menú)" htmlFor="short_name" error={errors.short_name}>
+                        <FormField
+                            label="Nombre corto (menú)"
+                            htmlFor="short_name"
+                            error={errors.short_name}
+                        >
                             <Input {...text('short_name')} />
                         </FormField>
-                        <FormField label="Nombre del sistema (acceso, menú y pestaña)" htmlFor="system_name" error={errors.system_name}>
-                            <Input {...text('system_name')} placeholder="Sistema de gestión" />
+                        <FormField
+                            label="Nombre del sistema (acceso, menú y pestaña)"
+                            htmlFor="system_name"
+                            error={errors.system_name}
+                        >
+                            <Input
+                                {...text('system_name')}
+                                placeholder="Sistema de gestión"
+                            />
                         </FormField>
-                        <FormField label="Razón social (como en el acta constitutiva)" htmlFor="legal_name" error={errors.legal_name}>
+                        <FormField
+                            label="Razón social (como en el acta constitutiva)"
+                            htmlFor="legal_name"
+                            error={errors.legal_name}
+                        >
                             <Input {...text('legal_name')} />
                         </FormField>
                     </CardContent>
@@ -167,29 +193,68 @@ export default function ConfiguracionEdit({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4 md:grid-cols-3">
-                        <FormField label="Teléfono" htmlFor="phone" error={errors.phone}>
+                        <FormField
+                            label="Teléfono"
+                            htmlFor="phone"
+                            error={errors.phone}
+                        >
                             <Input {...text('phone')} />
                         </FormField>
-                        <FormField label="Correo de contacto" htmlFor="email" error={errors.email}>
+                        <FormField
+                            label="Correo de contacto"
+                            htmlFor="email"
+                            error={errors.email}
+                        >
                             <Input type="email" {...text('email')} />
                         </FormField>
-                        <FormField label="Sitio web" htmlFor="website" error={errors.website}>
-                            <Input {...text('website')} placeholder="https://" />
+                        <FormField
+                            label="Sitio web"
+                            htmlFor="website"
+                            error={errors.website}
+                        >
+                            <Input
+                                {...text('website')}
+                                placeholder="https://"
+                            />
                         </FormField>
-                        <FormField label="RFC de la asociación" htmlFor="rfc" error={errors.rfc}>
+                        <FormField
+                            label="RFC de la asociación"
+                            htmlFor="rfc"
+                            error={errors.rfc}
+                        >
                             <Input {...text('rfc')} />
                         </FormField>
-                        <FormField label="Domicilio" htmlFor="address" className="md:col-span-2" error={errors.address}>
+                        <FormField
+                            label="Domicilio"
+                            htmlFor="address"
+                            className="md:col-span-2"
+                            error={errors.address}
+                        >
                             <Input {...text('address')} />
                         </FormField>
-                        <FormField label="Ciudad" htmlFor="city" error={errors.city}>
+                        <FormField
+                            label="Ciudad"
+                            htmlFor="city"
+                            error={errors.city}
+                        >
                             <Input {...text('city')} />
                         </FormField>
-                        <FormField label="Estado" htmlFor="state" error={errors.state}>
+                        <FormField
+                            label="Estado"
+                            htmlFor="state"
+                            error={errors.state}
+                        >
                             <Input {...text('state')} />
                         </FormField>
-                        <FormField label="Código postal" htmlFor="postal_code" error={errors.postal_code}>
-                            <Input {...text('postal_code')} inputMode="numeric" />
+                        <FormField
+                            label="Código postal"
+                            htmlFor="postal_code"
+                            error={errors.postal_code}
+                        >
+                            <Input
+                                {...text('postal_code')}
+                                inputMode="numeric"
+                            />
                         </FormField>
                     </CardContent>
                 </Card>
@@ -203,10 +268,18 @@ export default function ConfiguracionEdit({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4 md:grid-cols-2">
-                        <FormField label="Persona o área responsable de datos personales" htmlFor="privacy_officer" error={errors.privacy_officer}>
+                        <FormField
+                            label="Persona o área responsable de datos personales"
+                            htmlFor="privacy_officer"
+                            error={errors.privacy_officer}
+                        >
                             <Input {...text('privacy_officer')} />
                         </FormField>
-                        <FormField label="Correo para solicitudes ARCO" htmlFor="privacy_email" error={errors.privacy_email}>
+                        <FormField
+                            label="Correo para solicitudes ARCO"
+                            htmlFor="privacy_email"
+                            error={errors.privacy_email}
+                        >
                             <Input type="email" {...text('privacy_email')} />
                         </FormField>
                     </CardContent>
@@ -221,14 +294,29 @@ export default function ConfiguracionEdit({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4 md:grid-cols-3">
-                        <FormField label="Folio inicial de recibos" htmlFor="receipt_start_folio" error={errors.receipt_start_folio}>
-                            <Input type="number" min={1} {...text('receipt_start_folio')} />
+                        <FormField
+                            label="Folio inicial de recibos"
+                            htmlFor="receipt_start_folio"
+                            error={errors.receipt_start_folio}
+                        >
+                            <Input
+                                type="number"
+                                min={1}
+                                {...text('receipt_start_folio')}
+                            />
                         </FormField>
-                        <FormField label="Leyenda en el recibo" htmlFor="receipt_legend" className="md:col-span-2" error={errors.receipt_legend}>
+                        <FormField
+                            label="Leyenda en el recibo"
+                            htmlFor="receipt_legend"
+                            className="md:col-span-2"
+                            error={errors.receipt_legend}
+                        >
                             <Textarea
                                 id="receipt_legend"
                                 value={data.receipt_legend}
-                                onChange={(e) => setData('receipt_legend', e.target.value)}
+                                onChange={(e) =>
+                                    setData('receipt_legend', e.target.value)
+                                }
                                 placeholder="El recibo simple no es un comprobante fiscal ni deducible de impuestos."
                             />
                         </FormField>
@@ -244,35 +332,46 @@ export default function ConfiguracionEdit({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4">
-                        <FormField label="Camas disponibles" htmlFor="beds_total" className="max-w-40" error={errors.beds_total}>
-                            <Input type="number" min={0} {...text('beds_total')} />
+                        <FormField
+                            label="Camas disponibles"
+                            htmlFor="beds_total"
+                            className="max-w-40"
+                            error={errors.beds_total}
+                        >
+                            <Input
+                                type="number"
+                                min={0}
+                                {...text('beds_total')}
+                            />
                         </FormField>
                         <div className="grid gap-3 md:grid-cols-2">
-                            {Object.entries(moduleLabels).map(([key, label]) => (
-                                <label
-                                    key={key}
-                                    className="flex items-start gap-3 rounded-lg border p-3"
-                                >
-                                    <Checkbox
-                                        className="mt-0.5"
-                                        checked={data.modules[key] ?? false}
-                                        onCheckedChange={(v) =>
-                                            setData('modules', {
-                                                ...data.modules,
-                                                [key]: v === true,
-                                            })
-                                        }
-                                    />
-                                    <span>
-                                        <span className="block text-sm font-medium">
-                                            {label}
+                            {Object.entries(moduleLabels).map(
+                                ([key, label]) => (
+                                    <label
+                                        key={key}
+                                        className="flex items-start gap-3 rounded-lg border p-3"
+                                    >
+                                        <Checkbox
+                                            className="mt-0.5"
+                                            checked={data.modules[key] ?? false}
+                                            onCheckedChange={(v) =>
+                                                setData('modules', {
+                                                    ...data.modules,
+                                                    [key]: v === true,
+                                                })
+                                            }
+                                        />
+                                        <span>
+                                            <span className="block text-sm font-medium">
+                                                {label}
+                                            </span>
+                                            <span className="block text-xs text-muted-foreground">
+                                                {moduleDescriptions[key]}
+                                            </span>
                                         </span>
-                                        <span className="block text-xs text-muted-foreground">
-                                            {moduleDescriptions[key]}
-                                        </span>
-                                    </span>
-                                </label>
-                            ))}
+                                    </label>
+                                ),
+                            )}
                         </div>
                     </CardContent>
                 </Card>

@@ -1,17 +1,17 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Download } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import FormField from "@/components/form-field";
-import PageHeader from "@/components/page-header";
-import { auditTime } from "@/components/privacidad/audit-time";
-import type { AuditRow, Option } from "@/components/privacidad/types";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Head, Link, router } from '@inertiajs/react';
+import { Download } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import FormField from '@/components/form-field';
+import PageHeader from '@/components/page-header';
+import { auditTime } from '@/components/privacidad/audit-time';
+import type { AuditRow, Option } from '@/components/privacidad/types';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -19,9 +19,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDateTime } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDateTime } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Filters = {
     user: string | null;
@@ -52,26 +52,26 @@ export default function Bitacora({
     users: { id: number; name: string }[];
     actions: Option[];
 }) {
-    const canExport = useCan("privacy.manage");
+    const canExport = useCan('privacy.manage');
     const [form, setForm] = useState({
-        user: filters.user ?? "",
-        action: filters.action ?? "",
-        from: filters.from ?? "",
-        to: filters.to ?? "",
+        user: filters.user ?? '',
+        action: filters.action ?? '',
+        from: filters.from ?? '',
+        to: filters.to ?? '',
     });
 
     const params = Object.fromEntries(
-        Object.entries(form).filter(([, v]) => v !== ""),
+        Object.entries(form).filter(([, v]) => v !== ''),
     );
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        router.get("/privacidad/bitacora", params, { preserveState: true });
+        router.get('/privacidad/bitacora', params, { preserveState: true });
     };
 
     const clear = () => {
-        setForm({ user: "", action: "", from: "", to: "" });
-        router.get("/privacidad/bitacora");
+        setForm({ user: '', action: '', from: '', to: '' });
+        router.get('/privacidad/bitacora');
     };
 
     const exportUrl = `/privacidad/bitacora/exportar?${new URLSearchParams(
@@ -214,7 +214,7 @@ export default function Bitacora({
                                             <TableCell className="whitespace-normal">
                                                 <span className="font-medium">
                                                     {log.user}
-                                                </span>{" "}
+                                                </span>{' '}
                                                 {log.description}
                                             </TableCell>
                                             <TableCell>
@@ -231,7 +231,7 @@ export default function Bitacora({
                         {logs.last_page > 1 && (
                             <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
                                 <span>
-                                    {logs.from}–{logs.to} de {logs.total}{" "}
+                                    {logs.from}–{logs.to} de {logs.total}{' '}
                                     registros
                                 </span>
                                 <div className="flex gap-2">
@@ -281,7 +281,7 @@ export default function Bitacora({
 
 Bitacora.layout = {
     breadcrumbs: [
-        { title: "Privacidad y datos", href: "/privacidad" },
-        { title: "Bitácora", href: "/privacidad/bitacora" },
+        { title: 'Privacidad y datos', href: '/privacidad' },
+        { title: 'Bitácora', href: '/privacidad/bitacora' },
     ],
 };

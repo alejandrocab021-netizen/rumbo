@@ -61,8 +61,14 @@ const agreementTone = {
 export default function PersonalIndex(props: Props) {
     const { tab, counts } = props;
     const canManage = useCan('staff.manage');
-    const [eventDialog, setEventDialog] = useState<{ open: boolean; event: StaffEventItem | null }>({ open: false, event: null });
-    const [agreementDialog, setAgreementDialog] = useState<{ open: boolean; agreement: AgreementItem | null }>({ open: false, agreement: null });
+    const [eventDialog, setEventDialog] = useState<{
+        open: boolean;
+        event: StaffEventItem | null;
+    }>({ open: false, event: null });
+    const [agreementDialog, setAgreementDialog] = useState<{
+        open: boolean;
+        agreement: AgreementItem | null;
+    }>({ open: false, agreement: null });
 
     const action = (() => {
         if (!canManage) {
@@ -88,13 +94,21 @@ export default function PersonalIndex(props: Props) {
                 );
             case 'eventos':
                 return (
-                    <Button onClick={() => setEventDialog({ open: true, event: null })}>
+                    <Button
+                        onClick={() =>
+                            setEventDialog({ open: true, event: null })
+                        }
+                    >
                         <Plus /> Nuevo evento
                     </Button>
                 );
             case 'convenios':
                 return (
-                    <Button onClick={() => setAgreementDialog({ open: true, agreement: null })}>
+                    <Button
+                        onClick={() =>
+                            setAgreementDialog({ open: true, agreement: null })
+                        }
+                    >
                         <Plus /> Nuevo convenio
                     </Button>
                 );
@@ -137,7 +151,12 @@ export default function PersonalIndex(props: Props) {
                                     <EventList
                                         events={props.upcomingEvents}
                                         canManage={canManage}
-                                        onEdit={(event) => setEventDialog({ open: true, event })}
+                                        onEdit={(event) =>
+                                            setEventDialog({
+                                                open: true,
+                                                event,
+                                            })
+                                        }
                                     />
                                 )}
                             </CardContent>
@@ -145,13 +164,20 @@ export default function PersonalIndex(props: Props) {
                         {props.pastEvents.length > 0 && (
                             <Card>
                                 <CardHeader>
-                                    <CardTitle className="text-base">Eventos anteriores</CardTitle>
+                                    <CardTitle className="text-base">
+                                        Eventos anteriores
+                                    </CardTitle>
                                 </CardHeader>
                                 <CardContent className="opacity-75">
                                     <EventList
                                         events={props.pastEvents}
                                         canManage={canManage}
-                                        onEdit={(event) => setEventDialog({ open: true, event })}
+                                        onEdit={(event) =>
+                                            setEventDialog({
+                                                open: true,
+                                                event,
+                                            })
+                                        }
                                     />
                                 </CardContent>
                             </Card>
@@ -173,19 +199,40 @@ export default function PersonalIndex(props: Props) {
                             ) : (
                                 <ul className="divide-y">
                                     {props.agreements.map((a) => (
-                                        <li key={a.id} className="flex flex-col gap-2 py-3 md:flex-row md:items-center md:justify-between">
+                                        <li
+                                            key={a.id}
+                                            className="flex flex-col gap-2 py-3 md:flex-row md:items-center md:justify-between"
+                                        >
                                             <div className="min-w-0 space-y-0.5">
-                                                <p className="font-medium">{a.institution}</p>
-                                                <p className="text-sm text-muted-foreground">{a.purpose}</p>
+                                                <p className="font-medium">
+                                                    {a.institution}
+                                                </p>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {a.status === 'vencido' ? 'Venció el ' : 'Vence el '}
-                                                    {formatDate(a.expires_on)} · desde {formatDate(a.starts_on)}
+                                                    {a.purpose}
+                                                </p>
+                                                <p className="text-sm text-muted-foreground">
+                                                    {a.status === 'vencido'
+                                                        ? 'Venció el '
+                                                        : 'Vence el '}
+                                                    {formatDate(a.expires_on)} ·
+                                                    desde{' '}
+                                                    {formatDate(a.starts_on)}
                                                 </p>
                                             </div>
                                             <div className="flex flex-none items-center gap-2">
-                                                <StatusBadge tone={agreementTone[a.status]}>{a.status_label}</StatusBadge>
+                                                <StatusBadge
+                                                    tone={
+                                                        agreementTone[a.status]
+                                                    }
+                                                >
+                                                    {a.status_label}
+                                                </StatusBadge>
                                                 {a.has_document && (
-                                                    <Button variant="ghost" size="icon" asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        asChild
+                                                    >
                                                         <a
                                                             href={`/personal/convenios/${a.id}/documento`}
                                                             title={`Descargar ${a.document_name ?? 'documento'}`}
@@ -200,7 +247,15 @@ export default function PersonalIndex(props: Props) {
                                                             variant="ghost"
                                                             size="icon"
                                                             title="Editar"
-                                                            onClick={() => setAgreementDialog({ open: true, agreement: a })}
+                                                            onClick={() =>
+                                                                setAgreementDialog(
+                                                                    {
+                                                                        open: true,
+                                                                        agreement:
+                                                                            a,
+                                                                    },
+                                                                )
+                                                            }
                                                         >
                                                             <Pencil />
                                                         </Button>
@@ -209,8 +264,17 @@ export default function PersonalIndex(props: Props) {
                                                             size="icon"
                                                             title="Eliminar"
                                                             onClick={() => {
-                                                                if (confirm(`¿Eliminar el convenio con ${a.institution}?`)) {
-                                                                    router.delete(`/personal/convenios/${a.id}`, { preserveScroll: true });
+                                                                if (
+                                                                    confirm(
+                                                                        `¿Eliminar el convenio con ${a.institution}?`,
+                                                                    )
+                                                                ) {
+                                                                    router.delete(
+                                                                        `/personal/convenios/${a.id}`,
+                                                                        {
+                                                                            preserveScroll: true,
+                                                                        },
+                                                                    );
                                                                 }
                                                             }}
                                                         >
@@ -234,13 +298,17 @@ export default function PersonalIndex(props: Props) {
                         key={`event-${eventDialog.event?.id ?? 'new'}-${eventDialog.open}`}
                         open={eventDialog.open}
                         event={eventDialog.event}
-                        onOpenChange={(open) => setEventDialog((s) => ({ ...s, open }))}
+                        onOpenChange={(open) =>
+                            setEventDialog((s) => ({ ...s, open }))
+                        }
                     />
                     <AgreementDialog
                         key={`agreement-${agreementDialog.agreement?.id ?? 'new'}-${agreementDialog.open}`}
                         open={agreementDialog.open}
                         agreement={agreementDialog.agreement}
-                        onOpenChange={(open) => setAgreementDialog((s) => ({ ...s, open }))}
+                        onOpenChange={(open) =>
+                            setAgreementDialog((s) => ({ ...s, open }))
+                        }
                     />
                 </>
             )}
@@ -248,11 +316,21 @@ export default function PersonalIndex(props: Props) {
     );
 }
 
-function StaffTable({ rows, volunteer }: { rows: StaffRow[]; volunteer: boolean }) {
+function StaffTable({
+    rows,
+    volunteer,
+}: {
+    rows: StaffRow[];
+    volunteer: boolean;
+}) {
     if (rows.length === 0) {
         return (
             <EmptyState
-                title={volunteer ? 'Aún no hay voluntarios' : 'Aún no hay colaboradores'}
+                title={
+                    volunteer
+                        ? 'Aún no hay voluntarios'
+                        : 'Aún no hay colaboradores'
+                }
                 description="Registra la primera alta con el botón de arriba."
             />
         );
@@ -263,24 +341,40 @@ function StaffTable({ rows, volunteer }: { rows: StaffRow[]; volunteer: boolean 
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="pl-4">{volunteer ? 'Voluntario' : 'Colaborador'}</TableHead>
-                        <TableHead>{volunteer ? 'Actividad' : 'Puesto'}</TableHead>
+                        <TableHead className="pl-4">
+                            {volunteer ? 'Voluntario' : 'Colaborador'}
+                        </TableHead>
+                        <TableHead>
+                            {volunteer ? 'Actividad' : 'Puesto'}
+                        </TableHead>
                         <TableHead>{volunteer ? 'Horas' : 'Área'}</TableHead>
                         <TableHead className="pr-4">Estatus</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {rows.map((r) => (
-                        <TableRow key={r.id} className={r.status === 'baja' ? 'text-muted-foreground' : undefined}>
+                        <TableRow
+                            key={r.id}
+                            className={
+                                r.status === 'baja'
+                                    ? 'text-muted-foreground'
+                                    : undefined
+                            }
+                        >
                             <TableCell className="pl-4">
-                                <Link href={`/personal/${r.id}`} className="flex items-center gap-3 font-medium hover:underline">
+                                <Link
+                                    href={`/personal/${r.id}`}
+                                    className="flex items-center gap-3 font-medium hover:underline"
+                                >
                                     <span className="flex size-9 flex-none items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                                         {initials(r.name)}
                                     </span>
                                     {r.name}
                                 </Link>
                             </TableCell>
-                            <TableCell>{volunteer ? r.activity : r.position}</TableCell>
+                            <TableCell>
+                                {volunteer ? r.activity : r.position}
+                            </TableCell>
                             <TableCell>
                                 {volunteer
                                     ? r.monthly_hours !== null
@@ -289,7 +383,11 @@ function StaffTable({ rows, volunteer }: { rows: StaffRow[]; volunteer: boolean 
                                     : r.area}
                             </TableCell>
                             <TableCell className="pr-4">
-                                <StaffStatusBadge status={r.status} label={r.status_label} isNew={r.is_new} />
+                                <StaffStatusBadge
+                                    status={r.status}
+                                    label={r.status_label}
+                                    isNew={r.is_new}
+                                />
                             </TableCell>
                         </TableRow>
                     ))}
@@ -323,16 +421,29 @@ function EventList({
                         <div className="min-w-0 flex-1 space-y-0.5">
                             <p className="font-medium">{e.title}</p>
                             {details.length > 0 && (
-                                <p className="text-sm text-muted-foreground">{details.join(' · ')}</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {details.join(' · ')}
+                                </p>
                             )}
                             {e.description && (
-                                <p className="text-sm text-muted-foreground">{e.description}</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {e.description}
+                                </p>
                             )}
                         </div>
-                        {e.open_call && <StatusBadge tone="info">Convocatoria abierta</StatusBadge>}
+                        {e.open_call && (
+                            <StatusBadge tone="info">
+                                Convocatoria abierta
+                            </StatusBadge>
+                        )}
                         {canManage && (
                             <div className="flex flex-none gap-1">
-                                <Button variant="ghost" size="icon" title="Editar" onClick={() => onEdit(e)}>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    title="Editar"
+                                    onClick={() => onEdit(e)}
+                                >
                                     <Pencil />
                                 </Button>
                                 <Button
@@ -340,8 +451,15 @@ function EventList({
                                     size="icon"
                                     title="Eliminar"
                                     onClick={() => {
-                                        if (confirm(`¿Eliminar el evento “${e.title}”?`)) {
-                                            router.delete(`/personal/eventos/${e.id}`, { preserveScroll: true });
+                                        if (
+                                            confirm(
+                                                `¿Eliminar el evento “${e.title}”?`,
+                                            )
+                                        ) {
+                                            router.delete(
+                                                `/personal/eventos/${e.id}`,
+                                                { preserveScroll: true },
+                                            );
                                         }
                                     }}
                                 >

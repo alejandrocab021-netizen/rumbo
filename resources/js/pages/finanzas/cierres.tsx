@@ -1,10 +1,10 @@
-import { Head, Link } from "@inertiajs/react";
-import ClosureStatus from "@/components/finanzas/closure-status";
-import FinanceNav from "@/components/finanzas/finance-nav";
-import type { Closure } from "@/components/finanzas/types";
-import EmptyState from "@/components/empty-state";
-import PageHeader from "@/components/page-header";
-import { Card, CardContent } from "@/components/ui/card";
+import { Head, Link } from '@inertiajs/react';
+import ClosureStatus from '@/components/finanzas/closure-status';
+import FinanceNav from '@/components/finanzas/finance-nav';
+import type { Closure } from '@/components/finanzas/types';
+import EmptyState from '@/components/empty-state';
+import PageHeader from '@/components/page-header';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -12,8 +12,8 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDateTime, formatMoney } from "@/lib/format";
+} from '@/components/ui/table';
+import { formatDateTime, formatMoney } from '@/lib/format';
 
 export default function Cierres({
     closures,
@@ -31,8 +31,8 @@ export default function Cierres({
                     title="Cierres mensuales"
                     description={
                         requiresSignature
-                            ? "Cada cierre genera un PDF con su huella digital (SHA-256). El Comité de Vigilancia lo revisa y lo firma."
-                            : "Cada cierre genera un PDF con su huella digital (SHA-256)."
+                            ? 'Cada cierre genera un PDF con su huella digital (SHA-256). El Comité de Vigilancia lo revisa y lo firma.'
+                            : 'Cada cierre genera un PDF con su huella digital (SHA-256).'
                     }
                 />
                 <FinanceNav />
@@ -102,7 +102,7 @@ export default function Cierres({
 
 Cierres.layout = {
     breadcrumbs: [
-        { title: "Finanzas", href: "/finanzas" },
-        { title: "Cierres", href: "/finanzas/cierres" },
+        { title: 'Finanzas', href: '/finanzas' },
+        { title: 'Cierres', href: '/finanzas/cierres' },
     ],
 };

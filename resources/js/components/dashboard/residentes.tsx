@@ -1,10 +1,10 @@
-import { Link } from "@inertiajs/react";
-import { Pill } from "lucide-react";
-import StatCard from "@/components/stat-card";
-import type { StatusTone } from "@/components/status-badge";
-import StatusBadge from "@/components/status-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useCan } from "@/lib/permissions";
+import { Link } from '@inertiajs/react';
+import { Pill } from 'lucide-react';
+import StatCard from '@/components/stat-card';
+import type { StatusTone } from '@/components/status-badge';
+import StatusBadge from '@/components/status-badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useCan } from '@/lib/permissions';
 
 type ResidentesData = {
     active: number;
@@ -27,10 +27,10 @@ type ResidentesData = {
 };
 
 const tones: Record<string, StatusTone> = {
-    realizada: "success",
-    pendiente: "neutral",
-    falto: "danger",
-    reprogramada: "warning",
+    realizada: 'success',
+    pendiente: 'neutral',
+    falto: 'danger',
+    reprogramada: 'warning',
 };
 
 /** Sección "Residentes" del panel de inicio: indicadores, agenda de hoy y ocupación. */
@@ -41,22 +41,22 @@ export default function ResidentesDashboard({
 }) {
     const d = data as ResidentesData;
     const pendingSessions = d.sessions_scheduled - d.sessions_done;
-    const canMedication = useCan("medication.manage");
+    const canMedication = useCan('medication.manage');
     const medsClass =
-        "flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900";
+        'flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900';
     const medsContent = (
         <>
             <Pill className="size-4 shrink-0" />
             <span>
                 <span className="font-medium">
-                    {d.meds_pending}{" "}
-                    {d.meds_pending === 1 ? "medicamento" : "medicamentos"} por
+                    {d.meds_pending}{' '}
+                    {d.meds_pending === 1 ? 'medicamento' : 'medicamentos'} por
                     administrar
                 </span>
                 {d.meds_next && (
                     <span className="block text-xs">
                         Siguiente toma a las {d.meds_next}
-                        {canMedication ? " · Registrar tomas" : ""}
+                        {canMedication ? ' · Registrar tomas' : ''}
                     </span>
                 )}
             </span>
@@ -87,7 +87,7 @@ export default function ResidentesDashboard({
                     detail={
                         d.beds_total > 0
                             ? `${d.active} de ${d.beds_total} camas · ${d.occupancy ?? 0}% de ocupación`
-                            : "Sin camas configuradas"
+                            : 'Sin camas configuradas'
                     }
                 />
                 <StatCard
@@ -101,7 +101,7 @@ export default function ResidentesDashboard({
                     detail={
                         d.meds_pending > 0 && d.meds_next
                             ? `Siguiente toma a las ${d.meds_next}`
-                            : "Sin tomas pendientes"
+                            : 'Sin tomas pendientes'
                     }
                 />
             </div>
@@ -136,11 +136,11 @@ export default function ResidentesDashboard({
                                                 {a.title}
                                             </span>
                                             <span className="block truncate text-xs text-muted-foreground">
-                                                {a.therapist ?? "Sin terapeuta"}
+                                                {a.therapist ?? 'Sin terapeuta'}
                                             </span>
                                         </Link>
                                         <StatusBadge
-                                            tone={tones[a.status] ?? "neutral"}
+                                            tone={tones[a.status] ?? 'neutral'}
                                         >
                                             {a.status_label}
                                         </StatusBadge>

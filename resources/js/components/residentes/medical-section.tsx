@@ -1,23 +1,23 @@
-import { Link, useForm } from "@inertiajs/react";
-import { Pencil, Plus, TriangleAlert } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import FormField from "@/components/form-field";
+import { Link, useForm } from '@inertiajs/react';
+import { Pencil, Plus, TriangleAlert } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import FormField from '@/components/form-field';
 import type {
     MedicalData,
     MedicalHistoryData,
-} from "@/components/residentes/types";
-import type { StatusTone } from "@/components/status-badge";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+} from '@/components/residentes/types';
+import type { StatusTone } from '@/components/status-badge';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -25,8 +25,8 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { NativeSelect } from "@/components/ui/native-select";
+} from '@/components/ui/dialog';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -34,15 +34,15 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { formatDate, formatDateTime } from "@/lib/format";
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+import { formatDate, formatDateTime } from '@/lib/format';
 
 const withdrawalTone: Record<string, StatusTone> = {
-    sin_datos: "success",
-    leve: "info",
-    moderado: "warning",
-    severo: "danger",
+    sin_datos: 'success',
+    leve: 'info',
+    moderado: 'warning',
+    severo: 'danger',
 };
 
 /** Pestaña "Médico" del expediente: historia médica, últimos signos vitales y consultas. */
@@ -67,8 +67,8 @@ export default function MedicalSection({
                         <CardTitle>Historia médica</CardTitle>
                         <CardDescription>
                             {history?.updated_at
-                                ? `Actualizada el ${formatDateTime(history.updated_at)}${history.updated_by ? ` por ${history.updated_by}` : ""}`
-                                : "Aún no se ha capturado."}
+                                ? `Actualizada el ${formatDateTime(history.updated_at)}${history.updated_by ? ` por ${history.updated_by}` : ''}`
+                                : 'Aún no se ha capturado.'}
                         </CardDescription>
                     </div>
                     {canWrite && (
@@ -77,7 +77,7 @@ export default function MedicalSection({
                             variant="outline"
                             onClick={() => setEditing(true)}
                         >
-                            <Pencil /> {history ? "Editar" : "Capturar"}
+                            <Pencil /> {history ? 'Editar' : 'Capturar'}
                         </Button>
                     )}
                 </CardHeader>
@@ -97,11 +97,11 @@ export default function MedicalSection({
                                 Grupo sanguíneo
                             </dt>
                             <dd className="text-sm font-medium">
-                                {history?.blood_type ?? "—"}
+                                {history?.blood_type ?? '—'}
                             </dd>
                         </div>
                         {data.fields
-                            .filter((f) => f.value !== "allergies")
+                            .filter((f) => f.value !== 'allergies')
                             .map((f) => (
                                 <div
                                     key={f.value}
@@ -111,7 +111,7 @@ export default function MedicalSection({
                                         {f.label}
                                     </dt>
                                     <dd className="text-sm whitespace-pre-line">
-                                        {history?.[f.value] ?? "—"}
+                                        {history?.[f.value] ?? '—'}
                                     </dd>
                                 </div>
                             ))}
@@ -125,7 +125,7 @@ export default function MedicalSection({
                     <CardDescription>
                         {lastWithVitals?.date
                             ? `${lastWithVitals.type_label} del ${formatDate(lastWithVitals.date)}`
-                            : "Sin registros"}
+                            : 'Sin registros'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -187,14 +187,14 @@ export default function MedicalSection({
                                         <TableCell className="whitespace-nowrap">
                                             {a.date
                                                 ? formatDate(a.date, {
-                                                      day: "numeric",
-                                                      month: "short",
+                                                      day: 'numeric',
+                                                      month: 'short',
                                                   })
-                                                : "—"}
+                                                : '—'}
                                         </TableCell>
                                         <TableCell>{a.type_label}</TableCell>
                                         <TableCell className="max-w-xs truncate">
-                                            {a.diagnosis ?? "—"}
+                                            {a.diagnosis ?? '—'}
                                         </TableCell>
                                         <TableCell>
                                             {a.withdrawal_risk ? (
@@ -202,17 +202,17 @@ export default function MedicalSection({
                                                     tone={
                                                         withdrawalTone[
                                                             a.withdrawal_risk
-                                                        ] ?? "neutral"
+                                                        ] ?? 'neutral'
                                                     }
                                                 >
                                                     {a.withdrawal_label}
                                                 </StatusBadge>
                                             ) : (
-                                                "—"
+                                                '—'
                                             )}
                                         </TableCell>
                                         <TableCell>
-                                            {a.physician ?? "—"}
+                                            {a.physician ?? '—'}
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <Link
@@ -254,11 +254,11 @@ function HistoryDialog({
     const initial = Object.fromEntries(
         data.fields.map((f) => [
             f.value,
-            (h?.[f.value] as string | null) ?? "",
+            (h?.[f.value] as string | null) ?? '',
         ]),
     ) as Record<keyof MedicalHistoryData, string>;
 
-    const form = useForm({ ...initial, blood_type: h?.blood_type ?? "" });
+    const form = useForm({ ...initial, blood_type: h?.blood_type ?? '' });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -289,7 +289,7 @@ function HistoryDialog({
                             id="blood_type"
                             value={form.data.blood_type}
                             onChange={(e) =>
-                                form.setData("blood_type", e.target.value)
+                                form.setData('blood_type', e.target.value)
                             }
                         >
                             <option value="">Sin dato</option>
@@ -309,15 +309,15 @@ function HistoryDialog({
                                 form.errors[f.value as keyof typeof form.errors]
                             }
                             hint={
-                                f.value === "allergies"
-                                    ? "Se muestra como alerta en el expediente y al prescribir."
+                                f.value === 'allergies'
+                                    ? 'Se muestra como alerta en el expediente y al prescribir.'
                                     : undefined
                             }
                         >
                             <Textarea
                                 id={f.value}
                                 rows={2}
-                                value={form.data[f.value] ?? ""}
+                                value={form.data[f.value] ?? ''}
                                 onChange={(e) =>
                                     form.setData(f.value, e.target.value)
                                 }

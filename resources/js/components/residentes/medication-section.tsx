@@ -1,23 +1,23 @@
-import { router, useForm } from "@inertiajs/react";
-import { Check, Plus, RotateCcw, TriangleAlert, X } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import FormField from "@/components/form-field";
-import InputError from "@/components/input-error";
+import { router, useForm } from '@inertiajs/react';
+import { Check, Plus, RotateCcw, TriangleAlert, X } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import FormField from '@/components/form-field';
+import InputError from '@/components/input-error';
 import type {
     MedicationSlot,
     PrescriptionRow,
-} from "@/components/residentes/types";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+} from '@/components/residentes/types';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -25,8 +25,8 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -34,14 +34,14 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { formatDate } from "@/lib/format";
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+import { formatDate } from '@/lib/format';
 
 const tone = {
-    administrado: "success",
-    pendiente: "warning",
-    omitido: "danger",
+    administrado: 'success',
+    pendiente: 'warning',
+    omitido: 'danger',
 } as const;
 
 export default function MedicationSection({
@@ -65,7 +65,7 @@ export default function MedicationSection({
 }) {
     const [open, setOpen] = useState(false);
 
-    const mark = (slot: MedicationSlot, status: MedicationSlot["status"]) =>
+    const mark = (slot: MedicationSlot, status: MedicationSlot['status']) =>
         router.post(
             `/residentes/${residentId}/medicacion/${slot.prescription_id}/administraciones`,
             { time: slot.time, status },
@@ -88,12 +88,12 @@ export default function MedicationSection({
 
     const time = (iso: string | null) =>
         iso
-            ? new Intl.DateTimeFormat("es-MX", {
-                  hour: "2-digit",
-                  minute: "2-digit",
+            ? new Intl.DateTimeFormat('es-MX', {
+                  hour: '2-digit',
+                  minute: '2-digit',
                   hour12: false,
               }).format(new Date(iso))
-            : "";
+            : '';
 
     return (
         <div className="grid gap-6">
@@ -103,9 +103,9 @@ export default function MedicationSection({
                         <CardTitle>Medicación de hoy</CardTitle>
                         <CardDescription>
                             {formatDate(todayDate, {
-                                weekday: "long",
-                                day: "numeric",
-                                month: "long",
+                                weekday: 'long',
+                                day: 'numeric',
+                                month: 'long',
                             })}
                         </CardDescription>
                     </div>
@@ -160,11 +160,11 @@ export default function MedicationSection({
                                         <TableCell className="text-sm text-muted-foreground">
                                             {slot.administered_by
                                                 ? `${slot.administered_by} · ${time(slot.administered_at)}`
-                                                : "—"}
+                                                : '—'}
                                         </TableCell>
                                         {canManage && (
                                             <TableCell className="text-right whitespace-nowrap">
-                                                {slot.status === "pendiente" ? (
+                                                {slot.status === 'pendiente' ? (
                                                     <>
                                                         <Button
                                                             size="sm"
@@ -172,11 +172,11 @@ export default function MedicationSection({
                                                             onClick={() =>
                                                                 mark(
                                                                     slot,
-                                                                    "administrado",
+                                                                    'administrado',
                                                                 )
                                                             }
                                                         >
-                                                            <Check />{" "}
+                                                            <Check />{' '}
                                                             Administrado
                                                         </Button>
                                                         <Button
@@ -185,7 +185,7 @@ export default function MedicationSection({
                                                             onClick={() =>
                                                                 mark(
                                                                     slot,
-                                                                    "omitido",
+                                                                    'omitido',
                                                                 )
                                                             }
                                                         >
@@ -199,7 +199,7 @@ export default function MedicationSection({
                                                         onClick={() =>
                                                             mark(
                                                                 slot,
-                                                                "pendiente",
+                                                                'pendiente',
                                                             )
                                                         }
                                                     >
@@ -235,20 +235,20 @@ export default function MedicationSection({
                                 >
                                     <div className="min-w-0 space-y-0.5">
                                         <p className="font-medium">
-                                            {p.medication}{" "}
+                                            {p.medication}{' '}
                                             <span className="font-normal text-muted-foreground">
                                                 · {p.dose}
                                             </span>
                                         </p>
                                         <p className="text-sm text-muted-foreground">
-                                            {p.schedule.join(", ")} · desde{" "}
+                                            {p.schedule.join(', ')} · desde{' '}
                                             {formatDate(p.start_date)}
                                             {p.end_date
                                                 ? ` hasta ${formatDate(p.end_date)}`
-                                                : ""}
+                                                : ''}
                                             {p.prescriber
                                                 ? ` · ${p.prescriber}`
-                                                : ""}
+                                                : ''}
                                         </p>
                                         {p.instructions && (
                                             <p className="text-sm">
@@ -259,10 +259,10 @@ export default function MedicationSection({
                                     <div className="flex items-center gap-2">
                                         <StatusBadge
                                             tone={
-                                                p.active ? "success" : "neutral"
+                                                p.active ? 'success' : 'neutral'
                                             }
                                         >
-                                            {p.active ? "Activa" : "Suspendida"}
+                                            {p.active ? 'Activa' : 'Suspendida'}
                                         </StatusBadge>
                                         {canPrescribe && p.active && (
                                             <Button
@@ -305,12 +305,12 @@ function PrescriptionDialog({
     onClose: () => void;
 }) {
     const { data, setData, post, processing, errors } = useForm({
-        medication: "",
-        dose: "",
-        schedule: ["08:00"] as string[],
+        medication: '',
+        dose: '',
+        schedule: ['08:00'] as string[],
         start_date: todayDate,
-        end_date: "",
-        instructions: "",
+        end_date: '',
+        instructions: '',
     });
 
     const submit = (e: FormEvent) => {
@@ -322,7 +322,7 @@ function PrescriptionDialog({
     };
 
     const scheduleError = Object.entries(errors).find(([k]) =>
-        k.startsWith("schedule"),
+        k.startsWith('schedule'),
     )?.[1];
 
     return (
@@ -341,7 +341,7 @@ function PrescriptionDialog({
                             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                             <span>
                                 <span className="font-medium">
-                                    Alergias registradas:{" "}
+                                    Alergias registradas:{' '}
                                 </span>
                                 {allergies}
                             </span>
@@ -358,7 +358,7 @@ function PrescriptionDialog({
                                 id="medication"
                                 value={data.medication}
                                 onChange={(e) =>
-                                    setData("medication", e.target.value)
+                                    setData('medication', e.target.value)
                                 }
                             />
                         </FormField>
@@ -372,7 +372,7 @@ function PrescriptionDialog({
                                 id="dose"
                                 value={data.dose}
                                 onChange={(e) =>
-                                    setData("dose", e.target.value)
+                                    setData('dose', e.target.value)
                                 }
                                 placeholder="50 mg, 1 tableta"
                             />
@@ -395,7 +395,7 @@ function PrescriptionDialog({
                                         aria-label={`Horario ${i + 1}`}
                                         onChange={(e) =>
                                             setData(
-                                                "schedule",
+                                                'schedule',
                                                 data.schedule.map((v, j) =>
                                                     j === i
                                                         ? e.target.value
@@ -412,7 +412,7 @@ function PrescriptionDialog({
                                             title="Quitar horario"
                                             onClick={() =>
                                                 setData(
-                                                    "schedule",
+                                                    'schedule',
                                                     data.schedule.filter(
                                                         (_, j) => j !== i,
                                                     ),
@@ -430,9 +430,9 @@ function PrescriptionDialog({
                                     variant="outline"
                                     size="sm"
                                     onClick={() =>
-                                        setData("schedule", [
+                                        setData('schedule', [
                                             ...data.schedule,
-                                            "14:00",
+                                            '14:00',
                                         ])
                                     }
                                 >
@@ -454,7 +454,7 @@ function PrescriptionDialog({
                                 type="date"
                                 value={data.start_date}
                                 onChange={(e) =>
-                                    setData("start_date", e.target.value)
+                                    setData('start_date', e.target.value)
                                 }
                             />
                         </FormField>
@@ -469,7 +469,7 @@ function PrescriptionDialog({
                                 type="date"
                                 value={data.end_date}
                                 onChange={(e) =>
-                                    setData("end_date", e.target.value)
+                                    setData('end_date', e.target.value)
                                 }
                             />
                         </FormField>
@@ -483,7 +483,7 @@ function PrescriptionDialog({
                             id="instructions"
                             value={data.instructions}
                             onChange={(e) =>
-                                setData("instructions", e.target.value)
+                                setData('instructions', e.target.value)
                             }
                         />
                     </FormField>

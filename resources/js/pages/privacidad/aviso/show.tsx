@@ -1,21 +1,21 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Download, Pencil, Send } from "lucide-react";
-import PageHeader from "@/components/page-header";
-import NoticeContent from "@/components/privacidad/notice-content";
-import NoticeStatusBadge from "@/components/privacidad/notice-status-badge";
-import type { NoticeSummary } from "@/components/privacidad/types";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { formatDate } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+import { Head, Link, router } from '@inertiajs/react';
+import { Download, Pencil, Send } from 'lucide-react';
+import PageHeader from '@/components/page-header';
+import NoticeContent from '@/components/privacidad/notice-content';
+import NoticeStatusBadge from '@/components/privacidad/notice-status-badge';
+import type { NoticeSummary } from '@/components/privacidad/types';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { formatDate } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 export default function AvisoShow({
     notice,
 }: {
     notice: NoticeSummary & { html: string };
 }) {
-    const canManage = useCan("privacy.manage");
-    const isDraft = notice.status === "draft";
+    const canManage = useCan('privacy.manage');
+    const isDraft = notice.status === 'draft';
 
     const publish = () => {
         if (
@@ -82,8 +82,8 @@ export default function AvisoShow({
 
 AvisoShow.layout = {
     breadcrumbs: [
-        { title: "Privacidad y datos", href: "/privacidad" },
-        { title: "Aviso de privacidad", href: "/privacidad/aviso" },
-        { title: "Versión", href: "#" },
+        { title: 'Privacidad y datos', href: '/privacidad' },
+        { title: 'Aviso de privacidad', href: '/privacidad/aviso' },
+        { title: 'Versión', href: '#' },
     ],
 };

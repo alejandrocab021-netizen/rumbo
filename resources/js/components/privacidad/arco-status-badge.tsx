@@ -1,11 +1,11 @@
-import StatusBadge from "@/components/status-badge";
-import type { StatusTone } from "@/components/status-badge";
+import StatusBadge from '@/components/status-badge';
+import type { StatusTone } from '@/components/status-badge';
 
 const tones: Record<string, StatusTone> = {
-    received: "info",
-    in_process: "warning",
-    attended: "success",
-    rejected: "neutral",
+    received: 'info',
+    in_process: 'warning',
+    attended: 'success',
+    rejected: 'neutral',
 };
 
 export default function ArcoStatusBadge({
@@ -15,5 +15,5 @@ export default function ArcoStatusBadge({
     status: string;
     label: string;
 }) {
-    return <StatusBadge tone={tones[status] ?? "neutral"}>{label}</StatusBadge>;
+    return <StatusBadge tone={tones[status] ?? 'neutral'}>{label}</StatusBadge>;
 }

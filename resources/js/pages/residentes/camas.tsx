@@ -1,29 +1,29 @@
-import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
-import { Pencil, Plus, Power, Trash2 } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import FormField from "@/components/form-field";
-import InputError from "@/components/input-error";
-import PageHeader from "@/components/page-header";
-import StatCard from "@/components/stat-card";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Pencil, Plus, Power, Trash2 } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import FormField from '@/components/form-field';
+import InputError from '@/components/input-error';
+import PageHeader from '@/components/page-header';
+import StatCard from '@/components/stat-card';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 type BedItem = {
     id: number;
@@ -165,9 +165,9 @@ export default function Camas({ areas, summary }: Props) {
                                         <div
                                             key={bed.id}
                                             className={cn(
-                                                "flex items-center justify-between gap-2 rounded-lg border p-3",
+                                                'flex items-center justify-between gap-2 rounded-lg border p-3',
                                                 !bed.active &&
-                                                    "bg-muted/50 opacity-70",
+                                                    'bg-muted/50 opacity-70',
                                             )}
                                         >
                                             <div className="min-w-0">
@@ -179,14 +179,14 @@ export default function Camas({ areas, summary }: Props) {
                                                         href={`/residentes/${bed.occupant.id}`}
                                                         className="block truncate text-xs text-primary hover:underline"
                                                     >
-                                                        {bed.occupant.folio} ·{" "}
+                                                        {bed.occupant.folio} ·{' '}
                                                         {bed.occupant.name}
                                                     </Link>
                                                 ) : (
                                                     <p className="text-xs text-muted-foreground">
                                                         {bed.active
-                                                            ? "Libre"
-                                                            : "Fuera de servicio"}
+                                                            ? 'Libre'
+                                                            : 'Fuera de servicio'}
                                                     </p>
                                                 )}
                                             </div>
@@ -197,8 +197,8 @@ export default function Camas({ areas, summary }: Props) {
                                                         size="icon"
                                                         title={
                                                             bed.active
-                                                                ? "Poner fuera de servicio"
-                                                                : "Activar"
+                                                                ? 'Poner fuera de servicio'
+                                                                : 'Activar'
                                                         }
                                                         onClick={() =>
                                                             toggle(bed)
@@ -241,14 +241,14 @@ export default function Camas({ areas, summary }: Props) {
 function AddBed({ areaId }: { areaId: number }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         residence_area_id: areaId,
-        label: "",
+        label: '',
     });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        post("/residentes/camas", {
+        post('/residentes/camas', {
             preserveScroll: true,
-            onSuccess: () => reset("label"),
+            onSuccess: () => reset('label'),
         });
     };
 
@@ -257,7 +257,7 @@ function AddBed({ areaId }: { areaId: number }) {
             <div className="grid gap-1">
                 <Input
                     value={data.label}
-                    onChange={(e) => setData("label", e.target.value)}
+                    onChange={(e) => setData('label', e.target.value)}
                     placeholder="Número o etiqueta"
                     aria-label="Etiqueta de la cama"
                     className="w-44"
@@ -283,9 +283,9 @@ function AreaDialog({
     onClose: () => void;
 }) {
     const { data, setData, post, put, processing, errors } = useForm({
-        name: area?.name ?? "",
-        beds: "",
-        sort_order: area ? String(area.sort_order) : "",
+        name: area?.name ?? '',
+        beds: '',
+        sort_order: area ? String(area.sort_order) : '',
     });
 
     const submit = (e: FormEvent) => {
@@ -294,7 +294,7 @@ function AreaDialog({
         if (area) {
             put(`/residentes/camas/areas/${area.id}`, options);
         } else {
-            post("/residentes/camas/areas", options);
+            post('/residentes/camas/areas', options);
         }
     };
 
@@ -304,7 +304,7 @@ function AreaDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {area ? "Editar área" : "Nueva área"}
+                            {area ? 'Editar área' : 'Nueva área'}
                         </DialogTitle>
                     </DialogHeader>
                     <FormField
@@ -316,7 +316,7 @@ function AreaDialog({
                         <Input
                             id="area_name"
                             value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
+                            onChange={(e) => setData('name', e.target.value)}
                             placeholder="Área de hombres"
                         />
                     </FormField>
@@ -332,7 +332,7 @@ function AreaDialog({
                                 min={0}
                                 value={data.sort_order}
                                 onChange={(e) =>
-                                    setData("sort_order", e.target.value)
+                                    setData('sort_order', e.target.value)
                                 }
                             />
                         </FormField>
@@ -350,7 +350,7 @@ function AreaDialog({
                                 max={100}
                                 value={data.beds}
                                 onChange={(e) =>
-                                    setData("beds", e.target.value)
+                                    setData('beds', e.target.value)
                                 }
                             />
                         </FormField>
@@ -375,7 +375,7 @@ function AreaDialog({
 
 Camas.layout = {
     breadcrumbs: [
-        { title: "Residentes", href: "/residentes" },
-        { title: "Áreas y camas", href: "/residentes/camas" },
+        { title: 'Residentes', href: '/residentes' },
+        { title: 'Áreas y camas', href: '/residentes/camas' },
     ],
 };

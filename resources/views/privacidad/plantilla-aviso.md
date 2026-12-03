@@ -72,4 +72,4 @@ Este aviso puede modificarse por cambios en la ley, en nuestros servicios o en n
 
 Si considera que su derecho a la protección de datos ha sido vulnerado, puede acudir a la autoridad competente en materia de protección de datos personales.
 
-*{{nombre}} · {{ciudad}}, {{estado}}*
+_{{nombre}} · {{ciudad}}, {{estado}}_

@@ -82,8 +82,8 @@ export default function ManageTwoFactor(props: Props) {
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
                         Al activar la verificación en dos pasos, además de tu
-                        contraseña te pediremos un código que obtienes de una app
-                        de autenticación en tu teléfono.
+                        contraseña te pediremos un código que obtienes de una
+                        app de autenticación en tu teléfono.
                     </p>
 
                     <div>

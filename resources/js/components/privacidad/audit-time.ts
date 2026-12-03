@@ -1,13 +1,13 @@
 /** "Hoy 09:12", "Ayer 17:05" o "27 nov 2026 11:30" en la hora local del navegador. */
 export function auditTime(value: string | null): string {
     if (!value) {
-        return "—";
+        return '—';
     }
 
     const date = new Date(value);
-    const time = new Intl.DateTimeFormat("es-MX", {
-        hour: "2-digit",
-        minute: "2-digit",
+    const time = new Intl.DateTimeFormat('es-MX', {
+        hour: '2-digit',
+        minute: '2-digit',
         hour12: false,
     }).format(date);
 
@@ -25,13 +25,13 @@ export function auditTime(value: string | null): string {
         return `Ayer ${time}`;
     }
 
-    const day = new Intl.DateTimeFormat("es-MX", {
-        day: "numeric",
-        month: "short",
+    const day = new Intl.DateTimeFormat('es-MX', {
+        day: 'numeric',
+        month: 'short',
         year:
             date.getFullYear() === new Date().getFullYear()
                 ? undefined
-                : "numeric",
+                : 'numeric',
     }).format(date);
 
     return `${day} ${time}`;

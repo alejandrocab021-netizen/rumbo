@@ -1,18 +1,18 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
+import { Head, Link, useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
 import type {
     Movement,
     MovementType,
     Option,
-} from "@/components/finanzas/types";
-import FormField from "@/components/form-field";
-import PageHeader from "@/components/page-header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { cn } from "@/lib/utils";
+} from '@/components/finanzas/types';
+import FormField from '@/components/form-field';
+import PageHeader from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { cn } from '@/lib/utils';
 
 type EditableMovement = Movement & {
     resident_id: number | null;
@@ -50,13 +50,13 @@ type FormData = {
     _method?: string;
 };
 
-const incomeVouchers = ["recibo", "factura", "sin_comprobante"];
+const incomeVouchers = ['recibo', 'factura', 'sin_comprobante'];
 const expenseVouchers = [
-    "factura",
-    "nota",
-    "recibo_nomina",
-    "recibo",
-    "sin_comprobante",
+    'factura',
+    'nota',
+    'recibo_nomina',
+    'recibo',
+    'sin_comprobante',
 ];
 
 export default function MovimientoForm({
@@ -68,33 +68,33 @@ export default function MovimientoForm({
     const isEdit = movement !== null;
     const locked = movement?.locked ?? false;
     const initialType: MovementType =
-        movement?.type ?? defaults?.type ?? "ingreso";
+        movement?.type ?? defaults?.type ?? 'ingreso';
 
     const { data, setData, post, processing, errors, progress } =
         useForm<FormData>({
             type: initialType,
-            amount: movement ? movement.amount.toFixed(2) : "",
-            date: movement?.date ?? defaults?.date ?? "",
+            amount: movement ? movement.amount.toFixed(2) : '',
+            date: movement?.date ?? defaults?.date ?? '',
             category:
                 movement?.category ??
-                (initialType === "ingreso"
+                (initialType === 'ingreso'
                     ? options.income_categories[0]?.value
                     : options.expense_categories[0]?.value) ??
-                "",
-            concept: movement?.concept ?? "",
-            party: movement?.party ?? "",
+                '',
+            concept: movement?.concept ?? '',
+            party: movement?.party ?? '',
             resident_id: movement?.resident_id
                 ? String(movement.resident_id)
-                : "",
+                : '',
             voucher_type:
                 movement?.voucher_type ??
-                (initialType === "ingreso" ? "recibo" : "factura"),
+                (initialType === 'ingreso' ? 'recibo' : 'factura'),
             attachment: null,
             issue_receipt: isEdit ? false : (defaults?.issue_receipt ?? false),
-            ...(isEdit ? { _method: "put" } : {}),
+            ...(isEdit ? { _method: 'put' } : {}),
         });
 
-    const isIncome = data.type === "ingreso";
+    const isIncome = data.type === 'ingreso';
     const categories = isIncome
         ? options.income_categories
         : options.expense_categories;
@@ -111,12 +111,12 @@ export default function MovimientoForm({
             ...prev,
             type,
             category:
-                (type === "ingreso"
+                (type === 'ingreso'
                     ? options.income_categories[0]?.value
-                    : options.expense_categories[0]?.value) ?? "",
-            voucher_type: type === "ingreso" ? "recibo" : "factura",
-            resident_id: "",
-            issue_receipt: type === "ingreso" && !isEdit,
+                    : options.expense_categories[0]?.value) ?? '',
+            voucher_type: type === 'ingreso' ? 'recibo' : 'factura',
+            resident_id: '',
+            issue_receipt: type === 'ingreso' && !isEdit,
         }));
     };
 
@@ -124,16 +124,16 @@ export default function MovimientoForm({
         e.preventDefault();
         const url = isEdit
             ? `/finanzas/movimientos/${movement.id}`
-            : "/finanzas/movimientos";
+            : '/finanzas/movimientos';
         post(url, { forceFormData: true, preserveScroll: true });
     };
 
-    const field = "h-10";
+    const field = 'h-10';
 
     return (
         <>
             <Head
-                title={isEdit ? "Editar movimiento" : "Registrar movimiento"}
+                title={isEdit ? 'Editar movimiento' : 'Registrar movimiento'}
             />
             <form
                 onSubmit={submit}
@@ -141,7 +141,7 @@ export default function MovimientoForm({
             >
                 <PageHeader
                     title={
-                        isEdit ? "Editar movimiento" : "Registrar movimiento"
+                        isEdit ? 'Editar movimiento' : 'Registrar movimiento'
                     }
                     description="El movimiento se suma al mes abierto. Los meses cerrados no se pueden editar."
                 />
@@ -166,20 +166,20 @@ export default function MovimientoForm({
                                 aria-label="Tipo de movimiento"
                                 className="flex flex-wrap gap-2"
                             >
-                                {(["ingreso", "egreso"] as const).map((t) => (
+                                {(['ingreso', 'egreso'] as const).map((t) => (
                                     <Button
                                         key={t}
                                         type="button"
                                         variant={
                                             data.type === t
-                                                ? "default"
-                                                : "outline"
+                                                ? 'default'
+                                                : 'outline'
                                         }
                                         aria-pressed={data.type === t}
                                         disabled={locked}
                                         onClick={() => pickType(t)}
                                     >
-                                        {t === "ingreso" ? "Ingreso" : "Egreso"}
+                                        {t === 'ingreso' ? 'Ingreso' : 'Egreso'}
                                     </Button>
                                 ))}
                             </div>
@@ -203,7 +203,7 @@ export default function MovimientoForm({
                                     value={data.amount}
                                     disabled={locked}
                                     onChange={(e) =>
-                                        setData("amount", e.target.value)
+                                        setData('amount', e.target.value)
                                     }
                                 />
                             </FormField>
@@ -220,7 +220,7 @@ export default function MovimientoForm({
                                     value={data.date}
                                     disabled={locked}
                                     onChange={(e) =>
-                                        setData("date", e.target.value)
+                                        setData('date', e.target.value)
                                     }
                                 />
                             </FormField>
@@ -235,7 +235,7 @@ export default function MovimientoForm({
                                     className={field}
                                     value={data.category}
                                     onChange={(e) =>
-                                        setData("category", e.target.value)
+                                        setData('category', e.target.value)
                                     }
                                 >
                                     {categories.map((c) => (
@@ -260,7 +260,7 @@ export default function MovimientoForm({
                                 value={data.concept}
                                 disabled={locked}
                                 onChange={(e) =>
-                                    setData("concept", e.target.value)
+                                    setData('concept', e.target.value)
                                 }
                             />
                         </FormField>
@@ -269,14 +269,14 @@ export default function MovimientoForm({
                             <FormField
                                 label={
                                     isIncome
-                                        ? "Donante"
-                                        : "Proveedor o beneficiario"
+                                        ? 'Donante'
+                                        : 'Proveedor o beneficiario'
                                 }
                                 htmlFor="party"
                                 required={receiptWillBeIssued}
                                 hint={
                                     receiptWillBeIssued
-                                        ? "Aparece en el recibo como “Recibimos de”."
+                                        ? 'Aparece en el recibo como “Recibimos de”.'
                                         : undefined
                                 }
                                 error={errors.party}
@@ -287,7 +287,7 @@ export default function MovimientoForm({
                                     value={data.party}
                                     disabled={locked}
                                     onChange={(e) =>
-                                        setData("party", e.target.value)
+                                        setData('party', e.target.value)
                                     }
                                 />
                             </FormField>
@@ -301,18 +301,18 @@ export default function MovimientoForm({
                                     className={field}
                                     value={
                                         receiptWillBeIssued || locked
-                                            ? "recibo"
+                                            ? 'recibo'
                                             : data.voucher_type
                                     }
                                     disabled={receiptWillBeIssued || locked}
                                     onChange={(e) =>
-                                        setData("voucher_type", e.target.value)
+                                        setData('voucher_type', e.target.value)
                                     }
                                 >
                                     {vouchers.map((v) => (
                                         <option key={v.value} value={v.value}>
-                                            {v.value === "recibo" && isIncome
-                                                ? "Recibo simple"
+                                            {v.value === 'recibo' && isIncome
+                                                ? 'Recibo simple'
                                                 : v.label}
                                         </option>
                                     ))}
@@ -332,7 +332,7 @@ export default function MovimientoForm({
                                     className={field}
                                     value={data.resident_id}
                                     onChange={(e) =>
-                                        setData("resident_id", e.target.value)
+                                        setData('resident_id', e.target.value)
                                     }
                                 >
                                     <option value="">Sin residente</option>
@@ -356,8 +356,8 @@ export default function MovimientoForm({
                                     {movement?.attachment_name &&
                                         !data.attachment && (
                                             <>
-                                                {" "}
-                                                Archivo actual:{" "}
+                                                {' '}
+                                                Archivo actual:{' '}
                                                 {movement.attachment_name}.
                                             </>
                                         )}
@@ -380,7 +380,7 @@ export default function MovimientoForm({
                             </div>
                             <label
                                 className={cn(
-                                    "inline-flex h-9 cursor-pointer items-center rounded-md border border-primary px-4 text-sm font-medium text-primary",
+                                    'inline-flex h-9 cursor-pointer items-center rounded-md border border-primary px-4 text-sm font-medium text-primary',
                                 )}
                             >
                                 Elegir archivo
@@ -390,7 +390,7 @@ export default function MovimientoForm({
                                     className="sr-only"
                                     onChange={(e) =>
                                         setData(
-                                            "attachment",
+                                            'attachment',
                                             e.target.files?.[0] ?? null,
                                         )
                                     }
@@ -404,7 +404,7 @@ export default function MovimientoForm({
                                     className="mt-0.5"
                                     checked={data.issue_receipt}
                                     onCheckedChange={(v) =>
-                                        setData("issue_receipt", v === true)
+                                        setData('issue_receipt', v === true)
                                     }
                                 />
                                 <span>
@@ -423,7 +423,7 @@ export default function MovimientoForm({
                         <Link href="/finanzas">Cancelar</Link>
                     </Button>
                     <Button type="submit" disabled={processing}>
-                        {isEdit ? "Guardar cambios" : "Guardar movimiento"}
+                        {isEdit ? 'Guardar cambios' : 'Guardar movimiento'}
                     </Button>
                 </div>
             </form>
@@ -433,7 +433,7 @@ export default function MovimientoForm({
 
 MovimientoForm.layout = {
     breadcrumbs: [
-        { title: "Finanzas", href: "/finanzas" },
-        { title: "Movimiento", href: "/finanzas/movimientos/nuevo" },
+        { title: 'Finanzas', href: '/finanzas' },
+        { title: 'Movimiento', href: '/finanzas/movimientos/nuevo' },
     ],
 };

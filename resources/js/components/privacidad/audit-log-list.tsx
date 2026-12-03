@@ -1,5 +1,5 @@
-import { auditTime } from "@/components/privacidad/audit-time";
-import type { AuditRow } from "@/components/privacidad/types";
+import { auditTime } from '@/components/privacidad/audit-time';
+import type { AuditRow } from '@/components/privacidad/types';
 
 /** Lista legible de la bitácora: "Hoy 09:12 · Mariana Torres consultó el expediente R-014". */
 export default function AuditLogList({ logs }: { logs: AuditRow[] }) {
@@ -19,7 +19,7 @@ export default function AuditLogList({ logs }: { logs: AuditRow[] }) {
                         {auditTime(log.created_at)}
                     </span>
                     <span>
-                        <span className="font-medium">{log.user}</span>{" "}
+                        <span className="font-medium">{log.user}</span>{' '}
                         {log.description}
                     </span>
                 </li>

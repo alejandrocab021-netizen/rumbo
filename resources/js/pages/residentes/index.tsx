@@ -1,15 +1,15 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { BedDouble, Pill, Plus, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import EmptyState from "@/components/empty-state";
-import PageHeader from "@/components/page-header";
-import { formatNextSession } from "@/components/residentes/format";
-import Pagination from "@/components/residentes/pagination";
-import type { PaginationLink } from "@/components/residentes/pagination";
-import ResidentStatus from "@/components/residentes/resident-status";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Head, Link, router } from '@inertiajs/react';
+import { BedDouble, Pill, Plus, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import PageHeader from '@/components/page-header';
+import { formatNextSession } from '@/components/residentes/format';
+import Pagination from '@/components/residentes/pagination';
+import type { PaginationLink } from '@/components/residentes/pagination';
+import ResidentStatus from '@/components/residentes/resident-status';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -17,12 +17,12 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate, initials } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/table';
+import { formatDate, initials } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
+import { cn } from '@/lib/utils';
 
-type Tab = "activos" | "valoracion" | "tratamiento" | "egresados";
+type Tab = 'activos' | 'valoracion' | 'tratamiento' | 'egresados';
 
 type Row = {
     id: number;
@@ -53,15 +53,15 @@ type Props = {
 };
 
 const tabs: { key: Tab; label: string }[] = [
-    { key: "activos", label: "Activos" },
-    { key: "valoracion", label: "En valoración" },
-    { key: "tratamiento", label: "En tratamiento" },
-    { key: "egresados", label: "Egresados" },
+    { key: 'activos', label: 'Activos' },
+    { key: 'valoracion', label: 'En valoración' },
+    { key: 'tratamiento', label: 'En tratamiento' },
+    { key: 'egresados', label: 'Egresados' },
 ];
 
 export default function ResidentesIndex({ residents, counts, filters }: Props) {
-    const canManage = useCan("residents.manage");
-    const canMedication = useCan("medication.manage");
+    const canManage = useCan('residents.manage');
+    const canMedication = useCan('medication.manage');
     const [q, setQ] = useState(filters.q);
     const first = useRef(true);
 
@@ -74,7 +74,7 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
 
         const timer = setTimeout(() => {
             router.get(
-                "/residentes",
+                '/residentes',
                 { estatus: filters.estatus, q: q || undefined },
                 { preserveState: true, preserveScroll: true, replace: true },
             );
@@ -85,7 +85,7 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
 
     const pick = (tab: Tab) =>
         router.get(
-            "/residentes",
+            '/residentes',
             { estatus: tab, q: q || undefined },
             { preserveState: true, preserveScroll: true },
         );
@@ -136,10 +136,10 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
                                 aria-selected={filters.estatus === t.key}
                                 onClick={() => pick(t.key)}
                                 className={cn(
-                                    "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+                                    'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
                                     filters.estatus === t.key
-                                        ? "border-primary bg-primary text-primary-foreground"
-                                        : "bg-background text-muted-foreground hover:bg-muted",
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : 'bg-background text-muted-foreground hover:bg-muted',
                                 )}
                             >
                                 {t.label} · {counts[t.key] ?? 0}
@@ -166,12 +166,12 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
                                 <EmptyState
                                     title={
                                         filters.q
-                                            ? "Ningún residente coincide con la búsqueda."
-                                            : "No hay residentes en esta lista."
+                                            ? 'Ningún residente coincide con la búsqueda.'
+                                            : 'No hay residentes en esta lista.'
                                     }
                                     description={
                                         canManage && !filters.q
-                                            ? "Registra un nuevo ingreso para abrir su expediente."
+                                            ? 'Registra un nuevo ingreso para abrir su expediente.'
                                             : undefined
                                     }
                                 />
@@ -210,10 +210,10 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
                                                             {r.folio}
                                                             {r.area
                                                                 ? ` · ${r.area}`
-                                                                : ""}
+                                                                : ''}
                                                             {r.bed
                                                                 ? `, cama ${r.bed}`
-                                                                : ""}
+                                                                : ''}
                                                         </span>
                                                     </span>
                                                 </Link>
@@ -224,20 +224,20 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
                                             <TableCell>
                                                 <span className="block">
                                                     {r.program ??
-                                                        "Sin plan registrado"}
+                                                        'Sin plan registrado'}
                                                 </span>
                                                 {[
-                                                    "valoracion",
-                                                    "tratamiento",
+                                                    'valoracion',
+                                                    'tratamiento',
                                                 ].includes(r.status) && (
                                                     <span className="block text-xs text-muted-foreground">
-                                                        Semana {r.week} de{" "}
+                                                        Semana {r.week} de{' '}
                                                         {r.weeks}
                                                     </span>
                                                 )}
                                             </TableCell>
                                             <TableCell>
-                                                {r.therapist ?? "—"}
+                                                {r.therapist ?? '—'}
                                             </TableCell>
                                             <TableCell>
                                                 <ResidentStatus
@@ -273,7 +273,7 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
 
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <p className="text-sm text-muted-foreground">
-                        Mostrando {residents.from ?? 0}–{residents.to ?? 0} de{" "}
+                        Mostrando {residents.from ?? 0}–{residents.to ?? 0} de{' '}
                         {residents.total} residentes. Las notas clínicas solo
                         las ve el personal asignado.
                     </p>
@@ -285,5 +285,5 @@ export default function ResidentesIndex({ residents, counts, filters }: Props) {
 }
 
 ResidentesIndex.layout = {
-    breadcrumbs: [{ title: "Residentes", href: "/residentes" }],
+    breadcrumbs: [{ title: 'Residentes', href: '/residentes' }],
 };

@@ -47,14 +47,19 @@ export default function AgreementDialog({
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        post(agreement ? `/personal/convenios/${agreement.id}` : '/personal/convenios', {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                onOpenChange(false);
+        post(
+            agreement
+                ? `/personal/convenios/${agreement.id}`
+                : '/personal/convenios',
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => {
+                    reset();
+                    onOpenChange(false);
+                },
             },
-        });
+        );
     };
 
     return (
@@ -70,14 +75,26 @@ export default function AgreementDialog({
                             30 días o menos se marca “Por vencer”.
                         </DialogDescription>
                     </DialogHeader>
-                    <FormField label="Institución" htmlFor="ag-institution" required error={errors.institution}>
+                    <FormField
+                        label="Institución"
+                        htmlFor="ag-institution"
+                        required
+                        error={errors.institution}
+                    >
                         <Input
                             id="ag-institution"
                             value={data.institution}
-                            onChange={(e) => setData('institution', e.target.value)}
+                            onChange={(e) =>
+                                setData('institution', e.target.value)
+                            }
                         />
                     </FormField>
-                    <FormField label="Objeto del convenio" htmlFor="ag-purpose" required error={errors.purpose}>
+                    <FormField
+                        label="Objeto del convenio"
+                        htmlFor="ag-purpose"
+                        required
+                        error={errors.purpose}
+                    >
                         <Textarea
                             id="ag-purpose"
                             value={data.purpose}
@@ -85,20 +102,34 @@ export default function AgreementDialog({
                         />
                     </FormField>
                     <div className="grid grid-cols-2 gap-4">
-                        <FormField label="Fecha de inicio" htmlFor="ag-start" required error={errors.starts_on}>
+                        <FormField
+                            label="Fecha de inicio"
+                            htmlFor="ag-start"
+                            required
+                            error={errors.starts_on}
+                        >
                             <Input
                                 id="ag-start"
                                 type="date"
                                 value={data.starts_on}
-                                onChange={(e) => setData('starts_on', e.target.value)}
+                                onChange={(e) =>
+                                    setData('starts_on', e.target.value)
+                                }
                             />
                         </FormField>
-                        <FormField label="Fecha de vencimiento" htmlFor="ag-end" required error={errors.expires_on}>
+                        <FormField
+                            label="Fecha de vencimiento"
+                            htmlFor="ag-end"
+                            required
+                            error={errors.expires_on}
+                        >
                             <Input
                                 id="ag-end"
                                 type="date"
                                 value={data.expires_on}
-                                onChange={(e) => setData('expires_on', e.target.value)}
+                                onChange={(e) =>
+                                    setData('expires_on', e.target.value)
+                                }
                             />
                         </FormField>
                     </div>
@@ -112,20 +143,29 @@ export default function AgreementDialog({
                             id="ag-document"
                             type="file"
                             accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                            onChange={(e) => setData('document', e.target.files?.[0] ?? null)}
+                            onChange={(e) =>
+                                setData('document', e.target.files?.[0] ?? null)
+                            }
                         />
                     </FormField>
                     {agreement?.has_document && (
                         <label className="flex items-center gap-2 text-sm">
                             <Checkbox
                                 checked={data.remove_document}
-                                onCheckedChange={(v) => setData('remove_document', v === true)}
+                                onCheckedChange={(v) =>
+                                    setData('remove_document', v === true)
+                                }
                             />
-                            Quitar el documento actual ({agreement.document_name})
+                            Quitar el documento actual (
+                            {agreement.document_name})
                         </label>
                     )}
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                        >
                             Cancelar
                         </Button>
                         <Button type="submit" disabled={processing}>

@@ -1,13 +1,13 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Check, RotateCcw, TriangleAlert, X } from "lucide-react";
-import { useMemo, useState } from "react";
-import EmptyState from "@/components/empty-state";
-import PageHeader from "@/components/page-header";
-import type { MedicationSlot } from "@/components/residentes/types";
-import StatCard from "@/components/stat-card";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Head, Link, router } from '@inertiajs/react';
+import { Check, RotateCcw, TriangleAlert, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import PageHeader from '@/components/page-header';
+import type { MedicationSlot } from '@/components/residentes/types';
+import StatCard from '@/components/stat-card';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -15,9 +15,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/table';
+import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 type Slot = MedicationSlot & {
     resident: {
@@ -33,24 +33,24 @@ type Slot = MedicationSlot & {
 type Props = { date: string; now: string; slots: Slot[] };
 
 const tone = {
-    administrado: "success",
-    pendiente: "warning",
-    omitido: "danger",
+    administrado: 'success',
+    pendiente: 'warning',
+    omitido: 'danger',
 } as const;
 
-type Filter = "pendientes" | "todas" | "mios";
+type Filter = 'pendientes' | 'todas' | 'mios';
 
 /** Tomas del día de todos los residentes, agrupadas por horario. */
 export default function MedicacionDelDia({ date, now, slots }: Props) {
-    const [filter, setFilter] = useState<Filter>("pendientes");
+    const [filter, setFilter] = useState<Filter>('pendientes');
     const hasMine = slots.some((s) => s.resident?.mine);
 
     const visible = useMemo(
         () =>
             slots.filter((s) =>
-                filter === "pendientes"
-                    ? s.status === "pendiente"
-                    : filter === "mios"
+                filter === 'pendientes'
+                    ? s.status === 'pendiente'
+                    : filter === 'mios'
                       ? s.resident?.mine
                       : true,
             ),
@@ -65,10 +65,10 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
         return [...map.entries()];
     }, [visible]);
 
-    const pending = slots.filter((s) => s.status === "pendiente");
+    const pending = slots.filter((s) => s.status === 'pendiente');
     const overdue = pending.filter((s) => s.time < now).length;
 
-    const mark = (slot: Slot, status: MedicationSlot["status"]) =>
+    const mark = (slot: Slot, status: MedicationSlot['status']) =>
         router.post(
             `/residentes/${slot.resident_id}/medicacion/${slot.prescription_id}/administraciones`,
             { time: slot.time, status },
@@ -76,9 +76,9 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
         );
 
     const filters: { key: Filter; label: string }[] = [
-        { key: "pendientes", label: `Pendientes (${pending.length})` },
-        { key: "todas", label: `Todas (${slots.length})` },
-        ...(hasMine ? [{ key: "mios" as Filter, label: "Mis pacientes" }] : []),
+        { key: 'pendientes', label: `Pendientes (${pending.length})` },
+        { key: 'todas', label: `Todas (${slots.length})` },
+        ...(hasMine ? [{ key: 'mios' as Filter, label: 'Mis pacientes' }] : []),
     ];
 
     return (
@@ -88,9 +88,9 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                 <PageHeader
                     title="Medicación del día"
                     description={formatDate(date, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
                     })}
                 />
 
@@ -106,7 +106,7 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                         detail={
                             pending[0]
                                 ? `Siguiente a las ${pending[0].time}`
-                                : "Sin tomas pendientes"
+                                : 'Sin tomas pendientes'
                         }
                     />
                     <StatCard
@@ -123,7 +123,7 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                             role="tab"
                             aria-selected={filter === f.key}
                             size="sm"
-                            variant={filter === f.key ? "default" : "outline"}
+                            variant={filter === f.key ? 'default' : 'outline'}
                             onClick={() => setFilter(f.key)}
                         >
                             {f.label}
@@ -134,9 +134,9 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                 {groups.length === 0 ? (
                     <EmptyState
                         title={
-                            filter === "pendientes"
-                                ? "No hay tomas pendientes"
-                                : "Sin medicación programada para hoy"
+                            filter === 'pendientes'
+                                ? 'No hay tomas pendientes'
+                                : 'Sin medicación programada para hoy'
                         }
                     />
                 ) : (
@@ -145,12 +145,12 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                             <CardHeader>
                                 <CardTitle
                                     className={cn(
-                                        "tabular-nums",
+                                        'tabular-nums',
                                         time < now &&
                                             items.some(
-                                                (i) => i.status === "pendiente",
+                                                (i) => i.status === 'pendiente',
                                             ) &&
-                                            "text-red-700",
+                                            'text-red-700',
                                     )}
                                 >
                                     {time}
@@ -183,19 +183,19 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                                                             {
                                                                 slot.resident
                                                                     .folio
-                                                            }{" "}
-                                                            ·{" "}
+                                                            }{' '}
+                                                            ·{' '}
                                                             {
                                                                 slot.resident
                                                                     .full_name
                                                             }
                                                         </Link>
                                                     ) : (
-                                                        "—"
+                                                        '—'
                                                     )}
                                                     {slot.resident?.bed && (
                                                         <span className="block text-xs text-muted-foreground">
-                                                            Cama{" "}
+                                                            Cama{' '}
                                                             {slot.resident.bed}
                                                         </span>
                                                     )}
@@ -229,7 +229,7 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                                                 </TableCell>
                                                 <TableCell className="text-right whitespace-nowrap">
                                                     {slot.status ===
-                                                    "pendiente" ? (
+                                                    'pendiente' ? (
                                                         <>
                                                             <Button
                                                                 size="sm"
@@ -237,11 +237,11 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                                                                 onClick={() =>
                                                                     mark(
                                                                         slot,
-                                                                        "administrado",
+                                                                        'administrado',
                                                                     )
                                                                 }
                                                             >
-                                                                <Check />{" "}
+                                                                <Check />{' '}
                                                                 Administrado
                                                             </Button>
                                                             <Button
@@ -250,7 +250,7 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                                                                 onClick={() =>
                                                                     mark(
                                                                         slot,
-                                                                        "omitido",
+                                                                        'omitido',
                                                                     )
                                                                 }
                                                             >
@@ -264,11 +264,11 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
                                                             onClick={() =>
                                                                 mark(
                                                                     slot,
-                                                                    "pendiente",
+                                                                    'pendiente',
                                                                 )
                                                             }
                                                         >
-                                                            <RotateCcw />{" "}
+                                                            <RotateCcw />{' '}
                                                             Deshacer
                                                         </Button>
                                                     )}
@@ -288,7 +288,7 @@ export default function MedicacionDelDia({ date, now, slots }: Props) {
 
 MedicacionDelDia.layout = {
     breadcrumbs: [
-        { title: "Residentes", href: "/residentes" },
-        { title: "Medicación del día", href: "#" },
+        { title: 'Residentes', href: '/residentes' },
+        { title: 'Medicación del día', href: '#' },
     ],
 };

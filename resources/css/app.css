@@ -1,6 +1,6 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -10,11 +10,11 @@
 @theme {
     /* Estilo del acceso: degradado azul → morado y superficies translúcidas. Ver .ai/guidelines/design-system.md */
     --font-sans:
-        "Roboto Flex", Roboto, system-ui, -apple-system, "Segoe UI",
-        "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
-        "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+        'Roboto Flex', Roboto, system-ui, -apple-system, 'Segoe UI',
+        'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-mono:
-        "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
         monospace;
 
     /* Título de página 30px peso 400, sección 18px. */

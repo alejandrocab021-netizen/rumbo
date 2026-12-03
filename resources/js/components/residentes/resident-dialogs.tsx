@@ -1,12 +1,12 @@
-import { useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import FormField from "@/components/form-field";
+import { useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import FormField from '@/components/form-field';
 import type {
     Option,
     ResidentDetail,
     StaffOption,
-} from "@/components/residentes/types";
-import { Button } from "@/components/ui/button";
+} from '@/components/residentes/types';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -14,10 +14,10 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 /** Egreso o baja del residente: libera la cama. */
 export function DischargeDialog({
@@ -30,9 +30,9 @@ export function DischargeDialog({
     onClose: () => void;
 }) {
     const { data, setData, post, processing, errors } = useForm({
-        status: "egresado",
+        status: 'egresado',
         discharge_date: today,
-        discharge_reason: "",
+        discharge_reason: '',
     });
 
     const submit = (e: FormEvent) => {
@@ -67,7 +67,7 @@ export function DischargeDialog({
                                 id="discharge_status"
                                 value={data.status}
                                 onChange={(e) =>
-                                    setData("status", e.target.value)
+                                    setData('status', e.target.value)
                                 }
                             >
                                 <option value="egresado">
@@ -91,7 +91,7 @@ export function DischargeDialog({
                                 max={today}
                                 value={data.discharge_date}
                                 onChange={(e) =>
-                                    setData("discharge_date", e.target.value)
+                                    setData('discharge_date', e.target.value)
                                 }
                             />
                         </FormField>
@@ -106,7 +106,7 @@ export function DischargeDialog({
                             id="discharge_reason"
                             value={data.discharge_reason}
                             onChange={(e) =>
-                                setData("discharge_reason", e.target.value)
+                                setData('discharge_reason', e.target.value)
                             }
                         />
                     </FormField>
@@ -151,12 +151,12 @@ export function AssignmentDialog({
         program_weeks: String(resident.program_weeks),
         therapist_id: resident.therapist_id
             ? String(resident.therapist_id)
-            : "",
+            : '',
         physician_id: resident.physician_id
             ? String(resident.physician_id)
-            : "",
-        bed_id: resident.bed_id ? String(resident.bed_id) : "",
-        monthly_fee: resident.monthly_fee ?? "",
+            : '',
+        bed_id: resident.bed_id ? String(resident.bed_id) : '',
+        monthly_fee: resident.monthly_fee ?? '',
     });
 
     const submit = (e: FormEvent) => {
@@ -188,7 +188,7 @@ export function AssignmentDialog({
                                 id="as_status"
                                 value={data.status}
                                 onChange={(e) =>
-                                    setData("status", e.target.value)
+                                    setData('status', e.target.value)
                                 }
                             >
                                 <option value="valoracion">
@@ -211,7 +211,7 @@ export function AssignmentDialog({
                                 max={104}
                                 value={data.program_weeks}
                                 onChange={(e) =>
-                                    setData("program_weeks", e.target.value)
+                                    setData('program_weeks', e.target.value)
                                 }
                             />
                         </FormField>
@@ -224,7 +224,7 @@ export function AssignmentDialog({
                                 id="as_therapist"
                                 value={data.therapist_id}
                                 onChange={(e) =>
-                                    setData("therapist_id", e.target.value)
+                                    setData('therapist_id', e.target.value)
                                 }
                             >
                                 <option value="">Sin asignar</option>
@@ -244,7 +244,7 @@ export function AssignmentDialog({
                                 id="as_physician"
                                 value={data.physician_id}
                                 onChange={(e) =>
-                                    setData("physician_id", e.target.value)
+                                    setData('physician_id', e.target.value)
                                 }
                             >
                                 <option value="">Sin asignar</option>
@@ -264,13 +264,13 @@ export function AssignmentDialog({
                                 id="as_bed"
                                 value={data.bed_id}
                                 onChange={(e) =>
-                                    setData("bed_id", e.target.value)
+                                    setData('bed_id', e.target.value)
                                 }
                             >
                                 <option value="">Sin cama asignada</option>
                                 {resident.bed_id && (
                                     <option value={resident.bed_id}>
-                                        {resident.area} · cama {resident.bed}{" "}
+                                        {resident.area} · cama {resident.bed}{' '}
                                         (actual)
                                     </option>
                                 )}
@@ -293,7 +293,7 @@ export function AssignmentDialog({
                                 step="0.01"
                                 value={data.monthly_fee}
                                 onChange={(e) =>
-                                    setData("monthly_fee", e.target.value)
+                                    setData('monthly_fee', e.target.value)
                                 }
                             />
                         </FormField>

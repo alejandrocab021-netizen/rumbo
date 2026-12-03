@@ -1,31 +1,31 @@
-import { router, useForm } from "@inertiajs/react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import FormField from "@/components/form-field";
+import { router, useForm } from '@inertiajs/react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import FormField from '@/components/form-field';
 import type {
     PlanItem,
     Option,
     StaffOption,
-} from "@/components/residentes/types";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from '@/components/residentes/types';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const tone = {
-    activa: "success",
-    pausada: "warning",
-    concluida: "neutral",
+    activa: 'success',
+    pausada: 'warning',
+    concluida: 'neutral',
 } as const;
 
 export default function PlanSection({
@@ -90,7 +90,7 @@ export default function PlanSection({
                                         {item.therapy_label}
                                     </span>
                                     <span className="text-sm text-muted-foreground">
-                                        {item.responsible ?? "Sin responsable"}
+                                        {item.responsible ?? 'Sin responsable'}
                                     </span>
                                     <span className="text-sm text-muted-foreground">
                                         {item.frequency}
@@ -101,7 +101,7 @@ export default function PlanSection({
                                         tone={
                                             tone[
                                                 item.status as keyof typeof tone
-                                            ] ?? "neutral"
+                                            ] ?? 'neutral'
                                         }
                                     >
                                         {item.status_label}
@@ -140,7 +140,7 @@ export default function PlanSection({
 
             {editing.open && (
                 <PlanDialog
-                    key={editing.item?.id ?? "new"}
+                    key={editing.item?.id ?? 'new'}
                     residentId={residentId}
                     item={editing.item}
                     types={types}
@@ -169,10 +169,10 @@ function PlanDialog({
     onClose: () => void;
 }) {
     const { data, setData, post, put, processing, errors } = useForm({
-        therapy_type: item?.therapy_type ?? types[0]?.value ?? "individual",
-        responsible_id: item?.responsible_id ? String(item.responsible_id) : "",
-        frequency: item?.frequency ?? "",
-        status: item?.status ?? "activa",
+        therapy_type: item?.therapy_type ?? types[0]?.value ?? 'individual',
+        responsible_id: item?.responsible_id ? String(item.responsible_id) : '',
+        frequency: item?.frequency ?? '',
+        status: item?.status ?? 'activa',
     });
 
     const submit = (e: FormEvent) => {
@@ -192,8 +192,8 @@ function PlanDialog({
                     <DialogHeader>
                         <DialogTitle>
                             {item
-                                ? "Editar terapia"
-                                : "Agregar al plan de tratamiento"}
+                                ? 'Editar terapia'
+                                : 'Agregar al plan de tratamiento'}
                         </DialogTitle>
                     </DialogHeader>
                     <FormField
@@ -206,7 +206,7 @@ function PlanDialog({
                             id="therapy_type"
                             value={data.therapy_type}
                             onChange={(e) =>
-                                setData("therapy_type", e.target.value)
+                                setData('therapy_type', e.target.value)
                             }
                         >
                             {types.map((t) => (
@@ -225,7 +225,7 @@ function PlanDialog({
                             id="responsible_id"
                             value={data.responsible_id}
                             onChange={(e) =>
-                                setData("responsible_id", e.target.value)
+                                setData('responsible_id', e.target.value)
                             }
                         >
                             <option value="">Sin responsable</option>
@@ -246,7 +246,7 @@ function PlanDialog({
                             id="frequency"
                             value={data.frequency}
                             onChange={(e) =>
-                                setData("frequency", e.target.value)
+                                setData('frequency', e.target.value)
                             }
                             placeholder="2 veces por semana"
                         />
@@ -259,7 +259,7 @@ function PlanDialog({
                         <NativeSelect
                             id="plan_status"
                             value={data.status}
-                            onChange={(e) => setData("status", e.target.value)}
+                            onChange={(e) => setData('status', e.target.value)}
                         >
                             {statuses.map((s) => (
                                 <option key={s.value} value={s.value}>

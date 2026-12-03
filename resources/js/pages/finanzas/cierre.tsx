@@ -1,21 +1,21 @@
-import { Head, useForm } from "@inertiajs/react";
-import { FileText, ShieldCheck } from "lucide-react";
-import type { FormEvent } from "react";
-import ClosureStatus from "@/components/finanzas/closure-status";
-import FinanceNav from "@/components/finanzas/finance-nav";
-import type { Closure } from "@/components/finanzas/types";
-import FormField from "@/components/form-field";
-import PageHeader from "@/components/page-header";
-import StatCard from "@/components/stat-card";
-import { Button } from "@/components/ui/button";
+import { Head, useForm } from '@inertiajs/react';
+import { FileText, ShieldCheck } from 'lucide-react';
+import type { FormEvent } from 'react';
+import ClosureStatus from '@/components/finanzas/closure-status';
+import FinanceNav from '@/components/finanzas/finance-nav';
+import type { Closure } from '@/components/finanzas/types';
+import FormField from '@/components/form-field';
+import PageHeader from '@/components/page-header';
+import StatCard from '@/components/stat-card';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -23,15 +23,15 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDateTime, formatMoney } from "@/lib/format";
+} from '@/components/ui/table';
+import { formatDateTime, formatMoney } from '@/lib/format';
 
 type Props = {
     closure: Closure & {
         totals_by_category: {
             category: string;
             label: string;
-            type: "ingreso" | "egreso";
+            type: 'ingreso' | 'egreso';
             amount: number;
         }[];
     };
@@ -47,15 +47,15 @@ export default function Cierre({
     needsTwoFactorCode,
 }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
-        password: "",
-        code: "",
+        password: '',
+        code: '',
     });
 
     const sign = (e: FormEvent) => {
         e.preventDefault();
         post(`/finanzas/cierres/${closure.id}/firmar`, {
             preserveScroll: true,
-            onFinish: () => reset("password", "code"),
+            onFinish: () => reset('password', 'code'),
         });
     };
 
@@ -99,7 +99,7 @@ export default function Cierre({
                     />
                     <StatCard
                         label="Balance del mes"
-                        value={`${balance < 0 ? "-" : "+"}${formatMoney(Math.abs(balance))}`}
+                        value={`${balance < 0 ? '-' : '+'}${formatMoney(Math.abs(balance))}`}
                         detail={`${closure.movements_count} movimientos vigentes`}
                     />
                 </div>
@@ -125,9 +125,9 @@ export default function Cierre({
                                         <TableRow key={t.category}>
                                             <TableCell>{t.label}</TableCell>
                                             <TableCell>
-                                                {t.type === "ingreso"
-                                                    ? "Ingreso"
-                                                    : "Egreso"}
+                                                {t.type === 'ingreso'
+                                                    ? 'Ingreso'
+                                                    : 'Egreso'}
                                             </TableCell>
                                             <TableCell className="text-right tabular-nums">
                                                 {formatMoney(t.amount)}
@@ -154,7 +154,7 @@ export default function Cierre({
                                         Cerró
                                     </dt>
                                     <dd>
-                                        {closure.closed_by ?? "—"} ·{" "}
+                                        {closure.closed_by ?? '—'} ·{' '}
                                         {formatDateTime(closure.closed_at)}
                                     </dd>
                                 </div>
@@ -172,7 +172,7 @@ export default function Cierre({
                                             Firma del Comité de Vigilancia
                                         </dt>
                                         <dd>
-                                            {closure.signed_by} ·{" "}
+                                            {closure.signed_by} ·{' '}
                                             {formatDateTime(closure.signed_at)}
                                             {closure.signed_ip &&
                                                 ` · IP ${closure.signed_ip}`}
@@ -216,7 +216,7 @@ export default function Cierre({
                                             value={data.password}
                                             onChange={(e) =>
                                                 setData(
-                                                    "password",
+                                                    'password',
                                                     e.target.value,
                                                 )
                                             }
@@ -238,7 +238,7 @@ export default function Cierre({
                                                 value={data.code}
                                                 onChange={(e) =>
                                                     setData(
-                                                        "code",
+                                                        'code',
                                                         e.target.value,
                                                     )
                                                 }
@@ -265,7 +265,7 @@ export default function Cierre({
 
 Cierre.layout = {
     breadcrumbs: [
-        { title: "Finanzas", href: "/finanzas" },
-        { title: "Cierres", href: "/finanzas/cierres" },
+        { title: 'Finanzas', href: '/finanzas' },
+        { title: 'Cierres', href: '/finanzas/cierres' },
     ],
 };

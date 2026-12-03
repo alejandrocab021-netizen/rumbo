@@ -1,5 +1,5 @@
-import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 /** Fecha límite de una solicitud ARCO, resaltada si vence en 3 días o menos. */
 export default function ArcoDue({
@@ -20,9 +20,9 @@ export default function ArcoDue({
     return (
         <span
             className={cn(
-                "whitespace-nowrap",
-                daysLeft < 0 && "font-medium text-red-700",
-                daysLeft >= 0 && urgent && "font-medium text-amber-700",
+                'whitespace-nowrap',
+                daysLeft < 0 && 'font-medium text-red-700',
+                daysLeft >= 0 && urgent && 'font-medium text-amber-700',
             )}
             title={
                 daysLeft < 0
@@ -30,7 +30,7 @@ export default function ArcoDue({
                     : `Faltan ${daysLeft} días`
             }
         >
-            {formatDate(dueOn, { day: "2-digit", month: "short" })}
+            {formatDate(dueOn, { day: '2-digit', month: 'short' })}
         </span>
     );
 }

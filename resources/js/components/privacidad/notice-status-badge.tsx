@@ -1,4 +1,4 @@
-import StatusBadge from "@/components/status-badge";
+import StatusBadge from '@/components/status-badge';
 
 export default function NoticeStatusBadge({
     status,
@@ -8,11 +8,11 @@ export default function NoticeStatusBadge({
     label: string;
 }) {
     const tone =
-        status === "published"
-            ? "success"
-            : status === "draft"
-              ? "info"
-              : "neutral";
+        status === 'published'
+            ? 'success'
+            : status === 'draft'
+              ? 'info'
+              : 'neutral';
 
     return <StatusBadge tone={tone}>{label}</StatusBadge>;
 }
