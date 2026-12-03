@@ -3,6 +3,7 @@
 namespace App\Dashboard;
 
 use App\Enums\Permission;
+use App\Enums\Role;
 use App\Models\Bed;
 use App\Models\ClinicalSession;
 use App\Models\MedicationAdministration;
@@ -26,7 +27,9 @@ class ResidentesSection implements DashboardSection
 
     public function visibleTo(User $user): bool
     {
+        // El médico tiene su propio panel (MedicoSection).
         return $user->can(Permission::ResidentsView->value)
+            && ! $user->hasRole(Role::Medico)
             && (bool) current_organization()?->hasModule('residencia');
     }
 
