@@ -26,7 +26,7 @@ class Dispensing
      * Artículos consumibles activos para elegir al surtir (los de "Medicamentos" primero),
      * con sus lotes disponibles en orden FEFO.
      *
-     * @return list<array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
     public static function itemOptions(): array
     {

@@ -180,7 +180,7 @@ class MedicationController extends Controller
 
         $item = InventoryItem::query()->where('active', true)
             ->whereHas('category', fn ($q) => $q->where('kind', 'consumible'))
-            ->find($data['inventory_item_id']);
+            ->find((int) $data['inventory_item_id']);
         if (! $item) {
             throw ValidationException::withMessages(['inventory_item_id' => 'Elige un artículo consumible del inventario.']);
         }
