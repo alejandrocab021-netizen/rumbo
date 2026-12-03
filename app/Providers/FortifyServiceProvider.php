@@ -52,6 +52,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
+            'demoAccounts' => config('rumbo.demo_login') && ! app()->isProduction()
+                ? config('rumbo.demo_accounts')
+                : [],
             ...$this->brandingProps($request),
         ]));
 

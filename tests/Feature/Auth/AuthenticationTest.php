@@ -180,4 +180,22 @@ class AuthenticationTest extends TestCase
         $this->assertTrue(config('session.expire_on_close'));
         $this->assertSame(1440, config('session.lifetime'));
     }
+
+    public function test_login_shows_demo_accounts_only_when_enabled()
+    {
+        config(['rumbo.demo_login' => false]);
+        $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('demoAccounts', []));
+
+        config(['rumbo.demo_login' => true]);
+        $this->get(route('login'))->assertInertia(fn (Assert $page) => $page
+            ->where('demoAccounts.0.email', 'admin@rumbo.test'));
+    }
+
+    public function test_demo_accounts_are_never_shown_in_production()
+    {
+        config(['rumbo.demo_login' => true]);
+        $this->app['env'] = 'production';
+
+        $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('demoAccounts', []));
+    }
 }

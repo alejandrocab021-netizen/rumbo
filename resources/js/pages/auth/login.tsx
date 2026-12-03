@@ -1,5 +1,6 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, router } from '@inertiajs/react';
 import { LockKeyhole, Mail } from 'lucide-react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -8,11 +9,27 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
 
+type DemoAccount = { label: string; email: string };
+
 type Props = {
     status?: string;
+    demoAccounts: DemoAccount[];
 };
 
-export default function Login({ status }: Props) {
+export default function Login({ status, demoAccounts }: Props) {
+    const [demoEmail, setDemoEmail] = useState<string | null>(null);
+
+    /** Demostración: entra directo con la cuenta de prueba (contraseña del seeder). */
+    const loginAs = (email: string) =>
+        router.post(
+            store().url,
+            { email, password: 'password' },
+            {
+                onStart: () => setDemoEmail(email),
+                onFinish: () => setDemoEmail(null),
+            },
+        );
+
     return (
         <>
             <Head title="Iniciar sesión" />
@@ -89,6 +106,34 @@ export default function Login({ status }: Props) {
                     </>
                 )}
             </Form>
+
+            {demoAccounts.length > 0 && (
+                <section aria-labelledby="demo-title" className="grid gap-3">
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <span className="h-px flex-1 bg-border" />
+                        <h2 id="demo-title" className="font-medium">
+                            Entrar como (demostración)
+                        </h2>
+                        <span className="h-px flex-1 bg-border" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        {demoAccounts.map((account) => (
+                            <Button
+                                key={account.email}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="h-9 justify-center px-3 text-xs"
+                                disabled={demoEmail !== null}
+                                onClick={() => loginAs(account.email)}
+                            >
+                                {demoEmail === account.email && <Spinner />}
+                                {account.label}
+                            </Button>
+                        ))}
+                    </div>
+                </section>
+            )}
         </>
     );
 }
