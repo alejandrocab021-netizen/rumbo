@@ -1,23 +1,23 @@
 # Rumbo — sistema de diseño
 
-Estilo colorido tipo Google (Material 3) para una aplicación administrativa: superficies blancas y amplias, menú claro, acentos de color con propósito y controles generosos. Sustituye al estilo sobrio anterior (2026-12-02).
+Estilo de la pantalla de acceso llevado a toda la app (2026-12-03): marco con degradado azul → morado, superficies blancas translúcidas con esquinas amplias, botones en píldora con degradado y paleta de acento de colores tipo Google para módulos y pasos.
 
 **Stack:** React, Tailwind CSS v4 y shadcn/ui. **Tema:** solo claro. **Iconos:** Lucide.
 
-> Los tokens viven en `resources/css/app.css` (`@theme` y `:root`). Usa las clases de Tailwind que salen de ellos; nunca hex sueltos en componentes. No uses Bootstrap ni jQuery. El color de marca ya no se configura por centro: se define aquí (`--primary`) y, para PDF y páginas públicas, en `config('rumbo.brand_color')`. Si cambias uno, cambia el otro.
+> Los tokens viven en `resources/css/app.css` (`@theme` y `:root`). Usa las clases de Tailwind que salen de ellos; nunca hex sueltos en componentes. No uses Bootstrap ni jQuery. El color de marca ya no se configura por centro: se define aquí (`--primary`, indigo #4f46e5, y el degradado `from-g-purple to-g-blue`) y, para PDF y páginas públicas, en `config('rumbo.brand_color')`. Si cambias uno, cambia el otro.
 
 ---
 
 ## 1. Dirección visual
 
-- Clara, amable y colorida, sin perder orden: el color identifica módulos y pasos, no decora.
-- Superficies tonales en lugar de sombras: el fondo azul grisáceo rodea una superficie blanca de esquinas amplias.
-- Formas redondeadas: botones en píldora, tarjetas de 16px, superficie de 24px.
-- Tipografía `Roboto Flex` con títulos de peso 400 grandes y texto de 14px.
+- Moderna y luminosa: el degradado `bg-linear-135 from-g-blue via-indigo-600 to-g-purple` enmarca la app y la pantalla de acceso; el contenido vive en superficies blancas translúcidas (`bg-white/90`, `backdrop-blur-xl`).
+- El degradado solo va en el marco, en el botón primario y en el avatar del acceso; nunca detrás de texto largo.
+- Formas redondeadas: controles de 12px, tarjetas de 24px, superficie de contenido y tarjeta de acceso de 28px, botones en píldora.
+- Tipografía `Roboto Flex`; títulos de página en seminegritas `text-indigo-950`.
 
 Evita:
-- Gradientes, sombras fuertes y tarjetas dentro de tarjetas.
-- Colores plenos como texto sobre fondos de color: usa la tinta (`-ink`) sobre el contenedor (`-soft`).
+- Texto de color pleno sobre el degradado: sobre él solo va texto blanco (≥4.5:1 en todo el rango).
+- Tarjetas dentro de tarjetas y sombras fuertes fuera de la superficie principal.
 - Usar el color como único indicador de estado.
 - Emoji o ilustraciones decorativas.
 
@@ -27,23 +27,27 @@ Evita:
 
 ### Menú lateral (`AppSidebar`, `variant="inset"`)
 
-- Fondo `bg-sidebar` (#f0f4f9), el mismo tono que rodea la superficie de contenido. Sin bordes.
+- En escritorio es transparente sobre el degradado del marco (`[data-slot=sidebar-wrapper]` pone `--sidebar: transparent`); en el cajón móvil usa `--sidebar` sólido (#4338ca).
+- Texto e iconos blancos; secundarios en `white/80`. Sin iconos de color sobre el degradado.
 - Ancho 15rem; colapsado a iconos (4.25rem) con tooltips.
-- Marca del centro arriba (logotipo o iniciales sobre `bg-primary`), franja de 64px.
-- Grupos "Operación" y "Administración" con etiqueta breve.
-- Cada módulo tiene su icono de color (`iconClass` en el item): Inicio `text-g-blue`, Residentes `text-g-red`, Finanzas `text-g-green`, Personal `text-g-orange`, Privacidad `text-g-purple`, Cuentas `text-g-blue`, Configuración `text-muted-foreground`.
-- Enlaces de 40px en píldora (`rounded-full`). Activo: `bg-sidebar-primary` (#d3e3fd) con texto `text-sidebar-primary-foreground` (#041e49) en seminegritas. Hover: `bg-sidebar-accent`.
-- Usuario y menú de cuenta abajo.
+- Marca del centro arriba (logotipo o iniciales en cuadro blanco con tinta índigo), franja de 64px.
+- Grupos "Operación" y "Administración".
+- Enlaces de 40px en píldora. Activo: píldora blanca (`bg-sidebar-primary`) con texto `#1e1b4b` en seminegritas. Hover: `white/16`.
 
 ### Superficie de contenido (`SidebarInset`)
 
-- Blanca (`bg-background`), con margen de 8px y radio de 24px (`rounded-2xl`) sobre el tono del menú; sin sombra.
-- Barra superior (`AppSidebarHeader`): 64px, `bg-card/95`, fija arriba, con el botón de colapsar y las migas.
+- `bg-white/90` con `backdrop-blur-xl`, margen de 8px, radio de 28px y sombra `shadow-2xl shadow-indigo-950/30` sobre el degradado.
+- Barra superior (`AppSidebarHeader`): 64px, `bg-white/70` translúcida y fija arriba, con el botón de colapsar y las migas.
 - Contenido con `p-4` en móvil y `p-6` desde tablet; `gap-6` entre bloques.
+
+### Pantalla de acceso (`layouts/auth/auth-split-layout.tsx`)
+
+- Degradado del marco con dos halos difusos, tarjeta centrada de 380px `bg-white/85` con `backdrop-blur-xl`, borde `white/60`, radio 28px y sombra `shadow-2xl`.
+- Arriba, logotipo del centro en círculo blanco o avatar con degradado; título 28px `text-indigo-950`; campos de 48px con icono índigo a la izquierda; botón en píldora con degradado a todo el ancho.
 
 ### Encabezado de página (`PageHeader`)
 
-- Título `text-heading` (30px) peso 400, descripción en `text-muted-foreground`.
+- Título `text-heading` (30px) en seminegritas `text-indigo-950`, descripción en `text-muted-foreground`.
 - Acciones a la derecha en escritorio y debajo en móvil. Una sola acción primaria.
 
 ---
@@ -53,14 +57,15 @@ Evita:
 | Rol | Token / clase | Valor | Uso |
 |---|---|---|---|
 | Fondo / superficie | `bg-background`, `bg-card`, `bg-popover` | `#ffffff` | Contenido, tarjetas, menús, diálogos |
-| Tono de marco | `bg-muted`, `bg-sidebar` | `#f0f4f9` | Menú lateral, bloques de apoyo, encabezado de tabla |
-| Hover | `bg-accent` | `#e9eef6` | Filas de tabla, botones ghost |
+| Superficie secundaria | `bg-muted` | `#f0f4f9` | Bloques de apoyo, encabezado de tabla |
+| Hover | `bg-accent` | `#eef0fb` | Filas de tabla, botones ghost |
 | Borde | `border-border` | `#dde3ea` | Separadores y tarjetas |
 | Borde de control | `border-input` | `#747775` | Inputs, selects, checkboxes y botón outline (4.6:1) |
 | Texto | `text-foreground` | `#1f1f1f` | Texto general (16:1) |
 | Texto secundario | `text-muted-foreground` | `#444746` | Descripciones, etiquetas de campo (9.4:1) |
-| Primario | `bg-primary`, `ring`, `text-link` | `#0b57d0` | Botón principal, foco, enlaces (6.6:1) |
-| Tonal | `bg-secondary` / `text-secondary-foreground` | `#d3e3fd` / `#041e49` | Botón tonal y selección |
+| Primario | `bg-primary`, `ring`, `text-link` | `#4f46e5` | Foco, enlaces, rellenos sólidos (6.3:1). El botón primario usa el degradado `from-g-purple to-g-blue` |
+| Tonal | `bg-secondary` / `text-secondary-foreground` | `#e0e7ff` / `#1e1b4b` | Botón tonal y selección |
+| Marco | degradado `from-g-blue via-indigo-600 to-g-purple` | — | Fondo de la app y del acceso; solo texto blanco encima |
 | Éxito | `text-success` | `#146c2e` | Confirmaciones |
 | Aviso | `bg-warning` | `#f9ab00` | Solo fondos o barras, nunca texto |
 | Peligro | `destructive` | `#b3261e` | Errores y acciones destructivas (6.6:1) |
@@ -78,7 +83,7 @@ Cada color tiene tres tonos: pleno (`bg-g-x`: barras, iconos, rellenos), contene
 | Morado | `#8430ce` | `#e9def8` | `#5b2c9f` |
 | Naranja | `#e37400` | — | — (solo iconos) |
 
-- Úsala para identificar módulos (iconos del menú) y pasos de un asistente, no como decoración suelta.
+- Úsala para identificar pasos de un asistente, estados e indicadores, no como decoración suelta.
 - Para texto usa la tinta, no el color pleno.
 - Estatus (`StatusBadge`): fondo `-50` y texto `-700/800` de las paletas de Tailwind, o contenedor + tinta de `g-*`.
 
@@ -94,9 +99,9 @@ Cada color tiene tres tonos: pleno (`bg-g-x`: barras, iconos, rellenos), contene
 
 ## 5. Superficies y forma
 
-- Radios: `rounded-md` 8px (controles), `rounded-lg` 12px (bloques internos, consentimientos), `rounded-xl` 16px (tarjetas), `rounded-2xl` 24px (superficie de contenido), `rounded-modal` 28px (diálogos), `rounded-full` (botones, avatares, puntos).
-- Tarjetas (`components/ui/card`): blancas, `border`, sin sombra. `CardHeader` `px-5 py-4` con borde inferior; `CardTitle` 16px peso 500; `CardContent` `p-5`.
-- Sombras casi planas: `shadow-sm` solo en hover de botones rellenos; `shadow-lg` en menús y diálogos.
+- Radios: `rounded-md` 12px (controles), `rounded-lg` 12px (bloques internos), `rounded-xl` 16px, `rounded-2xl` 24px (tarjetas), 28px en la superficie de contenido, la tarjeta de acceso y diálogos (`rounded-modal`), `rounded-full` (botones, avatares, puntos).
+- Tarjetas (`components/ui/card`): `bg-card/85` translúcidas con `backdrop-blur-xl`, borde `white/70` más `ring-1 ring-border`, sombra `shadow-lg shadow-indigo-950/5`. `CardHeader` `px-5 py-4` con borde inferior; `CardTitle` 16px peso 500; `CardContent` `p-5`.
+- Sombras suaves teñidas de índigo; `shadow-lg` en menús y diálogos.
 
 ---
 
@@ -105,12 +110,12 @@ Cada color tiene tres tonos: pleno (`bg-g-x`: barras, iconos, rellenos), contene
 ### Botones (`components/ui/button`)
 
 - Todos en píldora (`rounded-full`), 40px de alto (`h-10`, `px-6`).
-- Relleno (`default`): acción principal. Tonal (`secondary`): acción destacada secundaria. Delineado (`outline`): borde `#747775` y texto primario. Texto (`ghost` con `text-primary`): cancelar y acciones de bajo énfasis.
+- Relleno (`default`): acción principal, degradado `from-g-purple to-g-blue` con sombra índigo; hover `brightness-110`. Tonal (`secondary`): acción destacada secundaria. Delineado (`outline`): borde `#747775` y texto primario. Texto (`ghost` con `text-primary`): cancelar y acciones de bajo énfasis.
 - Iconos Lucide de 16–18px cuando aportan (Anterior/Siguiente, Guardar con palomita, spinner al guardar).
 
 ### Campos
 
-- Fondo blanco, borde `border-input`, radio 8px, foco con anillo primario tenue, deshabilitado en `bg-muted`.
+- Fondo blanco, borde `border-input`, radio 12px, `shadow-sm`, foco con anillo primario tenue, deshabilitado en `bg-muted`.
 - Selects nativos con flecha propia (regla en `app.css`).
 - Altura general `h-9`. En asistentes y formularios largos, campos delineados de Material: `FormField outlined` (la etiqueta se apoya en el borde y toma el color primario al enfocar o el de peligro con error) con controles de 56px (`h-14`, `text-base`), aplicados en el `<form>` con selectores `[&_[data-slot=input]]:h-14`.
 - Opciones cortas y excluyentes (2–3 valores) como chips de radio: `label` con `input type="radio"` oculto (`sr-only`), contenedor de color al marcarse y palomita.

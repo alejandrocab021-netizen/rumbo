@@ -8,7 +8,7 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     return (
-        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 rounded-t-2xl bg-card/95 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 rounded-t-[28px] bg-white/70 px-4 backdrop-blur-xl md:px-6">
             <div className="flex items-center gap-2">
                 <SidebarTrigger className="-ml-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />

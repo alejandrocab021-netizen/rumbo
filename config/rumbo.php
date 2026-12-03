@@ -8,7 +8,7 @@ return [
     'require_2fa' => (bool) env('RUMBO_REQUIRE_2FA', false),
 
     // Color de marca de documentos PDF y páginas públicas; en la app vive en resources/css/app.css (--primary).
-    'brand_color' => '#0b57d0',
+    'brand_color' => '#4f46e5',
 
     // Módulos que un centro puede activar o desactivar en su configuración.
     'modules' => [

@@ -10,7 +10,5 @@ export type NavItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon | null;
-    /** Color del icono en el menú (clase text-g-*). */
-    iconClass?: string;
     isActive?: boolean;
 };

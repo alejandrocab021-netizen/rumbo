@@ -15,7 +15,7 @@ export default function AppLogo() {
                 />
             ) : (
                 <div
-                    className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
+                    className="flex aspect-square size-8 items-center justify-center rounded-lg bg-white text-sm font-semibold text-indigo-700 shadow-sm"
                 >
                     {initials(title)}
                 </div>

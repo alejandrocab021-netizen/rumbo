@@ -27,7 +27,7 @@ export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
                             className="h-10 rounded-full px-4 text-sidebar-foreground hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground [&>svg]:size-5"
                         >
                             <Link href={item.href} prefetch>
-                                {item.icon && <item.icon className={item.iconClass} />}
+                                {item.icon && <item.icon />}
                                 <span>{item.title}</span>
                             </Link>
                         </SidebarMenuButton>
