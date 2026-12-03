@@ -37,7 +37,11 @@ class ConsentCompliance
         ];
     }
 
-    /** Residentes activos sin los consentimientos obligatorios completos. @return Collection<int, Resident> */
+    /**
+     * Residentes activos sin los consentimientos obligatorios completos.
+     *
+     * @return Collection<int, Resident>
+     */
     public static function missing(int $limit = 50): Collection
     {
         $ids = self::compliantQuery()->select('residents.id');
@@ -50,7 +54,11 @@ class ConsentCompliance
             ->get();
     }
 
-    /** Tipos obligatorios que le faltan a un residente (con 'consents' cargado como en missing()). @return list<string> */
+    /**
+     * Tipos obligatorios que le faltan a un residente (con 'consents' cargado como en missing()).
+     *
+     * @return list<string>
+     */
     public static function missingTypes(Resident $resident): array
     {
         $have = $resident->consents->pluck('type')->all();

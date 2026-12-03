@@ -1,7 +1,7 @@
-import { Link } from "@inertiajs/react";
-import { AlertTriangle } from "lucide-react";
-import StatCard from "@/components/stat-card";
-import { formatMoney } from "@/lib/format";
+import { Link } from '@inertiajs/react';
+import { AlertTriangle } from 'lucide-react';
+import StatCard from '@/components/stat-card';
+import { formatMoney } from '@/lib/format';
 
 type FinanzasData = {
     month: string;
@@ -49,7 +49,7 @@ export default function FinanzasDashboard({
                     value={formatMoney(d.expense)}
                     detail={
                         d.budget_used_percent === null
-                            ? "Sin presupuesto definido"
+                            ? 'Sin presupuesto definido'
                             : `${d.budget_used_percent}% del presupuesto mensual`
                     }
                 />
@@ -65,7 +65,7 @@ export default function FinanzasDashboard({
                         <span className="font-medium">{p.title}</span>
                         <span className="block text-xs">
                             Finanzas, revisión pendiente
-                            {d.can_review ? " · Revisa y firma el cierre" : ""}
+                            {d.can_review ? ' · Revisa y firma el cierre' : ''}
                         </span>
                     </span>
                 </Link>

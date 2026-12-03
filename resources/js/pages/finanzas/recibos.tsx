@@ -1,15 +1,15 @@
-import { Head, Link, router } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import { useState } from "react";
-import CancelDialog from "@/components/finanzas/cancel-dialog";
-import FinanceNav from "@/components/finanzas/finance-nav";
-import type { Receipt } from "@/components/finanzas/types";
-import EmptyState from "@/components/empty-state";
-import PageHeader from "@/components/page-header";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Head, Link, router } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import CancelDialog from '@/components/finanzas/cancel-dialog';
+import FinanceNav from '@/components/finanzas/finance-nav';
+import type { Receipt } from '@/components/finanzas/types';
+import EmptyState from '@/components/empty-state';
+import PageHeader from '@/components/page-header';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -17,9 +17,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Paginated<T> = {
     data: T[];
@@ -34,12 +34,12 @@ export default function Recibos({
     receipts: Paginated<Receipt>;
     filters: { q: string };
 }) {
-    const canManage = useCan("finance.manage");
+    const canManage = useCan('finance.manage');
     const [q, setQ] = useState(filters.q);
 
     const search = (e: FormEvent) => {
         e.preventDefault();
-        router.get("/finanzas/recibos", q ? { q } : {}, {
+        router.get('/finanzas/recibos', q ? { q } : {}, {
             preserveState: true,
         });
     };
@@ -127,8 +127,8 @@ export default function Recibos({
                                                             Cancelado
                                                         </StatusBadge>
                                                         <p className="text-xs text-muted-foreground">
-                                                            {r.cancel_reason} ·{" "}
-                                                            {r.cancelled_by},{" "}
+                                                            {r.cancel_reason} ·{' '}
+                                                            {r.cancelled_by},{' '}
                                                             {formatDateTime(
                                                                 r.cancelled_at,
                                                             )}
@@ -189,7 +189,7 @@ export default function Recibos({
                                 <Button
                                     key={i}
                                     variant={
-                                        link.active ? "default" : "outline"
+                                        link.active ? 'default' : 'outline'
                                     }
                                     size="sm"
                                     asChild
@@ -226,7 +226,7 @@ export default function Recibos({
 
 Recibos.layout = {
     breadcrumbs: [
-        { title: "Finanzas", href: "/finanzas" },
-        { title: "Recibos", href: "/finanzas/recibos" },
+        { title: 'Finanzas', href: '/finanzas' },
+        { title: 'Recibos', href: '/finanzas/recibos' },
     ],
 };

@@ -10,7 +10,6 @@ import {
     UserRound,
     Users,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import FormField from '@/components/form-field';

@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Carbon\CarbonImmutable;
+use Database\Factories\ResidentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Residente (paciente) de un centro. Modelo compartido: el módulo de Residentes
@@ -42,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Resident extends Model
 {
+    /** @use HasFactory<ResidentFactory> */
     use BelongsToOrganization, HasFactory;
 
     public const STATUSES = [
@@ -134,6 +137,18 @@ class Resident extends Model
         $query->whereIn('status', ['valoracion', 'tratamiento']);
     }
 
+    /**
+     * Activos que aún no tienen valoración médica realizada, del médico dado o sin médico asignado.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopePendingMedicalAssessment($query, int $physicianId): void
+    {
+        $query->active()
+            ->where(fn ($q) => $q->where('physician_id', $physicianId)->orWhereNull('physician_id'))
+            ->whereDoesntHave('clinicalSessions', fn ($q) => $q->where('type', 'valoracion_medica')->where('attendance', 'asistio'));
+    }
+
     /** @return HasMany<Consent, $this> */
     public function consents(): HasMany
     {
@@ -176,6 +191,18 @@ class Resident extends Model
     public function planItems(): HasMany
     {
         return $this->hasMany(TreatmentPlanItem::class);
+    }
+
+    /** @return HasOne<MedicalHistory, $this> */
+    public function medicalHistory(): HasOne
+    {
+        return $this->hasOne(MedicalHistory::class);
+    }
+
+    /** @return HasMany<MedicalAssessment, $this> */
+    public function medicalAssessments(): HasMany
+    {
+        return $this->hasMany(MedicalAssessment::class);
     }
 
     /** @return HasMany<ClinicalSession, $this> */

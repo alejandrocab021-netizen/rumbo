@@ -1,4 +1,4 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head, Link } from '@inertiajs/react';
 import {
     FileSignature,
     LogOut,
@@ -6,20 +6,24 @@ import {
     Pencil,
     Printer,
     Plus,
-} from "lucide-react";
-import type { ReactNode } from "react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import { formatNextSession, sexLabel } from "@/components/residentes/format";
-import MedicationSection from "@/components/residentes/medication-section";
-import PlanSection from "@/components/residentes/plan-section";
+    Stethoscope,
+    TriangleAlert,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import { formatNextSession, sexLabel } from '@/components/residentes/format';
+import MedicalSection from '@/components/residentes/medical-section';
+import MedicationSection from '@/components/residentes/medication-section';
+import PlanSection from '@/components/residentes/plan-section';
 import {
     AssignmentDialog,
     DischargeDialog,
-} from "@/components/residentes/resident-dialogs";
-import ResidentStatus from "@/components/residentes/resident-status";
+} from '@/components/residentes/resident-dialogs';
+import ResidentStatus from '@/components/residentes/resident-status';
 import type {
     ConsentRow,
+    MedicalData,
     MedicationSlot,
     Option,
     PlanItem,
@@ -27,10 +31,10 @@ import type {
     ResidentDetail,
     SessionRow,
     StaffOption,
-} from "@/components/residentes/types";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from '@/components/residentes/types';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -38,9 +42,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate, formatMoney, initials } from "@/lib/format";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/table';
+import { formatDate, formatMoney, initials } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 type Props = {
     resident: ResidentDetail;
@@ -63,6 +67,7 @@ type Props = {
         today: MedicationSlot[];
         prescriptions: PrescriptionRow[];
     } | null;
+    medical: MedicalData | null;
     consents: ConsentRow[];
     can: {
         manage: boolean;
@@ -70,6 +75,8 @@ type Props = {
         writeClinical: boolean;
         viewMedication: boolean;
         manageMedication: boolean;
+        prescribe: boolean;
+        writeMedical: boolean;
         viewSignature: boolean;
     };
     options: {
@@ -83,27 +90,34 @@ type Props = {
     today: string;
 };
 
-type Tab = "resumen" | "plan" | "sesiones" | "medicacion" | "consentimientos";
+type Tab =
+    | 'resumen'
+    | 'medico'
+    | 'plan'
+    | 'sesiones'
+    | 'medicacion'
+    | 'consentimientos';
 
 export default function ResidentesShow(props: Props) {
-    const { resident, progress, can } = props;
+    const { resident, can } = props;
 
     const tabs: { key: Tab; label: string }[] = [
-        { key: "resumen", label: "Datos generales" },
-        { key: "plan", label: "Plan de tratamiento" },
-        { key: "sesiones", label: "Sesiones" },
+        { key: 'resumen', label: 'Datos generales' },
+        ...(props.medical ? [{ key: 'medico' as Tab, label: 'Médico' }] : []),
+        { key: 'plan', label: 'Plan de tratamiento' },
+        { key: 'sesiones', label: 'Sesiones' },
         ...(can.viewMedication
-            ? [{ key: "medicacion" as Tab, label: "Medicación" }]
+            ? [{ key: 'medicacion' as Tab, label: 'Medicación' }]
             : []),
-        { key: "consentimientos", label: "Consentimientos" },
+        { key: 'consentimientos', label: 'Consentimientos' },
     ];
 
     const [tab, setTab] = useState<Tab>(
         tabs.some((t) => t.key === props.initialTab)
             ? (props.initialTab as Tab)
-            : "resumen",
+            : 'resumen',
     );
-    const [dialog, setDialog] = useState<"discharge" | "assignment" | null>(
+    const [dialog, setDialog] = useState<'discharge' | 'assignment' | null>(
         null,
     );
 
@@ -112,7 +126,7 @@ export default function ResidentesShow(props: Props) {
         resident.bed ? `cama ${resident.bed}` : null,
     ]
         .filter(Boolean)
-        .join(", ");
+        .join(', ');
 
     return (
         <>
@@ -166,20 +180,34 @@ export default function ResidentesShow(props: Props) {
                             <>
                                 <Button
                                     variant="outline"
-                                    onClick={() => setDialog("assignment")}
+                                    onClick={() => setDialog('assignment')}
                                 >
                                     <Pencil /> Editar asignación
                                 </Button>
                                 <Button
                                     variant="outline"
-                                    onClick={() => setDialog("discharge")}
+                                    onClick={() => setDialog('discharge')}
                                 >
                                     <LogOut /> Egreso
                                 </Button>
                             </>
                         )}
-                        {can.writeClinical && (
+                        {can.writeMedical && (
                             <Button asChild>
+                                <Link
+                                    href={`/residentes/${resident.id}/sesiones/nueva?tipo=consulta_medica`}
+                                >
+                                    <Stethoscope /> Consulta médica
+                                </Link>
+                            </Button>
+                        )}
+                        {can.writeClinical && (
+                            <Button
+                                asChild
+                                variant={
+                                    can.writeMedical ? 'outline' : 'default'
+                                }
+                            >
                                 <Link
                                     href={`/residentes/${resident.id}/sesiones/nueva`}
                                 >
@@ -189,6 +217,16 @@ export default function ResidentesShow(props: Props) {
                         )}
                     </div>
                 </div>
+
+                {props.medical?.history?.allergies && (
+                    <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                        <span>
+                            <span className="font-medium">Alergias: </span>
+                            {props.medical.history.allergies}
+                        </span>
+                    </div>
+                )}
 
                 <div
                     role="tablist"
@@ -202,10 +240,10 @@ export default function ResidentesShow(props: Props) {
                             aria-selected={tab === t.key}
                             onClick={() => setTab(t.key)}
                             className={cn(
-                                "-mb-px rounded-t-md border-b-2 px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                                '-mb-px rounded-t-md border-b-2 px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors',
                                 tab === t.key
-                                    ? "border-primary text-foreground"
-                                    : "border-transparent text-muted-foreground hover:text-foreground",
+                                    ? 'border-primary text-foreground'
+                                    : 'border-transparent text-muted-foreground hover:text-foreground',
                             )}
                         >
                             {t.label}
@@ -213,9 +251,17 @@ export default function ResidentesShow(props: Props) {
                     ))}
                 </div>
 
-                {tab === "resumen" && <Summary {...props} />}
+                {tab === 'resumen' && <Summary {...props} />}
 
-                {tab === "plan" && (
+                {tab === 'medico' && props.medical && (
+                    <MedicalSection
+                        residentId={resident.id}
+                        data={props.medical}
+                        canWrite={can.writeMedical}
+                    />
+                )}
+
+                {tab === 'plan' && (
                     <PlanSection
                         residentId={resident.id}
                         items={props.plan}
@@ -226,29 +272,31 @@ export default function ResidentesShow(props: Props) {
                     />
                 )}
 
-                {tab === "sesiones" && <Sessions {...props} />}
+                {tab === 'sesiones' && <Sessions {...props} />}
 
-                {tab === "medicacion" && props.medication && (
+                {tab === 'medicacion' && props.medication && (
                     <MedicationSection
                         residentId={resident.id}
                         today={props.medication.today}
                         prescriptions={props.medication.prescriptions}
                         canManage={can.manageMedication}
+                        canPrescribe={can.prescribe}
+                        allergies={props.medical?.history?.allergies}
                         todayDate={props.today}
                     />
                 )}
 
-                {tab === "consentimientos" && <Consents {...props} />}
+                {tab === 'consentimientos' && <Consents {...props} />}
             </div>
 
-            {dialog === "discharge" && (
+            {dialog === 'discharge' && (
                 <DischargeDialog
                     resident={resident}
                     today={props.today}
                     onClose={() => setDialog(null)}
                 />
             )}
-            {dialog === "assignment" && (
+            {dialog === 'assignment' && (
                 <AssignmentDialog
                     resident={resident}
                     staff={props.options.staff}
@@ -274,7 +322,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
         <div className="flex flex-col gap-0.5 py-2 sm:flex-row sm:justify-between sm:gap-4">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="text-sm font-medium sm:text-right">
-                {children ?? "—"}
+                {children ?? '—'}
             </dd>
         </div>
     );
@@ -311,7 +359,7 @@ function Summary({ resident, progress, can, appointments }: Props) {
                                       resident.family_phone,
                                   ]
                                       .filter(Boolean)
-                                      .join(" · ")
+                                      .join(' · ')
                                 : null}
                         </Field>
                         <Field label="Fecha de nacimiento">
@@ -334,7 +382,7 @@ function Summary({ resident, progress, can, appointments }: Props) {
                         <Field label="Domicilio">{resident.address}</Field>
                         <Field label="Sustancia principal">
                             {can.viewClinical ? (
-                                (resident.primary_substance ?? "—")
+                                (resident.primary_substance ?? '—')
                             ) : (
                                 <Confidential />
                             )}
@@ -346,7 +394,7 @@ function Summary({ resident, progress, can, appointments }: Props) {
                         </p>
                         <p className="text-sm whitespace-pre-line">
                             {can.viewClinical ? (
-                                (resident.admission_reason ?? "—")
+                                (resident.admission_reason ?? '—')
                             ) : (
                                 <Confidential />
                             )}
@@ -355,7 +403,7 @@ function Summary({ resident, progress, can, appointments }: Props) {
                     {resident.discharge_date && (
                         <div className="mt-4 rounded-lg border bg-muted/40 p-3 text-sm">
                             <p className="font-medium">
-                                {resident.status_label} el{" "}
+                                {resident.status_label} el{' '}
                                 {formatDate(resident.discharge_date)}
                             </p>
                             {resident.discharge_reason && (
@@ -396,9 +444,9 @@ function Summary({ resident, progress, can, appointments }: Props) {
                             <Field label="Asistencia a sesiones">
                                 {progress.attendance !== null
                                     ? `${progress.attendance}%`
-                                    : "Sin sesiones"}
+                                    : 'Sin sesiones'}
                             </Field>
-                            <Field label="Última valoración médica">
+                            <Field label="Última atención médica">
                                 {progress.last_medical
                                     ? formatDate(progress.last_medical)
                                     : null}
@@ -434,7 +482,7 @@ function Summary({ resident, progress, can, appointments }: Props) {
                                             </span>
                                             {a.therapist && (
                                                 <span className="text-muted-foreground">
-                                                    {" "}
+                                                    {' '}
                                                     · {a.therapist}
                                                 </span>
                                             )}
@@ -454,9 +502,9 @@ function Summary({ resident, progress, can, appointments }: Props) {
 }
 
 const attendanceTone = {
-    asistio: "success",
-    falto: "danger",
-    reprogramada: "warning",
+    asistio: 'success',
+    falto: 'danger',
+    reprogramada: 'warning',
 } as const;
 
 function Sessions({ resident, sessions, can }: Props) {
@@ -483,7 +531,7 @@ function Sessions({ resident, sessions, can }: Props) {
                             <TableRow>
                                 <TableHead>Fecha</TableHead>
                                 <TableHead>Tipo</TableHead>
-                                <TableHead>Terapeuta</TableHead>
+                                <TableHead>Atendió</TableHead>
                                 <TableHead>Asistencia</TableHead>
                                 <TableHead>Nota</TableHead>
                             </TableRow>
@@ -493,24 +541,24 @@ function Sessions({ resident, sessions, can }: Props) {
                                 <TableRow key={s.id}>
                                     <TableCell className="whitespace-nowrap">
                                         {formatDate(s.date, {
-                                            day: "numeric",
-                                            month: "short",
+                                            day: 'numeric',
+                                            month: 'short',
                                         })}
                                         {s.time && (
                                             <span className="text-muted-foreground">
-                                                {" "}
+                                                {' '}
                                                 · {s.time}
                                             </span>
                                         )}
                                     </TableCell>
                                     <TableCell>{s.type_label}</TableCell>
-                                    <TableCell>{s.therapist ?? "—"}</TableCell>
+                                    <TableCell>{s.therapist ?? '—'}</TableCell>
                                     <TableCell>
                                         <StatusBadge
                                             tone={
                                                 attendanceTone[
                                                     s.attendance as keyof typeof attendanceTone
-                                                ] ?? "neutral"
+                                                ] ?? 'neutral'
                                             }
                                         >
                                             {s.attendance_label}
@@ -553,14 +601,14 @@ function Consents({ resident, consents, can }: Props) {
                     <ul className="divide-y">
                         {consents.map((c) => {
                             const [tone, label] = c.revoked_at
-                                ? (["danger", "Revocado"] as const)
+                                ? (['danger', 'Revocado'] as const)
                                 : !c.granted
-                                  ? (["neutral", "No otorgado"] as const)
+                                  ? (['neutral', 'No otorgado'] as const)
                                   : c.partial
-                                    ? (["warning", "Parcial"] as const)
-                                    : c.type === "privacy_notice"
-                                      ? (["success", "Vigente"] as const)
-                                      : (["success", "Otorgado"] as const);
+                                    ? (['warning', 'Parcial'] as const)
+                                    : c.type === 'privacy_notice'
+                                      ? (['success', 'Vigente'] as const)
+                                      : (['success', 'Otorgado'] as const);
 
                             return (
                                 <li
@@ -570,7 +618,7 @@ function Consents({ resident, consents, can }: Props) {
                                     <div className="min-w-0 space-y-0.5">
                                         <p className="font-medium">
                                             {c.label}
-                                            {c.type === "privacy_notice" &&
+                                            {c.type === 'privacy_notice' &&
                                                 c.notice_version &&
                                                 `, versión ${c.notice_version}`}
                                         </p>
@@ -614,7 +662,7 @@ function Consents({ resident, consents, can }: Props) {
 
 ResidentesShow.layout = {
     breadcrumbs: [
-        { title: "Residentes", href: "/residentes" },
-        { title: "Expediente", href: "#" },
+        { title: 'Residentes', href: '/residentes' },
+        { title: 'Expediente', href: '#' },
     ],
 };

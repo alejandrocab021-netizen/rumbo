@@ -1,30 +1,30 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Download, FileText, Lock, Paperclip, Plus } from "lucide-react";
-import { useState } from "react";
-import CancelDialog from "@/components/finanzas/cancel-dialog";
-import FinanceNav from "@/components/finanzas/finance-nav";
-import MonthSelect from "@/components/finanzas/month-select";
-import ReceiptPreview from "@/components/finanzas/receipt-preview";
-import SignedAmount from "@/components/finanzas/signed-amount";
+import { Head, Link, router } from '@inertiajs/react';
+import { Download, FileText, Lock, Paperclip, Plus } from 'lucide-react';
+import { useState } from 'react';
+import CancelDialog from '@/components/finanzas/cancel-dialog';
+import FinanceNav from '@/components/finanzas/finance-nav';
+import MonthSelect from '@/components/finanzas/month-select';
+import ReceiptPreview from '@/components/finanzas/receipt-preview';
+import SignedAmount from '@/components/finanzas/signed-amount';
 import type {
     Closure,
     MonthSummary,
     Movement,
     Option,
     Receipt,
-} from "@/components/finanzas/types";
-import EmptyState from "@/components/empty-state";
-import PageHeader from "@/components/page-header";
-import StatCard from "@/components/stat-card";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+} from '@/components/finanzas/types';
+import EmptyState from '@/components/empty-state';
+import PageHeader from '@/components/page-header';
+import StatCard from '@/components/stat-card';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -32,7 +32,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
     Table,
     TableBody,
@@ -40,9 +40,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate, formatMoney } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate, formatMoney } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Props = {
     month: {
@@ -68,7 +68,7 @@ export default function FinanzasIndex({
     movements,
     lastReceipt,
 }: Props) {
-    const canManage = useCan("finance.manage");
+    const canManage = useCan('finance.manage');
     const [confirmClose, setConfirmClose] = useState(false);
     const [closing, setClosing] = useState(false);
 
@@ -77,12 +77,12 @@ export default function FinanzasIndex({
         ...summary.income_by_category.map((c) => c.amount),
     );
     const year = month.value.slice(0, 4);
-    const monthName = month.label.split(" ")[0];
+    const monthName = month.label.split(' ')[0];
 
     const closeMonth = () => {
         setClosing(true);
         router.post(
-            "/finanzas/cierres",
+            '/finanzas/cierres',
             { month: month.value },
             {
                 onFinish: () => {
@@ -141,7 +141,7 @@ export default function FinanzasIndex({
                             href={`/finanzas/cierres/${p.id}`}
                             className="font-semibold underline-offset-4 hover:underline"
                         >
-                            Ver cierre de {p.label.split(" ")[0].toLowerCase()}
+                            Ver cierre de {p.label.split(' ')[0].toLowerCase()}
                         </Link>
                     </div>
                 ))}
@@ -163,11 +163,11 @@ export default function FinanzasIndex({
                             <span
                                 className={
                                     summary.balance < 0
-                                        ? "text-red-700"
-                                        : "text-emerald-700"
+                                        ? 'text-red-700'
+                                        : 'text-emerald-700'
                                 }
                             >
-                                {summary.balance < 0 ? "-" : "+"}
+                                {summary.balance < 0 ? '-' : '+'}
                                 {formatMoney(Math.abs(summary.balance))}
                             </span>
                         }
@@ -176,7 +176,7 @@ export default function FinanzasIndex({
                         label="Presupuesto ejercido"
                         value={
                             summary.budget_used_percent === null
-                                ? "—"
+                                ? '—'
                                 : `${summary.budget_used_percent}%`
                         }
                         detail={
@@ -254,7 +254,7 @@ export default function FinanzasIndex({
                         <CardHeader>
                             <CardTitle>Movimientos recientes</CardTitle>
                             <CardDescription>
-                                {summary.count} movimientos vigentes en{" "}
+                                {summary.count} movimientos vigentes en{' '}
                                 {month.label.toLowerCase()}.
                             </CardDescription>
                         </CardHeader>
@@ -427,15 +427,15 @@ function MovementRow({
     editable: boolean;
 }) {
     return (
-        <TableRow className={m.cancelled ? "opacity-60" : undefined}>
+        <TableRow className={m.cancelled ? 'opacity-60' : undefined}>
             <TableCell className="whitespace-nowrap">
-                {formatDate(m.date, { day: "numeric", month: "short" })}
+                {formatDate(m.date, { day: 'numeric', month: 'short' })}
             </TableCell>
             <TableCell>
                 <StatusBadge
-                    tone={m.type === "ingreso" ? "success" : "neutral"}
+                    tone={m.type === 'ingreso' ? 'success' : 'neutral'}
                 >
-                    {m.type === "ingreso" ? "Ingreso" : "Egreso"}
+                    {m.type === 'ingreso' ? 'Ingreso' : 'Egreso'}
                 </StatusBadge>
             </TableCell>
             <TableCell className="min-w-48 whitespace-normal">
@@ -460,7 +460,7 @@ function MovementRow({
                         className="text-primary underline-offset-4 hover:underline"
                     >
                         Recibo {m.receipt.folio}
-                        {m.receipt.cancelled && " (cancelado)"}
+                        {m.receipt.cancelled && ' (cancelado)'}
                     </a>
                 ) : (
                     <span className="text-muted-foreground">
@@ -502,7 +502,7 @@ function MovementRow({
                                 description={
                                     m.receipt && !m.receipt.cancelled
                                         ? `El movimiento no se borra: queda marcado como cancelado y deja de sumar. También se cancelará el recibo ${m.receipt.folio}.`
-                                        : "El movimiento no se borra: queda marcado como cancelado y deja de sumar en los totales."
+                                        : 'El movimiento no se borra: queda marcado como cancelado y deja de sumar en los totales.'
                                 }
                                 trigger={
                                     <Button
@@ -523,5 +523,5 @@ function MovementRow({
 }
 
 FinanzasIndex.layout = {
-    breadcrumbs: [{ title: "Finanzas", href: "/finanzas" }],
+    breadcrumbs: [{ title: 'Finanzas', href: '/finanzas' }],
 };

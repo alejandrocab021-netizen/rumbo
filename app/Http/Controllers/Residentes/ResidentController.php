@@ -9,8 +9,11 @@ use App\Http\Controllers\Residentes\Concerns\ResolvesClinicalStaff;
 use App\Models\Bed;
 use App\Models\ClinicalSession;
 use App\Models\Consent;
+use App\Models\MedicalAssessment;
+use App\Models\MedicalHistory;
 use App\Models\MedicationAdministration;
 use App\Models\Prescription;
+use App\Models\PrivacyNotice;
 use App\Models\Resident;
 use App\Models\ResidentAppointment;
 use App\Models\TreatmentPlanItem;
@@ -112,7 +115,7 @@ class ResidentController extends Controller
         Gate::authorize(Permission::ResidentsManage->value);
 
         $beds = Bed::query()->free()->with('area:id,name,sort_order')->get()
-            ->sortBy(fn (Bed $b) => sprintf('%05d-%s-%010s', $b->area?->sort_order ?? 0, $b->area?->name, $b->label))
+            ->sortBy(fn (Bed $b) => sprintf('%05d-%s-%010s', $b->area->sort_order ?? 0, $b->area?->name, $b->label))
             ->map(fn (Bed $b) => ['value' => $b->id, 'label' => $b->displayName()])
             ->values();
 
@@ -201,18 +204,18 @@ class ResidentController extends Controller
         $resident = DB::transaction(function () use ($data, $request) {
             $bed = null;
             if (! empty($data['bed_id'])) {
-                $bed = Bed::query()->lockForUpdate()->findOrFail($data['bed_id']);
+                $bed = Bed::query()->lockForUpdate()->findOrFail((int) $data['bed_id']);
                 if ($bed->occupant()->exists()) {
                     throw ValidationException::withMessages(['bed_id' => 'Esa cama ya está ocupada. Elige otra.']);
                 }
             }
 
             $resident = Resident::create([
-                ...collect($data)->only([
+                ...array_intersect_key($data, array_flip([
                     'first_name', 'last_name', 'birth_date', 'sex', 'phone', 'email', 'curp', 'admission_type',
                     'admission_date', 'status', 'primary_substance', 'therapist_id', 'physician_id', 'monthly_fee',
                     'admission_reason', 'family_name', 'family_relationship', 'family_phone',
-                ])->all(),
+                ])),
                 'address_parts' => array_filter($data['address'] ?? []) ?: null,
                 'address' => Resident::formatAddress($data['address'] ?? []),
                 'folio' => Folio::format('resident', 'R-'),
@@ -223,7 +226,7 @@ class ResidentController extends Controller
             ]);
 
             $folder = "residentes/{$resident->organization_id}/{$resident->id}";
-            $signaturePath = $request->hasFile('signature') ? $request->file('signature')->store($folder, 'local') : null;
+            $signaturePath = $request->hasFile('signature') ? ($request->file('signature')->store($folder, 'local') ?: null) : null;
 
             if ($request->hasFile('photo')) {
                 $resident->update(['photo_path' => $request->file('photo')->store($folder, 'local')]);
@@ -261,7 +264,7 @@ class ResidentController extends Controller
 
         $attended = $sessions->where('attendance', 'asistio')->count();
         $countable = $sessions->whereIn('attendance', ['asistio', 'falto'])->count();
-        $lastMedical = $resident->clinicalSessions()->where('type', 'valoracion_medica')
+        $lastMedical = $resident->clinicalSessions()->whereIn('type', ClinicalSession::MEDICAL_TYPES)
             ->where('attendance', 'asistio')->max('session_date');
 
         $week = $resident->programWeek();
@@ -341,6 +344,7 @@ class ResidentController extends Controller
                     'therapist' => $a->therapist?->name,
                 ]),
             'medication' => $canMedication ? $this->medicationData($resident) : null,
+            'medical' => $canClinical ? $this->medicalData($resident) : null,
             'consents' => $resident->consents()->orderBy('id')->get()->map(fn (Consent $c) => [
                 'id' => $c->id,
                 'type' => $c->type,
@@ -360,6 +364,8 @@ class ResidentController extends Controller
                 'writeClinical' => Gate::allows('writeClinical', $resident),
                 'viewMedication' => $canMedication,
                 'manageMedication' => Gate::allows('manageMedication', $resident) && $resident->isActive(),
+                'prescribe' => Gate::allows('prescribe', $resident),
+                'writeMedical' => Gate::allows('writeMedical', $resident),
                 'viewSignature' => $user->can(Permission::ResidentsManage->value) || $user->can(Permission::PrivacyView->value),
             ],
             'options' => [
@@ -369,7 +375,7 @@ class ResidentController extends Controller
                 'physicians' => $this->staffOptions([Role::Medico]),
                 'beds' => $user->can(Permission::ResidentsManage->value)
                     ? Bed::query()->free()->with('area:id,name,sort_order')->get()
-                        ->sortBy(fn (Bed $b) => sprintf('%05d-%s-%010s', $b->area?->sort_order ?? 0, $b->area?->name, $b->label))
+                        ->sortBy(fn (Bed $b) => sprintf('%05d-%s-%010s', $b->area->sort_order ?? 0, $b->area?->name, $b->label))
                         ->map(fn (Bed $b) => ['value' => $b->id, 'label' => $b->displayName()])->values()
                     : [],
             ],
@@ -403,7 +409,7 @@ class ResidentController extends Controller
         DB::transaction(function () use ($resident, $data) {
             $bedId = $data['bed_id'] ?? null;
             if ($bedId && $bedId !== $resident->bed_id) {
-                $bed = Bed::query()->lockForUpdate()->findOrFail($bedId);
+                $bed = Bed::query()->lockForUpdate()->findOrFail((int) $bedId);
                 if ($bed->occupant()->where('residents.id', '!=', $resident->id)->exists()) {
                     throw ValidationException::withMessages(['bed_id' => 'Esa cama ya está ocupada. Elige otra.']);
                 }
@@ -547,6 +553,45 @@ class ResidentController extends Controller
         ];
     }
 
+    /**
+     * Historia médica y consultas o valoraciones médicas (solo personal clínico asignado).
+     *
+     * @return array<string, mixed>
+     */
+    private function medicalData(Resident $resident): array
+    {
+        $history = $resident->medicalHistory()->with('editor:id,name')->first();
+
+        $assessments = $resident->medicalAssessments()
+            ->with(['session' => fn ($q) => $q->with('therapist:id,name')])
+            ->get()
+            ->sortByDesc(fn (MedicalAssessment $a) => $a->session?->session_date?->toDateString().' '.$a->session?->session_time)
+            ->take(20)
+            ->values();
+
+        return [
+            'history' => $history ? [
+                'blood_type' => $history->blood_type,
+                ...collect(MedicalHistory::TEXT_FIELDS)->mapWithKeys(fn ($label, $key) => [$key => $history->{$key}])->all(),
+                'updated_by' => $history->editor?->name,
+                'updated_at' => $history->updated_at?->toIso8601String(),
+            ] : null,
+            'fields' => $this->options(MedicalHistory::TEXT_FIELDS),
+            'bloodTypes' => MedicalHistory::BLOOD_TYPES,
+            'assessments' => $assessments->map(fn (MedicalAssessment $a) => [
+                'id' => $a->id,
+                'session_id' => $a->clinical_session_id,
+                'date' => $a->session?->session_date?->toDateString(),
+                'type_label' => $a->session?->typeLabel(),
+                'physician' => $a->session?->therapist?->name,
+                'vitals' => $a->vitals(),
+                'diagnosis' => $a->diagnosis,
+                'withdrawal_risk' => $a->withdrawal_risk,
+                'withdrawal_label' => $a->withdrawal_risk ? (MedicalAssessment::WITHDRAWAL_RISK[$a->withdrawal_risk] ?? null) : null,
+            ]),
+        ];
+    }
+
     private function consentDetail(Consent $c): ?string
     {
         $details = $c->details ?? [];
@@ -610,8 +655,7 @@ class ResidentController extends Controller
     private function noticeVersion(): string
     {
         if ($this->noticeVersion === null) {
-            $class = 'App\\Models\\PrivacyNotice';
-            $current = class_exists($class) && method_exists($class, 'current') ? $class::current() : null;
+            $current = PrivacyNotice::current();
             $this->noticeVersion = (string) ($current?->version ?: self::DEFAULT_NOTICE_VERSION);
         }
 

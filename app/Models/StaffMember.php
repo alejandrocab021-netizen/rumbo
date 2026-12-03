@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $start_date
  * @property Carbon|null $exit_date
  * @property int|null $exit_requested_by
+ * @property CarbonImmutable|null $exit_requested_at
+ * @property CarbonImmutable|null $exit_decided_at
+ * @property CarbonImmutable|null $confidentiality_accepted_at
  */
 class StaffMember extends Model
 {

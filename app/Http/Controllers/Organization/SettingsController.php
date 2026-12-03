@@ -84,10 +84,10 @@ class SettingsController extends Controller
         }
 
         $modules = collect(array_keys(config('rumbo.modules')))
-            ->mapWithKeys(fn (string $m) => [$m => (bool) ($data['modules'][$m] ?? false)])
+            ->mapWithKeys(fn (int|string $m) => [(string) $m => (bool) ($data['modules'][$m] ?? false)])
             ->all();
 
-        $org->fill(collect($data)->except(['logo', 'remove_logo', 'modules'])->all());
+        $org->fill(array_diff_key($data, array_flip(['logo', 'remove_logo', 'modules'])));
         $org->modules = $modules;
         $changes = array_keys($org->getDirty());
         $org->save();

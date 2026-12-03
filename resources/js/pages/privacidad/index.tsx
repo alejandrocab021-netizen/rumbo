@@ -1,24 +1,24 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Download, FileText, Plus, ScrollText } from "lucide-react";
-import { useState } from "react";
-import EmptyState from "@/components/empty-state";
-import PageHeader from "@/components/page-header";
-import ArcoDue from "@/components/privacidad/arco-due";
-import ArcoStatusBadge from "@/components/privacidad/arco-status-badge";
-import AuditLogList from "@/components/privacidad/audit-log-list";
-import type { ArcoRow, AuditRow } from "@/components/privacidad/types";
-import StatCard from "@/components/stat-card";
-import StatusBadge from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router } from '@inertiajs/react';
+import { Download, FileText, Plus, ScrollText } from 'lucide-react';
+import { useState } from 'react';
+import EmptyState from '@/components/empty-state';
+import PageHeader from '@/components/page-header';
+import ArcoDue from '@/components/privacidad/arco-due';
+import ArcoStatusBadge from '@/components/privacidad/arco-status-badge';
+import AuditLogList from '@/components/privacidad/audit-log-list';
+import type { ArcoRow, AuditRow } from '@/components/privacidad/types';
+import StatCard from '@/components/stat-card';
+import StatusBadge from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { NativeSelect } from "@/components/ui/native-select";
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
     TableBody,
@@ -26,9 +26,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatDate } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Props = {
     notice: { id: number; version: string; published_at: string | null } | null;
@@ -60,16 +60,16 @@ export default function PrivacidadIndex({
     measures,
     residents,
 }: Props) {
-    const canManage = useCan("privacy.manage");
-    const [residentId, setResidentId] = useState("");
+    const canManage = useCan('privacy.manage');
+    const [residentId, setResidentId] = useState('');
     const pending = consents.active - consents.compliant;
 
     const toggleMeasure = (
-        field: "processor_contract_signed" | "legal_review_done",
+        field: 'processor_contract_signed' | 'legal_review_done',
         value: boolean,
     ) => {
         router.put(
-            "/privacidad/medidas",
+            '/privacidad/medidas',
             {
                 processor_contract_signed: measures.processor_contract_signed,
                 legal_review_done: measures.legal_review_done,
@@ -79,7 +79,7 @@ export default function PrivacidadIndex({
         );
     };
 
-    const consentFormUrl = `/privacidad/consentimiento/formato${residentId ? `?resident_id=${residentId}` : ""}`;
+    const consentFormUrl = `/privacidad/consentimiento/formato${residentId ? `?resident_id=${residentId}` : ''}`;
 
     return (
         <>
@@ -102,11 +102,11 @@ export default function PrivacidadIndex({
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatCard
                         label="Aviso de privacidad vigente"
-                        value={notice?.version ?? "Sin publicar"}
+                        value={notice?.version ?? 'Sin publicar'}
                         detail={
                             notice
                                 ? `Publicado el ${formatDate(notice.published_at)}`
-                                : "Publica una versión del aviso"
+                                : 'Publica una versión del aviso'
                         }
                     />
                     <StatCard
@@ -114,10 +114,10 @@ export default function PrivacidadIndex({
                         value={`${consents.compliant} de ${consents.active}`}
                         detail={
                             consents.active === 0
-                                ? "Sin residentes activos"
+                                ? 'Sin residentes activos'
                                 : pending === 0
-                                  ? "Todos los residentes activos firmaron"
-                                  : `${pending} ${pending === 1 ? "residente" : "residentes"} sin firma completa`
+                                  ? 'Todos los residentes activos firmaron'
+                                  : `${pending} ${pending === 1 ? 'residente' : 'residentes'} sin firma completa`
                         }
                     />
                     <StatCard
@@ -125,8 +125,8 @@ export default function PrivacidadIndex({
                         value={arco.open}
                         detail={
                             arco.due_soon > 0
-                                ? `${arco.due_soon} ${arco.due_soon === 1 ? "vence" : "vencen"} en 3 días o menos`
-                                : "Ninguna por vencer"
+                                ? `${arco.due_soon} ${arco.due_soon === 1 ? 'vence' : 'vencen'} en 3 días o menos`
+                                : 'Ninguna por vencer'
                         }
                     />
                     <StatCard
@@ -247,12 +247,12 @@ export default function PrivacidadIndex({
                                                 <span>
                                                     <span className="font-medium">
                                                         {r.folio}
-                                                    </span>{" "}
+                                                    </span>{' '}
                                                     · {r.name}
                                                 </span>
                                                 <span className="text-muted-foreground">
-                                                    Falta:{" "}
-                                                    {r.missing.join(", ")}
+                                                    Falta:{' '}
+                                                    {r.missing.join(', ')}
                                                 </span>
                                             </li>
                                         ))}
@@ -269,7 +269,7 @@ export default function PrivacidadIndex({
                                 <CardDescription>
                                     {notice
                                         ? `Versión ${notice.version} para residentes y familiares. Distingue finalidades necesarias y voluntarias, e identifica los datos sensibles de salud.`
-                                        : "Aún no hay una versión publicada."}
+                                        : 'Aún no hay una versión publicada.'}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-3">
@@ -277,8 +277,8 @@ export default function PrivacidadIndex({
                                     <Link href="/privacidad/aviso">
                                         <FileText />
                                         {canManage
-                                            ? "Ver y editar el aviso"
-                                            : "Ver el aviso"}
+                                            ? 'Ver y editar el aviso'
+                                            : 'Ver el aviso'}
                                     </Link>
                                 </Button>
                                 <div className="grid gap-2 border-t pt-3">
@@ -323,8 +323,10 @@ export default function PrivacidadIndex({
                                         <span>
                                             Verificación en dos pasos
                                             <span className="block text-xs text-muted-foreground">
-                                                {measures.two_factor.enabled} de{" "}
-                                                {measures.two_factor.total}{" "}
+                                                {
+                                                    measures.two_factor.enabled
+                                                } de{' '}
+                                                {measures.two_factor.total}{' '}
                                                 cuentas del centro
                                             </span>
                                         </span>
@@ -332,8 +334,8 @@ export default function PrivacidadIndex({
                                             tone={
                                                 measures.two_factor.percent ===
                                                 100
-                                                    ? "success"
-                                                    : "warning"
+                                                    ? 'success'
+                                                    : 'warning'
                                             }
                                         >
                                             {measures.two_factor.percent}%
@@ -360,7 +362,7 @@ export default function PrivacidadIndex({
                                         editable={canManage}
                                         onChange={(v) =>
                                             toggleMeasure(
-                                                "processor_contract_signed",
+                                                'processor_contract_signed',
                                                 v,
                                             )
                                         }
@@ -371,7 +373,7 @@ export default function PrivacidadIndex({
                                         editable={canManage}
                                         onChange={(v) =>
                                             toggleMeasure(
-                                                "legal_review_done",
+                                                'legal_review_done',
                                                 v,
                                             )
                                         }
@@ -410,13 +412,13 @@ function MeasureToggle({
             ) : (
                 <span>{label}</span>
             )}
-            <StatusBadge tone={checked ? "success" : "warning"}>
-                {checked ? "Listo" : "Pendiente"}
+            <StatusBadge tone={checked ? 'success' : 'warning'}>
+                {checked ? 'Listo' : 'Pendiente'}
             </StatusBadge>
         </li>
     );
 }
 
 PrivacidadIndex.layout = {
-    breadcrumbs: [{ title: "Privacidad y datos", href: "/privacidad" }],
+    breadcrumbs: [{ title: 'Privacidad y datos', href: '/privacidad' }],
 };

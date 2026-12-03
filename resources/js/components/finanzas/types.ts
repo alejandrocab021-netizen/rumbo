@@ -1,6 +1,6 @@
 export type Option = { value: string; label: string };
 
-export type MovementType = "ingreso" | "egreso";
+export type MovementType = 'ingreso' | 'egreso';
 
 export type Movement = {
     id: number;

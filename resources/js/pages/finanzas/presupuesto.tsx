@@ -1,18 +1,18 @@
-import { Head, useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import FinanceNav from "@/components/finanzas/finance-nav";
-import MonthSelect from "@/components/finanzas/month-select";
-import InputError from "@/components/input-error";
-import PageHeader from "@/components/page-header";
-import { Button } from "@/components/ui/button";
+import { Head, useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import FinanceNav from '@/components/finanzas/finance-nav';
+import MonthSelect from '@/components/finanzas/month-select';
+import InputError from '@/components/input-error';
+import PageHeader from '@/components/page-header';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -20,9 +20,9 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { formatMoney } from "@/lib/format";
-import { useCan } from "@/lib/permissions";
+} from '@/components/ui/table';
+import { formatMoney } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 
 type Row = { category: string; label: string; amount: number; spent: number };
 
@@ -32,13 +32,13 @@ function monthOptions(current: string) {
     const start = new Date(now.getFullYear(), now.getMonth() + 2, 1);
     for (let i = 0; i < 16; i++) {
         const d = new Date(start.getFullYear(), start.getMonth() - i, 1);
-        const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        const label = new Intl.DateTimeFormat("es-MX", {
-            month: "long",
-            year: "numeric",
+        const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = new Intl.DateTimeFormat('es-MX', {
+            month: 'long',
+            year: 'numeric',
         })
             .format(d)
-            .replace(" de ", " ");
+            .replace(' de ', ' ');
         out.push({
             value,
             label: label.charAt(0).toUpperCase() + label.slice(1),
@@ -59,14 +59,14 @@ export default function Presupuesto({
     rows: Row[];
     copiedFrom: string | null;
 }) {
-    const canManage = useCan("finance.manage") && !month.closed;
+    const canManage = useCan('finance.manage') && !month.closed;
     const { data, setData, put, processing, errors } = useForm<{
         month: string;
         amounts: Record<string, string>;
     }>({
         month: month.value,
         amounts: Object.fromEntries(
-            rows.map((r) => [r.category, r.amount ? String(r.amount) : ""]),
+            rows.map((r) => [r.category, r.amount ? String(r.amount) : '']),
         ),
     });
 
@@ -78,7 +78,7 @@ export default function Presupuesto({
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        put("/finanzas/presupuesto");
+        put('/finanzas/presupuesto');
     };
 
     return (
@@ -105,10 +105,10 @@ export default function Presupuesto({
                             <CardTitle>{month.label}</CardTitle>
                             <CardDescription>
                                 {month.closed
-                                    ? "El mes está cerrado; su presupuesto ya no se puede cambiar."
+                                    ? 'El mes está cerrado; su presupuesto ya no se puede cambiar.'
                                     : copiedFrom
                                       ? `Aún no hay presupuesto para este mes. Se muestran los montos de ${copiedFrom} como punto de partida; guarda para usarlos.`
-                                      : "Escribe el monto mensual de cada categoría."}
+                                      : 'Escribe el monto mensual de cada categoría.'}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -152,11 +152,11 @@ export default function Presupuesto({
                                                         value={
                                                             data.amounts[
                                                                 r.category
-                                                            ] ?? ""
+                                                            ] ?? ''
                                                         }
                                                         disabled={!canManage}
                                                         onChange={(e) =>
-                                                            setData("amounts", {
+                                                            setData('amounts', {
                                                                 ...data.amounts,
                                                                 [r.category]:
                                                                     e.target
@@ -179,10 +179,10 @@ export default function Presupuesto({
                                                     {formatMoney(r.spent)}
                                                 </TableCell>
                                                 <TableCell
-                                                    className={`text-right tabular-nums ${pct !== null && pct > 100 ? "font-medium text-red-700" : ""}`}
+                                                    className={`text-right tabular-nums ${pct !== null && pct > 100 ? 'font-medium text-red-700' : ''}`}
                                                 >
                                                     {pct === null
-                                                        ? "—"
+                                                        ? '—'
                                                         : `${pct}%`}
                                                 </TableCell>
                                             </TableRow>
@@ -199,7 +199,7 @@ export default function Presupuesto({
                                         <TableCell className="text-right tabular-nums">
                                             {total > 0
                                                 ? `${Math.round((spent / total) * 100)}%`
-                                                : "—"}
+                                                : '—'}
                                         </TableCell>
                                     </TableRow>
                                 </TableBody>
@@ -222,7 +222,7 @@ export default function Presupuesto({
 
 Presupuesto.layout = {
     breadcrumbs: [
-        { title: "Finanzas", href: "/finanzas" },
-        { title: "Presupuesto", href: "/finanzas/presupuesto" },
+        { title: 'Finanzas', href: '/finanzas' },
+        { title: 'Presupuesto', href: '/finanzas/presupuesto' },
     ],
 };

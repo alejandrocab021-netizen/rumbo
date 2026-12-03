@@ -10,7 +10,11 @@ export function formatMoney(value: number | string | null | undefined): string {
 
 export function formatDate(
     value: string | null | undefined,
-    options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+    options: Intl.DateTimeFormatOptions = {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    },
 ): string {
     if (!value) {
         return '—';

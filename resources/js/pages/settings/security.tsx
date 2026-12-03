@@ -34,7 +34,9 @@ export default function Security(props: Props) {
             {props.warning && (
                 <Alert className="border-amber-300 bg-amber-50 text-amber-900">
                     <ShieldAlert />
-                    <AlertTitle>Verificación en dos pasos obligatoria</AlertTitle>
+                    <AlertTitle>
+                        Verificación en dos pasos obligatoria
+                    </AlertTitle>
                     <AlertDescription className="text-amber-900">
                         {props.warning}
                     </AlertDescription>
@@ -90,7 +92,9 @@ export default function Security(props: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Nueva contraseña</Label>
+                                <Label htmlFor="password">
+                                    Nueva contraseña
+                                </Label>
 
                                 <PasswordInput
                                     id="password"

@@ -64,7 +64,7 @@ export type MedicationSlot = {
     medication: string;
     dose: string;
     time: string;
-    status: "administrado" | "pendiente" | "omitido";
+    status: 'administrado' | 'pendiente' | 'omitido';
     status_label: string;
     administered_by: string | null;
     administered_at: string | null;
@@ -94,4 +94,39 @@ export type ConsentRow = {
     detail: string | null;
     partial: boolean;
     has_signature: boolean;
+};
+
+export type Vital = { key: string; label: string; value: string };
+
+export type MedicalHistoryData = {
+    blood_type: string | null;
+    allergies: string | null;
+    chronic_conditions: string | null;
+    current_medications: string | null;
+    surgical_history: string | null;
+    psychiatric_history: string | null;
+    family_history: string | null;
+    substance_history: string | null;
+    notes: string | null;
+    updated_by: string | null;
+    updated_at: string | null;
+};
+
+export type MedicalAssessmentRow = {
+    id: number;
+    session_id: number;
+    date: string | null;
+    type_label: string | null;
+    physician: string | null;
+    vitals: Vital[];
+    diagnosis: string | null;
+    withdrawal_risk: string | null;
+    withdrawal_label: string | null;
+};
+
+export type MedicalData = {
+    history: MedicalHistoryData | null;
+    fields: Option<keyof MedicalHistoryData>[];
+    bloodTypes: string[];
+    assessments: MedicalAssessmentRow[];
 };

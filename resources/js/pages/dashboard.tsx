@@ -9,13 +9,15 @@ const modules = import.meta.glob<{
     default: ComponentType<{ data: Record<string, unknown> }>;
 }>('../components/dashboard/*.tsx', { eager: true });
 
-const components: Record<string, ComponentType<{ data: Record<string, unknown> }>> =
-    Object.fromEntries(
-        Object.entries(modules).map(([path, mod]) => [
-            path.split('/').pop()!.replace('.tsx', ''),
-            mod.default,
-        ]),
-    );
+const components: Record<
+    string,
+    ComponentType<{ data: Record<string, unknown> }>
+> = Object.fromEntries(
+    Object.entries(modules).map(([path, mod]) => [
+        path.split('/').pop()!.replace('.tsx', ''),
+        mod.default,
+    ]),
+);
 
 export default function Dashboard({
     today,

@@ -23,7 +23,7 @@ class Audit
             'subject_id' => $subject?->getKey(),
             'description' => $description,
             'properties' => $properties ?: null,
-            'ip_address' => request()?->ip(),
+            'ip_address' => request()->ip(),
         ]);
     }
 }

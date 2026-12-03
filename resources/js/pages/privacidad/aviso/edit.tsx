@@ -1,20 +1,20 @@
-import { Head, Link, router, useForm } from "@inertiajs/react";
-import { Eye, Send } from "lucide-react";
-import type { FormEvent } from "react";
-import FormField from "@/components/form-field";
-import PageHeader from "@/components/page-header";
-import LegalReviewNotice from "@/components/privacidad/legal-review-notice";
-import type { NoticeSummary } from "@/components/privacidad/types";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Eye, Send } from 'lucide-react';
+import type { FormEvent } from 'react';
+import FormField from '@/components/form-field';
+import PageHeader from '@/components/page-header';
+import LegalReviewNotice from '@/components/privacidad/legal-review-notice';
+import type { NoticeSummary } from '@/components/privacidad/types';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function AvisoEdit({
     notice,
@@ -35,7 +35,7 @@ export default function AvisoEdit({
 
     const publish = () => {
         if (form.isDirty) {
-            window.alert("Guarda los cambios antes de publicar.");
+            window.alert('Guarda los cambios antes de publicar.');
 
             return;
         }
@@ -94,7 +94,7 @@ export default function AvisoEdit({
                                     id="version"
                                     value={form.data.version}
                                     onChange={(e) =>
-                                        form.setData("version", e.target.value)
+                                        form.setData('version', e.target.value)
                                     }
                                 />
                             </FormField>
@@ -108,7 +108,7 @@ export default function AvisoEdit({
                                     id="content"
                                     value={form.data.content}
                                     onChange={(e) =>
-                                        form.setData("content", e.target.value)
+                                        form.setData('content', e.target.value)
                                     }
                                     className="min-h-[60vh] font-mono text-xs leading-relaxed"
                                 />
@@ -148,8 +148,8 @@ export default function AvisoEdit({
 
 AvisoEdit.layout = {
     breadcrumbs: [
-        { title: "Privacidad y datos", href: "/privacidad" },
-        { title: "Aviso de privacidad", href: "/privacidad/aviso" },
-        { title: "Editar", href: "#" },
+        { title: 'Privacidad y datos', href: '/privacidad' },
+        { title: 'Aviso de privacidad', href: '/privacidad/aviso' },
+        { title: 'Editar', href: '#' },
     ],
 };
