@@ -42,9 +42,7 @@ class MedicoSection implements DashboardSection
         $mine = Resident::query()->active()->where('physician_id', $user->id);
 
         // Activos sin valoración médica (de ingreso) registrada: los míos y los que no tienen médico.
-        $pendingAssessment = Resident::query()->active()
-            ->where(fn ($q) => $q->where('physician_id', $user->id)->orWhereNull('physician_id'))
-            ->whereDoesntHave('clinicalSessions', fn ($q) => $q->where('type', 'valoracion_medica')->where('attendance', 'asistio'))
+        $pendingAssessment = Resident::query()->pendingMedicalAssessment($user->id)
             ->with('bed:id,label')
             ->orderBy('admission_date')
             ->get();

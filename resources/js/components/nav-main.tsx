@@ -7,9 +7,18 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
-export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
+export function NavMain({
+    label,
+    items,
+    activeHref,
+}: {
+    label: string;
+    items: NavItem[];
+    activeHref?: string;
+}) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
@@ -22,7 +31,11 @@ export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
-                            isActive={isCurrentOrParentUrl(item.href)}
+                            isActive={
+                                activeHref !== undefined
+                                    ? toUrl(item.href) === activeHref
+                                    : isCurrentOrParentUrl(item.href)
+                            }
                             tooltip={{ children: item.title }}
                             className="h-10 rounded-full px-4 text-sidebar-foreground hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground [&>svg]:size-5"
                         >

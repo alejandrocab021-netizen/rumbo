@@ -1,10 +1,12 @@
 import { Link, router } from '@inertiajs/react';
 import {
     ClipboardList,
+    FileText,
     Pill,
     Stethoscope,
     TriangleAlert,
     UserRound,
+    UserRoundCheck,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
@@ -67,6 +69,23 @@ const tones: Record<string, StatusTone> = {
     reprogramada: 'warning',
 };
 
+const shortcuts = [
+    {
+        label: 'Registrar consulta',
+        href: '/medico/consultas',
+        icon: Stethoscope,
+    },
+    {
+        label: 'Pendientes de valoración',
+        href: '/medico/pendientes',
+        icon: ClipboardList,
+    },
+    { label: 'Mis pacientes', href: '/medico/pacientes', icon: UserRoundCheck },
+    { label: 'Recetas vigentes', href: '/medico/recetas', icon: FileText },
+    { label: 'Medicación del día', href: '/residentes/medicacion', icon: Pill },
+    { label: 'Residentes', href: '/residentes', icon: UserRound },
+];
+
 const alertClass: Record<string, string> = {
     danger: 'border-red-200 bg-red-50 text-red-900',
     warning: 'border-amber-200 bg-amber-50 text-amber-900',
@@ -100,11 +119,29 @@ export default function MedicoDashboard({
                 Atención médica
             </h2>
 
+            <nav
+                aria-label="Accesos directos del médico"
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+            >
+                {shortcuts.map((s) => (
+                    <Link
+                        key={s.href}
+                        href={s.href}
+                        className="flex flex-col items-start gap-2 rounded-xl border bg-card p-4 text-sm font-medium shadow-xs transition hover:border-primary hover:bg-primary/5"
+                    >
+                        <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <s.icon className="size-5" />
+                        </span>
+                        {s.label}
+                    </Link>
+                ))}
+            </nav>
+
             <Card>
-                <CardContent className="flex flex-col gap-3 md:flex-row md:items-end">
+                <CardContent>
                     <form
                         onSubmit={consult}
-                        className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-end"
+                        className="flex flex-col gap-2 sm:flex-row sm:items-end"
                     >
                         <label className="grid flex-1 gap-1.5 text-sm font-medium">
                             Registrar consulta médica
@@ -125,18 +162,6 @@ export default function MedicoDashboard({
                             <Stethoscope /> Registrar consulta
                         </Button>
                     </form>
-                    <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" asChild>
-                            <Link href="/residentes/medicacion">
-                                <Pill /> Medicación del día
-                            </Link>
-                        </Button>
-                        <Button variant="outline" asChild>
-                            <Link href="/residentes">
-                                <UserRound /> Residentes
-                            </Link>
-                        </Button>
-                    </div>
                 </CardContent>
             </Card>
 

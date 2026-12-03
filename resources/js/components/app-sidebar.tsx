@@ -1,17 +1,22 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    ClipboardList,
+    FileText,
     HandCoins,
     LayoutGrid,
     Pill,
+    Stethoscope,
     Settings,
     ShieldCheck,
     UserCog,
     UserRound,
+    UserRoundCheck,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import {
     Sidebar,
     SidebarContent,
@@ -21,11 +26,14 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { toUrl } from '@/lib/utils';
 import type { NavItem, Organization } from '@/types';
 
 type ModuleNavItem = NavItem & {
-    group: 'Operación' | 'Administración';
+    group: 'Operación' | 'Atención médica' | 'Administración';
     permission?: string;
+    /** Solo para este rol (listas personales, p. ej. las del médico). */
+    role?: string;
     module?: keyof Organization['modules'];
     hideWhenModule?: keyof Organization['modules'];
 };
@@ -48,10 +56,46 @@ const items: ModuleNavItem[] = [
         module: 'residencia',
     },
     {
+        title: 'Mis pacientes',
+        href: '/medico/pacientes',
+        icon: UserRoundCheck,
+        group: 'Atención médica',
+        permission: 'medical.write',
+        role: 'medico',
+        module: 'residencia',
+    },
+    {
+        title: 'Registrar consulta',
+        href: '/medico/consultas',
+        icon: Stethoscope,
+        group: 'Atención médica',
+        permission: 'medical.write',
+        role: 'medico',
+        module: 'residencia',
+    },
+    {
+        title: 'Por valorar',
+        href: '/medico/pendientes',
+        icon: ClipboardList,
+        group: 'Atención médica',
+        permission: 'medical.write',
+        role: 'medico',
+        module: 'residencia',
+    },
+    {
+        title: 'Recetas vigentes',
+        href: '/medico/recetas',
+        icon: FileText,
+        group: 'Atención médica',
+        permission: 'medical.write',
+        role: 'medico',
+        module: 'residencia',
+    },
+    {
         title: 'Medicación del día',
         href: '/residentes/medicacion',
         icon: Pill,
-        group: 'Operación',
+        group: 'Atención médica',
         permission: 'medication.manage',
         module: 'residencia',
     },
@@ -98,14 +142,22 @@ const items: ModuleNavItem[] = [
 
 export function AppSidebar() {
     const { auth, organization } = usePage().props;
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     const visible = items.filter(
         (item) =>
             (!item.permission || auth.permissions.includes(item.permission)) &&
+            (!item.role || auth.role === item.role) &&
             (!item.module || organization?.modules[item.module] !== false) &&
             (!item.hideWhenModule ||
                 organization?.modules[item.hideWhenModule] === false),
     );
+
+    // Solo se resalta la opción más específica (p. ej. "Medicación del día" y no también "Residentes").
+    const activeHref = visible
+        .map((item) => toUrl(item.href))
+        .filter((href) => isCurrentOrParentUrl(href))
+        .sort((a, b) => b.length - a.length)[0];
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -122,7 +174,9 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                {(['Operación', 'Administración'] as const).map((group) => {
+                {(
+                    ['Operación', 'Atención médica', 'Administración'] as const
+                ).map((group) => {
                     const groupItems = visible.filter(
                         (item) => item.group === group,
                     );
@@ -133,6 +187,7 @@ export function AppSidebar() {
                                 key={group}
                                 label={group}
                                 items={groupItems}
+                                activeHref={activeHref}
                             />
                         )
                     );

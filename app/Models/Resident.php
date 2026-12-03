@@ -137,6 +137,18 @@ class Resident extends Model
         $query->whereIn('status', ['valoracion', 'tratamiento']);
     }
 
+    /**
+     * Activos que aún no tienen valoración médica realizada, del médico dado o sin médico asignado.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopePendingMedicalAssessment($query, int $physicianId): void
+    {
+        $query->active()
+            ->where(fn ($q) => $q->where('physician_id', $physicianId)->orWhereNull('physician_id'))
+            ->whereDoesntHave('clinicalSessions', fn ($q) => $q->where('type', 'valoracion_medica')->where('attendance', 'asistio'));
+    }
+
     /** @return HasMany<Consent, $this> */
     public function consents(): HasMany
     {
