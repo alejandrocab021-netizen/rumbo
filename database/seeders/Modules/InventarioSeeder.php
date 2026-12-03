@@ -40,6 +40,7 @@ class InventarioSeeder extends Seeder
 
         $today = now();
         // [categoría, nombre, unidad, mínimo, ubicación, [[cantidad, días atrás, caduca en días|null, lote]], [[salida, días atrás]]]
+        /** @var list<array{string, string, string, int, string, list<array{int, int, int|null, string|null}>, list<array{int, int}>}> $items */
         $items = [
             ['Medicamentos', 'Paracetamol 500 mg', 'caja', 5, 'Botiquín', [[12, 40, 300, 'PA-2291'], [6, 10, 20, 'PA-1874']], [[4, 5]]],
             ['Medicamentos', 'Omeprazol 20 mg', 'caja', 4, 'Botiquín', [[3, 30, 200, 'OM-5520']], [[1, 3]]],
@@ -69,6 +70,7 @@ class InventarioSeeder extends Seeder
 
         $staff = StaffMember::where('status', 'activo')->orderBy('id')->get();
         // [categoría, nombre, serie, valor, condición, ubicación, estado, índice de responsable, días para devolver]
+        /** @var list<array{string, string, string|null, int, string, string, string, int|null, int|null}> $assets */
         $assets = [
             ['Herramientas', 'Taladro inalámbrico', 'DW-88213', 2400, 'bueno', 'Taller', 'prestado', 0, -2],
             ['Herramientas', 'Juego de desarmadores', null, 450, 'regular', 'Taller', 'disponible', null, null],
@@ -86,11 +88,12 @@ class InventarioSeeder extends Seeder
                 'category_id' => $cat[$category], 'name' => $name, 'serial' => $serial, 'value' => $value,
                 'condition' => $condition, 'location' => $location, 'acquired_on' => $today->copy()->subMonths(8)->toDateString(),
             ]);
-            $asset->folio = Folio::format('inventory_asset', 'INV-', 3);
-            $asset->status = $status;
-            $asset->responsible_id = $responsible?->id;
-            $asset->due_on = $status === 'prestado' && $due !== null ? $today->copy()->addDays($due)->toDateString() : null;
-            $asset->save();
+            $asset->forceFill([
+                'folio' => Folio::format('inventory_asset', 'INV-', 3),
+                'status' => $status,
+                'responsible_id' => $responsible?->id,
+                'due_on' => $status === 'prestado' && $due !== null ? $today->copy()->addDays($due)->toDateString() : null,
+            ])->save();
 
             InventoryAssetEvent::create(['asset_id' => $asset->id, 'status' => 'disponible', 'user_id' => $user?->id,
                 'date' => $today->copy()->subMonths(8)->toDateString(), 'notes' => 'Alta en el inventario']);

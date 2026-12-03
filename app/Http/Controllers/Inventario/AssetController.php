@@ -142,10 +142,11 @@ class AssetController extends Controller
         $keepsResponsible = in_array($data['status'], InventoryAsset::NEEDS_RESPONSIBLE, true);
 
         DB::transaction(function () use ($a, $data, $keepsResponsible) {
-            $a->status = $data['status'];
-            $a->responsible_id = $keepsResponsible ? $data['responsible_id'] : null;
-            $a->due_on = $data['status'] === 'prestado' ? ($data['due_on'] ?? null) : null;
-            $a->save();
+            $a->forceFill([
+                'status' => $data['status'],
+                'responsible_id' => $keepsResponsible ? $data['responsible_id'] : null,
+                'due_on' => $data['status'] === 'prestado' ? ($data['due_on'] ?? null) : null,
+            ])->save();
 
             InventoryAssetEvent::create([
                 'asset_id' => $a->id,

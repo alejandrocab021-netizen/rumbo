@@ -63,8 +63,8 @@ class InventoryItem extends Model
         return $this->hasMany(InventoryMovement::class, 'item_id');
     }
 
-    /** @param Builder<self> $query */
-    public function scopeBelowMinimum($query): void
+    /** @param  Builder<self>  $query */
+    public function scopeBelowMinimum(Builder $query): void
     {
         $query->where('active', true)->where('min_stock', '>', 0)->whereColumn('stock', '<', 'min_stock');
     }

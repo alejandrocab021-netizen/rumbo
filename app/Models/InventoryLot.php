@@ -38,8 +38,12 @@ class InventoryLot extends Model
         return $this->belongsTo(InventoryItem::class, 'item_id');
     }
 
-    /** Lotes con existencia que caducan dentro del aviso (incluye los ya caducados). @param Builder<self> $query */
-    public function scopeExpiringSoon($query): void
+    /**
+     * Lotes con existencia que caducan dentro del aviso (incluye los ya caducados).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeExpiringSoon(Builder $query): void
     {
         $query->where('quantity', '>', 0)
             ->whereNotNull('expires_on')
