@@ -28,4 +28,8 @@ enum Permission: string
 
     case PrivacyView = 'privacy.view';
     case PrivacyManage = 'privacy.manage';            // ARCO, aviso, consentimientos
+
+    case InventoryView = 'inventory.view';            // Ver existencias y activos
+    case InventoryMove = 'inventory.move';            // Registrar entradas y salidas de consumibles
+    case InventoryManage = 'inventory.manage';        // Artículos, activos y categorías
 }

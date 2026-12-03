@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     HandCoins,
     LayoutGrid,
+    Package,
     Settings,
     ShieldCheck,
     UserCog,
@@ -53,6 +54,14 @@ const items: ModuleNavItem[] = [
         group: 'Operación',
         permission: 'finance.view',
         module: 'finanzas',
+    },
+    {
+        title: 'Inventario',
+        href: '/inventario',
+        icon: Package,
+        group: 'Operación',
+        permission: 'inventory.view',
+        module: 'inventario',
     },
     {
         title: 'Personal y voluntarios',
