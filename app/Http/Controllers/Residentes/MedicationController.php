@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Residentes;
 
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
+use App\Models\InventoryItem;
 use App\Models\MedicationAdministration;
 use App\Models\Prescription;
 use App\Models\Resident;
 use App\Support\Audit;
+use App\Support\Inventario\Dispensing;
+use App\Support\Inventario\Stock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -148,6 +151,51 @@ class MedicationController extends Controller
         $label = mb_strtolower(MedicationAdministration::STATUSES[$data['status']]);
         Audit::log('updated', $prescription, "registró medicación {$label} ({$data['time']}) en el expediente {$resident->folio}");
         Inertia::flash('toast', ['type' => 'success', 'message' => "Toma de las {$data['time']} marcada como {$label}."]);
+
+        return back();
+    }
+
+    /** Surtir una receta: descuenta del inventario la cantidad entregada (salida por consumo, FEFO). */
+    public function dispense(Request $request, Resident $resident, Prescription $prescription): RedirectResponse
+    {
+        abort_unless($prescription->resident_id === $resident->id, 404);
+        abort_unless(Dispensing::allowedFor($request->user()), 403);
+        $this->ensureActive($resident);
+
+        if (! $prescription->active) {
+            throw ValidationException::withMessages(['quantity' => 'La prescripción está suspendida.']);
+        }
+
+        $data = $request->validate([
+            'inventory_item_id' => ['required', 'integer'],
+            'quantity' => ['required', 'numeric', 'gt:0', 'max:9999'],
+            'lot_id' => ['nullable', 'integer'],
+            'notes' => ['nullable', 'string', 'max:150'],
+        ], [], [
+            'inventory_item_id' => 'artículo',
+            'quantity' => 'cantidad',
+            'lot_id' => 'lote',
+            'notes' => 'observaciones',
+        ]);
+
+        $item = InventoryItem::query()->where('active', true)
+            ->whereHas('category', fn ($q) => $q->where('kind', 'consumible'))
+            ->find($data['inventory_item_id']);
+        if (! $item) {
+            throw ValidationException::withMessages(['inventory_item_id' => 'Elige un artículo consumible del inventario.']);
+        }
+
+        $lotId = isset($data['lot_id']) ? (int) $data['lot_id'] : null;
+        if ($lotId && ! $item->lots()->whereKey($lotId)->exists()) {
+            throw ValidationException::withMessages(['lot_id' => 'El lote no corresponde al artículo.']);
+        }
+
+        $quantity = (float) $data['quantity'];
+        Dispensing::dispense($prescription, $item, $quantity, $lotId, $data['notes'] ?? null, $resident->folio);
+
+        $qty = Stock::fmt($quantity);
+        Audit::log('updated', $prescription, "surtió {$qty} {$item->unit} del inventario para el expediente {$resident->folio}");
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Surtido: {$qty} {$item->unit} de {$item->name}. Quedan ".Stock::fmt((float) $item->stock).'.']);
 
         return back();
     }

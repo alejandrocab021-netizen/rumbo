@@ -81,6 +81,29 @@ export type PrescriptionRow = {
     instructions: string | null;
     active: boolean;
     prescriber: string | null;
+    inventory_item_id: number | null;
+    /** Lo surtido desde el inventario (solo si el usuario puede surtir y la receta ya tiene artículo). */
+    dispensed: {
+        item: string;
+        unit: string;
+        quantity: number;
+        last: string | null;
+    } | null;
+};
+
+/** Artículo consumible del inventario para surtir una receta, con sus lotes disponibles (FEFO). */
+export type InventoryOption = {
+    id: number;
+    name: string;
+    category: string;
+    unit: string;
+    stock: number;
+    lots: {
+        id: number;
+        code: string | null;
+        expires_on: string | null;
+        quantity: number;
+    }[];
 };
 
 export type ConsentRow = {

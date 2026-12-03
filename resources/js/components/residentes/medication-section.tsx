@@ -1,11 +1,20 @@
 import { router, useForm } from '@inertiajs/react';
-import { Check, Plus, RotateCcw, TriangleAlert, X } from 'lucide-react';
+import {
+    Check,
+    PackageMinus,
+    Plus,
+    RotateCcw,
+    TriangleAlert,
+    X,
+} from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import EmptyState from '@/components/empty-state';
 import FormField from '@/components/form-field';
+import DispenseDialog from '@/components/residentes/dispense-dialog';
 import InputError from '@/components/input-error';
 import type {
+    InventoryOption,
     MedicationSlot,
     PrescriptionRow,
 } from '@/components/residentes/types';
@@ -52,6 +61,7 @@ export default function MedicationSection({
     canPrescribe,
     allergies,
     todayDate,
+    inventory,
 }: {
     residentId: number;
     today: MedicationSlot[];
@@ -62,8 +72,11 @@ export default function MedicationSection({
     canPrescribe: boolean;
     allergies?: string | null;
     todayDate: string;
+    /** Artículos para surtir; null si el usuario no puede surtir o no hay módulo Inventario. */
+    inventory?: InventoryOption[] | null;
 }) {
     const [open, setOpen] = useState(false);
+    const [dispensing, setDispensing] = useState<PrescriptionRow | null>(null);
 
     const mark = (slot: MedicationSlot, status: MedicationSlot['status']) =>
         router.post(
@@ -255,6 +268,16 @@ export default function MedicationSection({
                                                 {p.instructions}
                                             </p>
                                         )}
+                                        {p.dispensed && (
+                                            <p className="text-xs text-muted-foreground">
+                                                Surtido: {p.dispensed.quantity}{' '}
+                                                {p.dispensed.unit} de{' '}
+                                                {p.dispensed.item}
+                                                {p.dispensed.last
+                                                    ? ` · último el ${formatDate(p.dispensed.last)}`
+                                                    : ''}
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <StatusBadge
@@ -264,6 +287,15 @@ export default function MedicationSection({
                                         >
                                             {p.active ? 'Activa' : 'Suspendida'}
                                         </StatusBadge>
+                                        {inventory && p.active && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => setDispensing(p)}
+                                            >
+                                                <PackageMinus /> Surtir
+                                            </Button>
+                                        )}
                                         {canPrescribe && p.active && (
                                             <Button
                                                 size="sm"
@@ -280,6 +312,15 @@ export default function MedicationSection({
                     )}
                 </CardContent>
             </Card>
+
+            {dispensing && inventory && (
+                <DispenseDialog
+                    residentId={residentId}
+                    prescription={dispensing}
+                    inventory={inventory}
+                    onClose={() => setDispensing(null)}
+                />
+            )}
 
             {open && (
                 <PrescriptionDialog

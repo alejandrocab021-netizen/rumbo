@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $date
  * @property int|null $user_id
  * @property string|null $notes
+ * @property int|null $prescription_id
  */
 class InventoryMovement extends Model
 {

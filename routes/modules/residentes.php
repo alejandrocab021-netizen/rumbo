@@ -49,6 +49,7 @@ Route::middleware('module:residencia')->prefix('residentes')->name('residentes.'
 
         Route::post('medicacion', [MedicationController::class, 'store'])->name('medication.store');
         Route::post('medicacion/{prescription}/suspender', [MedicationController::class, 'suspend'])->whereNumber('prescription')->name('medication.suspend');
+        Route::post('medicacion/{prescription}/surtir', [MedicationController::class, 'dispense'])->whereNumber('prescription')->name('medication.dispense');
         Route::post('medicacion/{prescription}/administraciones', [MedicationController::class, 'administer'])->whereNumber('prescription')->name('medication.administer');
     });
 });
