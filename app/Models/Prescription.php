@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $end_date
  * @property string|null $instructions
  * @property bool $active
+ * @property int|null $inventory_item_id
  */
 class Prescription extends Model
 {
@@ -55,6 +56,22 @@ class Prescription extends Model
     public function prescriber(): BelongsTo
     {
         return $this->belongsTo(User::class, 'prescribed_by');
+    }
+
+    /** @return BelongsTo<InventoryItem, $this> */
+    public function inventoryItem(): BelongsTo
+    {
+        return $this->belongsTo(InventoryItem::class);
+    }
+
+    /**
+     * Salidas de inventario con las que se ha surtido esta receta.
+     *
+     * @return HasMany<InventoryMovement, $this>
+     */
+    public function dispensations(): HasMany
+    {
+        return $this->hasMany(InventoryMovement::class);
     }
 
     /** @return HasMany<MedicationAdministration, $this> */

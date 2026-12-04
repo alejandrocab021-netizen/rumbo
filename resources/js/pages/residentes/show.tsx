@@ -23,6 +23,7 @@ import {
 import ResidentStatus from '@/components/residentes/resident-status';
 import type {
     ConsentRow,
+    InventoryOption,
     MedicalData,
     MedicationSlot,
     Option,
@@ -66,6 +67,7 @@ type Props = {
     medication: {
         today: MedicationSlot[];
         prescriptions: PrescriptionRow[];
+        inventory: InventoryOption[] | null;
     } | null;
     medical: MedicalData | null;
     consents: ConsentRow[];
@@ -76,6 +78,7 @@ type Props = {
         viewMedication: boolean;
         manageMedication: boolean;
         prescribe: boolean;
+        dispense: boolean;
         writeMedical: boolean;
         viewSignature: boolean;
     };
@@ -283,6 +286,9 @@ export default function ResidentesShow(props: Props) {
                         canPrescribe={can.prescribe}
                         allergies={props.medical?.history?.allergies}
                         todayDate={props.today}
+                        inventory={
+                            can.dispense ? props.medication.inventory : null
+                        }
                     />
                 )}
 

@@ -20,6 +20,7 @@ use App\Models\TreatmentPlanItem;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Folio;
+use App\Support\Inventario\Dispensing;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -343,7 +344,7 @@ class ResidentController extends Controller
                     'type_label' => ClinicalSession::TYPES[$a->type] ?? $a->type,
                     'therapist' => $a->therapist?->name,
                 ]),
-            'medication' => $canMedication ? $this->medicationData($resident) : null,
+            'medication' => $canMedication ? $this->medicationData($resident, Dispensing::allowedFor($user)) : null,
             'medical' => $canClinical ? $this->medicalData($resident) : null,
             'consents' => $resident->consents()->orderBy('id')->get()->map(fn (Consent $c) => [
                 'id' => $c->id,
@@ -365,6 +366,7 @@ class ResidentController extends Controller
                 'viewMedication' => $canMedication,
                 'manageMedication' => Gate::allows('manageMedication', $resident) && $resident->isActive(),
                 'prescribe' => Gate::allows('prescribe', $resident),
+                'dispense' => $canMedication && $resident->isActive() && Dispensing::allowedFor($user),
                 'writeMedical' => Gate::allows('writeMedical', $resident),
                 'viewSignature' => $user->can(Permission::ResidentsManage->value) || $user->can(Permission::PrivacyView->value),
             ],
@@ -533,12 +535,16 @@ class ResidentController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function medicationData(Resident $resident): array
+    private function medicationData(Resident $resident, bool $withInventory): array
     {
+        $prescriptions = $resident->prescriptions()->with(['prescriber:id,name', 'inventoryItem:id,name,unit'])
+            ->orderByDesc('active')->orderByDesc('start_date')->get();
+        $dispensed = $withInventory ? Dispensing::totals($prescriptions->pluck('id')->all()) : [];
+
         return [
             'today' => MedicationAdministration::slotsFor(now(), $resident->id),
-            'prescriptions' => $resident->prescriptions()->with('prescriber:id,name')
-                ->orderByDesc('active')->orderByDesc('start_date')->get()
+            'inventory' => $withInventory ? Dispensing::itemOptions() : null,
+            'prescriptions' => $prescriptions
                 ->map(fn (Prescription $p) => [
                     'id' => $p->id,
                     'medication' => $p->medication,
@@ -549,6 +555,13 @@ class ResidentController extends Controller
                     'instructions' => $p->instructions,
                     'active' => $p->active,
                     'prescriber' => $p->prescriber?->name,
+                    'inventory_item_id' => $p->inventory_item_id,
+                    'dispensed' => $withInventory && $p->inventoryItem ? [
+                        'item' => $p->inventoryItem->name,
+                        'unit' => $p->inventoryItem->unit,
+                        'quantity' => $dispensed[$p->id]['quantity'] ?? 0.0,
+                        'last' => $dispensed[$p->id]['last'] ?? null,
+                    ] : null,
                 ]),
         ];
     }

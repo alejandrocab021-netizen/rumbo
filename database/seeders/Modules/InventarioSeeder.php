@@ -46,6 +46,13 @@ class InventarioSeeder extends Seeder
             ['Medicamentos', 'Omeprazol 20 mg', 'caja', 4, 'Botiquín', [[3, 30, 200, 'OM-5520']], [[1, 3]]],
             ['Medicamentos', 'Complejo B inyectable', 'frasco', 2, 'Botiquín', [[6, 60, 150, 'CB-1102']], []],
             ['Medicamentos', 'Suero oral', 'pieza', 10, 'Botiquín', [[24, 20, 25, null]], [[6, 2]]],
+            // Los que recetan los médicos en el ejemplo de Residentes (se surten desde la receta).
+            ['Medicamentos', 'Naltrexona 50 mg', 'tableta', 30, 'Farmacia', [[90, 35, 400, 'NX-3301']], []],
+            ['Medicamentos', 'Sertralina 50 mg', 'tableta', 30, 'Farmacia', [[60, 20, 500, 'SE-7720']], []],
+            ['Medicamentos', 'Ácido fólico 5 mg', 'tableta', 30, 'Farmacia', [[100, 25, 300, 'AF-1180']], []],
+            ['Medicamentos', 'Tiamina 100 mg', 'tableta', 20, 'Farmacia', [[40, 10, 220, 'TI-0912']], []],
+            ['Medicamentos', 'Complejo B tabletas', 'tableta', 30, 'Farmacia', [[25, 40, 18, 'CB-0420']], []],
+            ['Medicamentos', 'Melatonina 3 mg', 'tableta', 10, 'Farmacia', [[30, 15, 365, 'ME-5521']], []],
             ['Alimentos', 'Arroz', 'kg', 10, 'Bodega de cocina', [[25, 15, 180, null]], [[8, 3]]],
             ['Alimentos', 'Frijol negro', 'kg', 10, 'Bodega de cocina', [[20, 15, 240, null]], [[13, 2]]],
             ['Alimentos', 'Leche entera', 'litro', 12, 'Refrigerador', [[24, 6, 4, null]], [[10, 1]]],

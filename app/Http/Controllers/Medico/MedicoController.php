@@ -9,6 +9,7 @@ use App\Models\ClinicalSession;
 use App\Models\Prescription;
 use App\Models\Resident;
 use App\Support\Audit;
+use App\Support\Inventario\Dispensing;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -76,13 +77,18 @@ class MedicoController extends Controller
         $prescriptions = Prescription::query()
             ->activeOn($today)
             ->whereHas('resident', fn ($q) => $q->active()->where('physician_id', $user->id))
-            ->with('resident:id,folio,first_name,last_name')
+            ->with(['resident:id,folio,first_name,last_name', 'inventoryItem:id,name,unit'])
             ->orderBy('resident_id')
+            ->orderBy('id')
             ->get();
+        $canDispense = Dispensing::allowedFor($user);
+        $dispensed = $canDispense ? Dispensing::totals($prescriptions->pluck('id')->all()) : [];
 
         Audit::log('viewed', null, 'consultó las recetas vigentes de sus pacientes');
 
         return Inertia::render('medico/recetas', [
+            'canDispense' => $canDispense,
+            'inventory' => $canDispense ? Dispensing::itemOptions() : null,
             'prescriptions' => $prescriptions->map(fn (Prescription $p) => [
                 'id' => $p->id,
                 'resident_id' => $p->resident_id,
@@ -93,6 +99,13 @@ class MedicoController extends Controller
                 'start_date' => $p->start_date->toDateString(),
                 'end_date' => $p->end_date?->toDateString(),
                 'ending_soon' => $p->end_date !== null && $p->end_date->lte($today->copy()->addDays(3)),
+                'inventory_item_id' => $p->inventory_item_id,
+                'dispensed' => $canDispense && $p->inventoryItem ? [
+                    'item' => $p->inventoryItem->name,
+                    'unit' => $p->inventoryItem->unit,
+                    'quantity' => $dispensed[$p->id]['quantity'] ?? 0.0,
+                    'last' => $dispensed[$p->id]['last'] ?? null,
+                ] : null,
             ])->values(),
         ]);
     }

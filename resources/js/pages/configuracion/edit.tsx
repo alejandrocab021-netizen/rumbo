@@ -88,7 +88,8 @@ export default function ConfiguracionEdit({
 
     return (
         <>
-            <Head title="Configuración" />
+            {/* key: al guardar otro nombre del sistema, la pestaña se actualiza sin recargar. */}
+            <Head key={settings.system_name ?? ''} title="Configuración" />
             <form onSubmit={submit} className="flex flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title="Configuración del sistema"
