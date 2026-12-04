@@ -10,9 +10,9 @@ const appName = import.meta.env.VITE_APP_NAME || 'Rumbo';
 
 void createInertiaApp({
     title: (title, page) => {
+        const organization = page.props.organization as Organization | null;
         const name =
-            (page.props.organization as Organization | null)?.system_name ||
-            appName;
+            organization?.system_name || organization?.short_name || appName;
 
         return title ? `${title} - ${name}` : name;
     },

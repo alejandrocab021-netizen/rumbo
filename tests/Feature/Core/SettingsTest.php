@@ -44,6 +44,9 @@ class SettingsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('organization.system_name', 'Sistema Esperanza'));
 
+        Organization::query()->update(['system_name' => null, 'short_name' => 'Centro Luz']);
+        $this->get('/login')->assertSee('<title>Centro Luz</title>', false);
+
         Organization::factory()->create();
 
         $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('organization', null));

@@ -15,7 +15,7 @@
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ $page['props']['organization']['system_name'] ?? config('app.name', 'Rumbo') }}</title>
+            <title>{{ ($page['props']['organization']['system_name'] ?? null) ?: ($page['props']['organization']['short_name'] ?? config('app.name', 'Rumbo')) }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
