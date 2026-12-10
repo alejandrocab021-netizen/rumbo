@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAuthorization();
+
+        // Detrás de un proxy que no avisa del HTTPS, APP_URL con https:// obliga a generar enlaces seguros.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         // Marca el inicio de la sesión para cerrarla a las 24 horas (EnforceSessionMaxAge).
         Event::listen(Login::class, fn () => session()->put(EnforceSessionMaxAge::SESSION_KEY, now()->getTimestamp()));
