@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['sidebar_state']);
 
+        // La app solo se expone detrás de un proxy (Nginx, Cloudflare, túnel): respeta su HTTPS y host.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'tenant' => ResolveOrganization::class,
             '2fa' => EnsureTwoFactorEnabled::class,
