@@ -10,6 +10,7 @@ import {
     Settings,
     ShieldCheck,
     UserCog,
+    UserPlus,
     UserRound,
     UserRoundCheck,
     Users,
@@ -47,6 +48,15 @@ const items: ModuleNavItem[] = [
         href: '/dashboard',
         icon: LayoutGrid,
         group: 'Operación',
+    },
+    {
+        title: 'Nuevo ingreso',
+        href: '/residentes/nuevo',
+        icon: UserPlus,
+        group: 'Operación',
+        permission: 'admissions.create',
+        role: 'recepcion',
+        module: 'residencia',
     },
     {
         title: 'Residentes',

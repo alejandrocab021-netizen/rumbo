@@ -38,6 +38,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { formatDate, formatMoney } from '@/lib/format';
+import { useCan } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 
 type Option<T = string> = { value: T; label: string };
@@ -252,6 +253,7 @@ function stepOfField(field: string): number {
 
 export default function ResidentesCreate(props: Props) {
     const [step, setStep] = useState(0);
+    const canViewResidents = useCan('residents.view');
     const {
         data,
         setData,
@@ -1643,7 +1645,13 @@ export default function ResidentesCreate(props: Props) {
 
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <Button variant="ghost" className="text-primary" asChild>
-                        <Link href="/residentes">Cancelar</Link>
+                        <Link
+                            href={
+                                canViewResidents ? '/residentes' : '/dashboard'
+                            }
+                        >
+                            Cancelar
+                        </Link>
                     </Button>
                     <div className="flex flex-col-reverse gap-3 sm:flex-row">
                         {step > 0 && (
