@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\Storage;
  * @property string $name
  * @property string|null $short_name
  * @property array<string, bool>|null $modules
+ * @property string|null $price_medical_assessment
+ * @property string|null $price_medical_followup
+ * @property string|null $price_toxicology
  */
 class Organization extends Model
 {
@@ -29,12 +32,16 @@ class Organization extends Model
         'phone', 'email', 'website', 'rfc', 'address', 'city', 'state', 'postal_code',
         'privacy_officer', 'privacy_email', 'receipt_start_folio', 'receipt_legend',
         'beds_total', 'modules', 'active',
+        'price_medical_assessment', 'price_medical_followup', 'price_toxicology',
     ];
 
     protected function casts(): array
     {
         return [
             'modules' => 'array',
+            'price_medical_assessment' => 'decimal:2',
+            'price_medical_followup' => 'decimal:2',
+            'price_toxicology' => 'decimal:2',
             'active' => 'boolean',
             'receipt_start_folio' => 'integer',
             'beds_total' => 'integer',

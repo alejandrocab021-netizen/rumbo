@@ -17,6 +17,12 @@ class AdmissionTest extends TestCase
 {
     use RefreshDatabase, ResidentesHelpers;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+    }
+
     /** @return array<string, mixed> */
     private function payload(array $overrides = []): array
     {
@@ -36,9 +42,11 @@ class AdmissionTest extends TestCase
             'primary_substance' => 'Alcohol',
             'monthly_fee' => 2500,
             'admission_reason' => 'Consumo diario con deterioro familiar.',
-            'family_name' => 'Elena Arriaga',
-            'family_relationship' => 'Hermana',
-            'family_phone' => '984 333 4444',
+            'family' => [['name' => 'Elena Arriaga', 'relationship' => 'Hermana', 'phone' => '984 333 4444']],
+            'photo' => UploadedFile::fake()->image('rostro.jpg', 450, 600),
+            'medical_date' => now()->addDay()->toDateString(),
+            'medical_time' => '10:00',
+            'toxicology_date' => now()->toDateString(),
             'consent_privacy' => true,
             'consent_sensitive' => true,
             'purposes' => ['family_followup' => true, 'events' => true, 'statistics' => true, 'donations' => false],
@@ -78,7 +86,9 @@ class AdmissionTest extends TestCase
         $this->assertSame('R-001', $resident->folio);
         $this->assertSame($bed->id, $resident->bed_id);
         $this->assertSame($bed->residence_area_id, $resident->residence_area_id);
-        $this->assertSame(12, $resident->program_weeks);
+        // Salida programada: 6 meses después del ingreso.
+        $this->assertSame(now()->addMonths(6)->toDateString(), $resident->planned_discharge_date?->toDateString());
+        $this->assertContains($resident->program_weeks, [26, 27]);
         $this->assertSame('Alcohol', $resident->primary_substance);
 
         // Sustancia y motivo se guardan cifrados.

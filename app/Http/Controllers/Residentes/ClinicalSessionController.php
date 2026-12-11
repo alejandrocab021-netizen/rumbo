@@ -10,6 +10,7 @@ use App\Models\MedicalAssessment;
 use App\Models\Resident;
 use App\Models\ResidentAppointment;
 use App\Support\Audit;
+use App\Support\Ingreso\MedicalFollowUp;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -112,11 +113,20 @@ class ClinicalSessionController extends Controller
             }
 
             // La cita pendiente de ese día queda atendida; si no había, se agrega a la agenda.
+            // Las médicas atienden la siguiente cita médica pendiente del mismo tipo aunque se haya movido de día.
+            $isMedical = $medical !== null;
             $appointment = $resident->appointments()
                 ->where('status', 'pendiente')
-                ->whereDate('scheduled_at', $data['session_date'])
+                ->when($isMedical, fn ($q) => $q->where('type', $data['type'])
+                    ->whereDate('scheduled_at', '<=', CarbonImmutable::parse($data['session_date'])->addDays(7)->toDateString()))
+                ->when(! $isMedical, fn ($q) => $q->whereDate('scheduled_at', $data['session_date']))
                 ->orderBy('scheduled_at')
-                ->first();
+                ->first()
+                ?? ($isMedical ? $resident->appointments()
+                    ->where('status', 'pendiente')
+                    ->whereDate('scheduled_at', $data['session_date'])
+                    ->orderBy('scheduled_at')
+                    ->first() : null);
 
             $status = ResidentAppointment::statusForAttendance($data['attendance']);
 
@@ -132,6 +142,8 @@ class ClinicalSessionController extends Controller
                     'clinical_session_id' => $session->id,
                 ]);
             }
+
+            MedicalFollowUp::afterSession($session, $appointment);
 
             if (! empty($data['next_session_date'])) {
                 ResidentAppointment::create([

@@ -14,6 +14,7 @@ enum Role: string
     case Terapeuta = 'terapeuta';         // Personal clínico: expedientes asignados
     case Medico = 'medico';               // Personal clínico: consultas, historia médica y medicación
     case Administrativo = 'administrativo'; // Altas y cobros
+    case Recepcion = 'recepcion';         // Captura de nuevos ingresos (solo ve el asistente)
     case Voluntario = 'voluntario';       // Acceso mínimo
 
     public function label(): string
@@ -25,6 +26,7 @@ enum Role: string
             self::Terapeuta => 'Terapeuta',
             self::Medico => 'Médico',
             self::Administrativo => 'Administrativo',
+            self::Recepcion => 'Recepción',
             self::Voluntario => 'Voluntario',
         };
     }
@@ -38,7 +40,7 @@ enum Role: string
     /** Roles a los que se les exige verificación en dos pasos (si RUMBO_REQUIRE_2FA=true). */
     public function requiresTwoFactor(): bool
     {
-        return in_array($this, [self::Admin, self::Consejo, self::Comite, self::Terapeuta, self::Medico, self::Administrativo], true);
+        return in_array($this, [self::Admin, self::Consejo, self::Comite, self::Terapeuta, self::Medico, self::Administrativo, self::Recepcion], true);
     }
 
     /** @return list<Permission> */
@@ -65,9 +67,10 @@ enum Role: string
                 Permission::InventoryView, Permission::InventoryMove,
             ],
             self::Administrativo => [
-                Permission::ResidentsView, Permission::ResidentsManage, Permission::FinanceView, Permission::FinanceManage,
-                Permission::StaffView, Permission::InventoryView, Permission::InventoryMove, Permission::InventoryManage,
+                Permission::ResidentsView, Permission::ResidentsManage, Permission::AdmissionsCreate,
+                Permission::FinanceView, Permission::FinanceManage, Permission::StaffView, Permission::InventoryView, Permission::InventoryMove, Permission::InventoryManage,
             ],
+            self::Recepcion => [Permission::AdmissionsCreate],
             self::Voluntario => [],
         };
     }

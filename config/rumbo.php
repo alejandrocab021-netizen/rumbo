@@ -21,6 +21,7 @@ return [
         ['label' => 'Terapeuta', 'email' => 'terapeuta@rumbo.test'],
         ['label' => 'Médico', 'email' => 'medico@rumbo.test'],
         ['label' => 'Administrativo', 'email' => 'administrativo@rumbo.test'],
+        ['label' => 'Recepción', 'email' => 'recepcion@rumbo.test'],
         ['label' => 'Voluntario', 'email' => 'voluntario@rumbo.test'],
         ['label' => 'Superadmin', 'email' => 'super@rumbo.test'],
     ],

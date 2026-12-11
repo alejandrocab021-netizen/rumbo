@@ -77,17 +77,25 @@
     <tr><td class="k">Terapeuta asignado</td><td>{{ $resident->therapist?->name ?? '—' }}</td></tr>
     <tr><td class="k">Médico responsable</td><td>{{ $resident->physician?->name ?? '—' }}</td></tr>
     <tr><td class="k">Cuota de recuperación</td><td>{{ $resident->monthly_fee !== null ? '$'.number_format((float) $resident->monthly_fee, 2).' mensuales' : '—' }}</td></tr>
+    @if ($resident->planned_discharge_date && ! $resident->discharge_date)
+        <tr><td class="k">Salida programada</td><td>{{ $resident->planned_discharge_date->translatedFormat('j \d\e F \d\e Y') }}</td></tr>
+    @endif
     @if ($resident->discharge_date)
         <tr><td class="k">Fecha de egreso</td><td>{{ $resident->discharge_date->translatedFormat('j \d\e F \d\e Y') }}</td></tr>
     @endif
 </table>
 
-<h2>Familiar designado</h2>
-<table class="data">
-    <tr><td class="k">Nombre</td><td>{{ $resident->family_name ?: '—' }}</td></tr>
-    <tr><td class="k">Parentesco</td><td>{{ $resident->family_relationship ?: '—' }}</td></tr>
-    <tr><td class="k">Teléfono</td><td>{{ $resident->family_phone ?: '—' }}</td></tr>
-</table>
+<h2>Familiares designados</h2>
+@if ($resident->familyMembers->isEmpty())
+    <p>Sin familiares designados.</p>
+@else
+    <table class="list">
+        <tr><th>Nombre</th><th>Parentesco</th><th>Teléfono</th></tr>
+        @foreach ($resident->familyMembers as $family)
+            <tr><td>{{ $family->name }}</td><td>{{ $family->relationship ?: '—' }}</td><td>{{ $family->phone ?: '—' }}</td></tr>
+        @endforeach
+    </table>
+@endif
 
 @if ($resident->planItems->isNotEmpty())
     <h2>Plan de tratamiento</h2>

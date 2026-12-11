@@ -38,6 +38,7 @@ class FinancialMovement extends Model
         'cuotas' => 'Cuotas de recuperación',
         'aportaciones' => 'Aportaciones',
         'convenios' => 'Convenios',
+        'servicios_medicos' => 'Consultas y exámenes médicos',
         'otros_ingresos' => 'Otros ingresos',
     ];
 

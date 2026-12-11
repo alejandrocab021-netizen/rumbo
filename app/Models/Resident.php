@@ -32,10 +32,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $therapist_id
  * @property int|null $physician_id
  * @property string|null $monthly_fee
- * @property string|null $family_name
- * @property string|null $family_relationship
- * @property string|null $family_phone
  * @property int $program_weeks
+ * @property CarbonImmutable|null $planned_discharge_date
  * @property string|null $discharge_reason
  * @property string|null $email
  * @property string|null $curp
@@ -62,6 +60,7 @@ class Resident extends Model
             'birth_date' => 'date',
             'admission_date' => 'date',
             'discharge_date' => 'date',
+            'planned_discharge_date' => 'date',
             'address' => 'encrypted',
             'address_parts' => 'encrypted:array',
             'email' => 'encrypted',
@@ -215,6 +214,52 @@ class Resident extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(ResidentAppointment::class);
+    }
+
+    // ---- Módulo de ingreso ----
+
+    /** @return HasMany<ResidentFamilyMember, $this> */
+    public function familyMembers(): HasMany
+    {
+        return $this->hasMany(ResidentFamilyMember::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<ResidentRequirement, $this> */
+    public function requirements(): HasMany
+    {
+        return $this->hasMany(ResidentRequirement::class);
+    }
+
+    /** @return HasMany<ResidentPhoto, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ResidentPhoto::class);
+    }
+
+    /** @return HasMany<ToxicologyTest, $this> */
+    public function toxicologyTests(): HasMany
+    {
+        return $this->hasMany(ToxicologyTest::class);
+    }
+
+    /** @return HasMany<ResidentOuting, $this> */
+    public function outings(): HasMany
+    {
+        return $this->hasMany(ResidentOuting::class);
+    }
+
+    /** @return HasMany<ResidentCharge, $this> */
+    public function charges(): HasMany
+    {
+        return $this->hasMany(ResidentCharge::class);
+    }
+
+    /** Duración en semanas entre el ingreso y la salida programada (1..104), para el avance del programa. */
+    public static function weeksUntil(string $admissionDate, string $plannedDischarge): int
+    {
+        $days = (int) CarbonImmutable::parse($admissionDate)->diffInDays(CarbonImmutable::parse($plannedDischarge), false);
+
+        return max(1, min(104, (int) ceil(max(1, $days) / 7)));
     }
 
     /** @return HasMany<Prescription, $this> */

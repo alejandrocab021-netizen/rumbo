@@ -42,6 +42,7 @@ class DatabaseSeeder extends Seeder
             ['terapeuta2', 'Jorge Ramos', Role::Terapeuta],
             ['medico', 'Luis Herrera', Role::Medico],
             ['administrativo', 'Ana Gómez', Role::Administrativo],
+            ['recepcion', 'Rosa Medina', Role::Recepcion],
             ['voluntario', 'Pedro Sánchez', Role::Voluntario],
         ];
 

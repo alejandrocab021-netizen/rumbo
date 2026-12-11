@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Residentes\Concerns\ResolvesClinicalStaff;
+use App\Models\AdmissionRequirement;
 use App\Models\Bed;
 use App\Models\ClinicalSession;
 use App\Models\Consent;
@@ -16,12 +17,16 @@ use App\Models\Prescription;
 use App\Models\PrivacyNotice;
 use App\Models\Resident;
 use App\Models\ResidentAppointment;
+use App\Models\ResidentFamilyMember;
+use App\Models\ResidentPhoto;
 use App\Models\TreatmentPlanItem;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\Folio;
+use App\Support\Ingreso\AdmissionIntake;
 use App\Support\Inventario\Dispensing;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +55,9 @@ class ResidentController extends Controller
     ];
 
     public const DEFAULT_NOTICE_VERSION = '2026-1';
+
+    /** Meses entre el ingreso y la salida programada, por defecto. */
+    public const DISCHARGE_MONTHS = 6;
 
     private ?string $noticeVersion = null;
 
@@ -113,7 +121,8 @@ class ResidentController extends Controller
 
     public function create(): Response
     {
-        Gate::authorize(Permission::ResidentsManage->value);
+        Gate::authorize(Permission::AdmissionsCreate->value);
+        AdmissionRequirement::ensureDefaults();
 
         $beds = Bed::query()->free()->with('area:id,name,sort_order')->get()
             ->sortBy(fn (Bed $b) => sprintf('%05d-%s-%010s', $b->area->sort_order ?? 0, $b->area?->name, $b->label))
@@ -129,14 +138,27 @@ class ResidentController extends Controller
             'purposes' => $this->options(self::VOLUNTARY_PURPOSES),
             'noticeVersion' => $this->noticeVersion(),
             'today' => now()->toDateString(),
+            'requirements' => AdmissionRequirement::query()->where('active', true)
+                ->orderBy('sort_order')->orderBy('name')->get()
+                ->map(fn (AdmissionRequirement $r) => $r->toListArray())->values(),
+            'photoSlots' => collect(ResidentPhoto::SLOTS)->map(fn (string $label, string $key) => [
+                'value' => $key,
+                'label' => $label,
+                'required' => $key === 'rostro',
+                'multiple' => in_array($key, ResidentPhoto::MULTIPLE_SLOTS, true),
+            ])->values(),
+            'familyMax' => ResidentFamilyMember::MAX,
+            'dischargeMonths' => self::DISCHARGE_MONTHS,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        Gate::authorize(Permission::ResidentsManage->value);
+        Gate::authorize(Permission::AdmissionsCreate->value);
+        AdmissionRequirement::ensureDefaults();
 
         $orgId = current_organization()->id;
+        $catalog = AdmissionRequirement::query()->where('active', true)->orderBy('sort_order')->get()->keyBy('id');
         $therapistIds = $this->staff()->pluck('id')->all();
         $physicianIds = $this->staff([Role::Medico])->pluck('id')->all();
 
@@ -150,7 +172,17 @@ class ResidentController extends Controller
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s.-]{7,30}$/'],
             'email' => ['nullable', 'string', 'email', 'max:160'],
             'curp' => ['nullable', 'string', 'regex:'.Resident::CURP_PATTERN],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'photos' => ['nullable', 'array:'.implode(',', array_keys(ResidentPhoto::SLOTS))],
+            'photos.senas' => ['nullable', 'array', 'max:10'],
+            'photos.senas.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'photos_description' => ['nullable', 'string', 'max:255'],
+            ...collect(ResidentPhoto::SLOTS)->except(['rostro', 'senas'])
+                ->mapWithKeys(fn ($label, $slot) => ["photos.{$slot}" => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240']])->all(),
+            'requirements' => ['nullable', 'array'],
+            'requirements.*.status' => ['nullable', Rule::in(['pendiente', 'no_aplica'])],
+            'requirements.*.photos' => ['nullable', 'array', 'max:6'],
+            'requirements.*.photos.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
             'address' => ['nullable', 'array:'.implode(',', array_keys(Resident::ADDRESS_FIELDS))],
             'address.*' => ['nullable', 'string', 'max:120'],
             'address.postal_code' => ['nullable', 'regex:/^\d{5}$/'],
@@ -162,11 +194,15 @@ class ResidentController extends Controller
             'therapist_id' => ['nullable', 'integer', Rule::in($therapistIds)],
             'physician_id' => ['nullable', 'integer', Rule::in($physicianIds)],
             'monthly_fee' => ['nullable', 'numeric', 'min:0', 'max:999999'],
-            'program_weeks' => ['nullable', 'integer', 'min:1', 'max:104'],
+            'planned_discharge_date' => ['nullable', 'date', 'after:admission_date'],
             'admission_reason' => ['nullable', 'string', 'max:5000'],
-            'family_name' => ['nullable', 'string', 'max:160', 'required_if:share_family,true,1'],
-            'family_relationship' => ['nullable', 'string', 'max:60'],
-            'family_phone' => ['nullable', 'string', 'max:30'],
+            'family' => ['nullable', 'array', 'max:'.ResidentFamilyMember::MAX],
+            'family.*.name' => ['required', 'string', 'max:160'],
+            'family.*.relationship' => ['nullable', 'string', 'max:60'],
+            'family.*.phone' => ['nullable', 'string', 'max:30'],
+            'medical_date' => ['required', 'date', 'after_or_equal:admission_date'],
+            'medical_time' => ['nullable', 'date_format:H:i'],
+            'toxicology_date' => ['required', 'date', 'after_or_equal:admission_date'],
             'consent_privacy' => ['accepted'],
             'consent_sensitive' => ['accepted'],
             'purposes' => ['nullable', 'array'],
@@ -178,7 +214,11 @@ class ResidentController extends Controller
             'last_name.required' => 'Escribe los apellidos.',
             'consent_privacy.accepted' => 'Marca los dos consentimientos obligatorios para continuar.',
             'consent_sensitive.accepted' => 'Marca los dos consentimientos obligatorios para continuar.',
-            'family_name.required_if' => 'Escribe el nombre del familiar con quien se compartirá la información.',
+            'family.*.name.required' => 'Escribe el nombre del familiar.',
+            'family.max' => 'Se pueden registrar hasta '.ResidentFamilyMember::MAX.' familiares.',
+            'photo.required' => 'Toma o sube la fotografía del rostro: es obligatoria.',
+            'medical_date.required' => 'Programa la fecha de la valoración médica.',
+            'toxicology_date.required' => 'Programa la fecha del examen toxicológico.',
             'phone.regex' => 'Escribe un teléfono válido: solo números, espacios, guiones o +.',
             'curp.regex' => 'La CURP no tiene un formato válido. Revisa los 18 caracteres.',
             'address.postal_code.regex' => 'El código postal debe tener 5 dígitos.',
@@ -189,7 +229,7 @@ class ResidentController extends Controller
             'phone' => 'teléfono',
             'email' => 'correo electrónico',
             'curp' => 'CURP',
-            'photo' => 'fotografía',
+            'photo' => 'fotografía del rostro',
             ...collect(Resident::ADDRESS_FIELDS)->mapWithKeys(fn ($label, $key) => ["address.{$key}" => $label])->all(),
             'admission_type' => 'tipo de ingreso',
             'admission_date' => 'fecha de ingreso',
@@ -198,11 +238,22 @@ class ResidentController extends Controller
             'therapist_id' => 'terapeuta asignado',
             'physician_id' => 'médico responsable',
             'monthly_fee' => 'cuota de recuperación',
-            'program_weeks' => 'duración del programa',
+            'planned_discharge_date' => 'salida programada',
+            'medical_date' => 'fecha de la valoración médica',
+            'medical_time' => 'hora de la valoración médica',
+            'toxicology_date' => 'fecha del examen toxicológico',
             'signature' => 'firma',
         ]);
 
-        $resident = DB::transaction(function () use ($data, $request) {
+        $family = array_values(array_filter($data['family'] ?? [], fn (array $f) => filled($f['name'] ?? null)));
+        if (($data['share_family'] ?? false) && $family === []) {
+            throw ValidationException::withMessages(['share_family' => 'Para compartir información, registra al menos un familiar designado.']);
+        }
+
+        $planned = $data['planned_discharge_date']
+            ?? CarbonImmutable::parse($data['admission_date'])->addMonths(self::DISCHARGE_MONTHS)->toDateString();
+
+        $resident = DB::transaction(function () use ($data, $request, $family, $catalog) {
             $bed = null;
             if (! empty($data['bed_id'])) {
                 $bed = Bed::query()->lockForUpdate()->findOrFail((int) $data['bed_id']);
@@ -215,12 +266,13 @@ class ResidentController extends Controller
                 ...array_intersect_key($data, array_flip([
                     'first_name', 'last_name', 'birth_date', 'sex', 'phone', 'email', 'curp', 'admission_type',
                     'admission_date', 'status', 'primary_substance', 'therapist_id', 'physician_id', 'monthly_fee',
-                    'admission_reason', 'family_name', 'family_relationship', 'family_phone',
+                    'admission_reason',
                 ])),
                 'address_parts' => array_filter($data['address'] ?? []) ?: null,
                 'address' => Resident::formatAddress($data['address'] ?? []),
                 'folio' => Folio::format('resident', 'R-'),
-                'program_weeks' => $data['program_weeks'] ?? 12,
+                'planned_discharge_date' => $planned,
+                'program_weeks' => Resident::weeksUntil($data['admission_date'], $planned),
                 'bed_id' => $bed?->id,
                 'residence_area_id' => $bed?->residence_area_id,
                 'created_by' => $request->user()->id,
@@ -229,21 +281,43 @@ class ResidentController extends Controller
             $folder = "residentes/{$resident->organization_id}/{$resident->id}";
             $signaturePath = $request->hasFile('signature') ? ($request->file('signature')->store($folder, 'local') ?: null) : null;
 
-            if ($request->hasFile('photo')) {
-                $resident->update(['photo_path' => $request->file('photo')->store($folder, 'local')]);
+            foreach ($family as $i => $f) {
+                $resident->familyMembers()->create([
+                    'name' => $f['name'],
+                    'relationship' => $f['relationship'] ?? null,
+                    'phone' => $f['phone'] ?? null,
+                    'sort_order' => $i,
+                ]);
             }
 
-            $this->createConsents($resident, $data, $signaturePath, $request->user());
+            AdmissionIntake::storePhotos($resident, $request, $folder);
+            AdmissionIntake::storeRequirements($resident, $request, $catalog, $folder, (array) ($data['requirements'] ?? []));
+            AdmissionIntake::schedule($resident, $data, $request->user());
+
+            $this->createConsents($resident, [...$data, 'family' => $family], $signaturePath, $request->user());
 
             return $resident;
         });
 
+        $pending = $resident->requirements()->where('status', 'pendiente')->count();
+
         Audit::log('created', $resident, "registró el ingreso {$resident->folio}", [
             'fotografia' => (bool) $resident->photo_path,
             'firma' => $request->hasFile('signature'),
+            'fotos_ingreso' => $resident->photos()->where('kind', 'ingreso')->count(),
+            'requisitos_pendientes' => $pending,
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Ingreso registrado. Se creó el expediente con el folio {$resident->folio}."]);
+        $message = "Ingreso registrado con el folio {$resident->folio}.";
+        if ($pending > 0) {
+            $message .= " Quedan {$pending} requisito(s) pendiente(s) de entregar.";
+        }
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
+
+        // Recepción solo captura: no ve el expediente, vuelve al asistente para el siguiente ingreso.
+        if (! $request->user()->can(Permission::ResidentsView->value)) {
+            return redirect('/residentes/nuevo');
+        }
 
         return redirect("/residentes/{$resident->id}");
     }
@@ -258,7 +332,7 @@ class ResidentController extends Controller
 
         Audit::log('viewed', $resident, "consultó el expediente {$resident->folio}");
 
-        $resident->load(['area:id,name', 'bed:id,label', 'therapist:id,name', 'physician:id,name']);
+        $resident->load(['area:id,name', 'bed:id,label', 'therapist:id,name', 'physician:id,name', 'familyMembers']);
 
         $sessions = $resident->clinicalSessions()->with('therapist:id,name')
             ->orderByDesc('session_date')->orderByDesc('session_time')->limit(50)->get();
@@ -296,10 +370,9 @@ class ResidentController extends Controller
                 'physician_id' => $resident->physician_id,
                 'physician' => $resident->physician?->name,
                 'monthly_fee' => $resident->monthly_fee,
-                'family_name' => $resident->family_name,
-                'family_relationship' => $resident->family_relationship,
-                'family_phone' => $resident->family_phone,
+                'family' => $resident->familyMembers->map(fn (ResidentFamilyMember $f) => $f->toListArray())->values(),
                 'program_weeks' => $resident->program_weeks,
+                'planned_discharge_date' => $resident->planned_discharge_date?->toDateString(),
                 'discharge_date' => $resident->discharge_date?->toDateString(),
                 'discharge_reason' => $resident->discharge_reason,
                 // Datos clínicos: solo para el personal asignado.
@@ -381,6 +454,12 @@ class ResidentController extends Controller
                         ->map(fn (Bed $b) => ['value' => $b->id, 'label' => $b->displayName()])->values()
                     : [],
             ],
+            'intake' => [
+                'pending_requirements' => $resident->requirements()->where('status', 'pendiente')->count(),
+                'pending_charges' => $user->can(Permission::FinanceView->value) || $user->can(Permission::ResidentsManage->value)
+                    ? (string) $resident->charges()->where('status', 'pendiente')->sum('amount')
+                    : null,
+            ],
             'initialTab' => (string) $request->query('tab', 'resumen'),
             'today' => now()->toDateString(),
         ]);
@@ -395,18 +474,27 @@ class ResidentController extends Controller
         $orgId = current_organization()->id;
         $data = $request->validate([
             'status' => ['required', Rule::in(['valoracion', 'tratamiento'])],
-            'program_weeks' => ['required', 'integer', 'min:1', 'max:104'],
+            'planned_discharge_date' => ['nullable', 'required_without:program_weeks', 'date', 'after:'.$resident->admission_date->toDateString()],
+            'program_weeks' => ['nullable', 'integer', 'min:1', 'max:104'],
             'therapist_id' => ['nullable', 'integer', Rule::in($this->staff()->pluck('id')->all())],
             'physician_id' => ['nullable', 'integer', Rule::in($this->staff([Role::Medico])->pluck('id')->all())],
             'bed_id' => ['nullable', 'integer', Rule::exists('beds', 'id')->where('organization_id', $orgId)->where('active', true)],
             'monthly_fee' => ['nullable', 'numeric', 'min:0', 'max:999999'],
         ], [], [
+            'planned_discharge_date' => 'salida programada',
             'program_weeks' => 'duración del programa',
             'therapist_id' => 'terapeuta asignado',
             'physician_id' => 'médico responsable',
             'bed_id' => 'cama',
             'monthly_fee' => 'cuota de recuperación',
         ]);
+
+        $admission = $resident->admission_date->toDateString();
+        if (! empty($data['planned_discharge_date'])) {
+            $data['program_weeks'] = Resident::weeksUntil($admission, $data['planned_discharge_date']);
+        } else {
+            $data['planned_discharge_date'] = CarbonImmutable::parse($admission)->addWeeks((int) $data['program_weeks'])->toDateString();
+        }
 
         DB::transaction(function () use ($resident, $data) {
             $bedId = $data['bed_id'] ?? null;
@@ -451,6 +539,8 @@ class ResidentController extends Controller
             $resident->update([...$data, 'bed_id' => null]);
 
             $resident->appointments()->where('status', 'pendiente')->update(['status' => 'cancelada']);
+            $resident->toxicologyTests()->where('status', 'pendiente')->update(['status' => 'cancelado']);
+            $resident->outings()->where('status', 'pendiente')->update(['status' => 'cancelado']);
             $resident->prescriptions()->where('active', true)->each(function (Prescription $p) use ($data) {
                 $p->update(['active' => false, 'end_date' => $p->end_date ?? $data['discharge_date']]);
             });
@@ -469,7 +559,7 @@ class ResidentController extends Controller
     {
         Gate::authorize('view', $resident);
 
-        $resident->load(['area:id,name', 'bed:id,label', 'therapist:id,name', 'physician:id,name', 'planItems.responsible:id,name', 'consents']);
+        $resident->load(['area:id,name', 'bed:id,label', 'therapist:id,name', 'physician:id,name', 'planItems.responsible:id,name', 'consents', 'familyMembers']);
         $org = current_organization();
 
         $logo = null;
@@ -613,7 +703,9 @@ class ResidentController extends Controller
             'privacy_notice' => 'Versión '.($c->notice_version ?? '—').($c->granted_at ? ' · firmado el '.$c->granted_at->translatedFormat('j M Y') : ''),
             'sensitive_data' => 'Consentimiento expreso y por escrito'.($c->signature_path ? ', con firma autógrafa' : ''),
             'voluntary_purposes' => $this->purposesDetail((array) ($details['purposes'] ?? [])),
-            'share_family' => trim(($details['relationship'] ?? '').' '.($details['family_name'] ?? '')) ?: null,
+            'share_family' => isset($details['family'])
+                ? (collect((array) $details['family'])->map(fn ($f) => trim(($f['relationship'] ?? '').' '.($f['name'] ?? '')))->filter()->implode(', ') ?: null)
+                : (trim(($details['relationship'] ?? '').' '.($details['family_name'] ?? '')) ?: null),
             default => null,
         };
     }
@@ -659,8 +751,11 @@ class ResidentController extends Controller
         Consent::create([...$base, 'type' => 'share_family', 'granted' => $share,
             'granted_at' => $share ? $now : null, 'notice_version' => $this->noticeVersion(),
             'details' => $share ? [
-                'family_name' => $data['family_name'] ?? null,
-                'relationship' => $data['family_relationship'] ?? null,
+                'family_name' => $data['family'][0]['name'] ?? null,
+                'relationship' => $data['family'][0]['relationship'] ?? null,
+                'family' => array_map(fn (array $f) => [
+                    'name' => $f['name'], 'relationship' => $f['relationship'] ?? null,
+                ], $data['family'] ?? []),
             ] : null, 'signature_path' => $signaturePath]);
     }
 
