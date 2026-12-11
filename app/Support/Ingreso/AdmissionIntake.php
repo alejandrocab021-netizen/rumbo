@@ -39,9 +39,6 @@ class AdmissionIntake
             $files = is_array($files) ? $files : ($files ? [$files] : []);
 
             foreach ($files as $file) {
-                if (! $file instanceof UploadedFile) {
-                    continue;
-                }
                 ResidentPhoto::create([
                     'resident_id' => $resident->id, 'kind' => 'ingreso', 'slot' => $slot,
                     'path' => (string) $file->store($folder, 'local'),
@@ -65,7 +62,8 @@ class AdmissionIntake
 
         foreach ($catalog as $requirement) {
             $files = $request->file("requirements.{$requirement->id}.photos");
-            $files = array_values(array_filter(is_array($files) ? $files : [], fn ($f) => $f instanceof UploadedFile));
+            /** @var list<UploadedFile> $files */
+            $files = array_values(array_filter(is_array($files) ? $files : []));
             $complete = count($files) >= $requirement->photos_required;
             $marked = $input[$requirement->id]['status'] ?? null;
 

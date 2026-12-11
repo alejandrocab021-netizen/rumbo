@@ -200,6 +200,7 @@ class AdmissionController extends Controller
             'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
         ], [], ['status' => 'estado', 'notes' => 'nota', 'photos' => 'fotos']);
 
+        /** @var list<UploadedFile> $files */
         $files = array_values(array_filter((array) $request->file('photos', []), fn ($f) => $f instanceof UploadedFile));
         $needed = $rr->requirement->photos_required ?? 1;
 
@@ -498,11 +499,13 @@ class AdmissionController extends Controller
             throw ValidationException::withMessages(['action' => 'Ese cambio ya no aplica a este asunto.']);
         }
 
-        match ($data['action']) {
-            'salida' => $o->update(['status' => 'fuera', 'departed_at' => now()]),
-            'regreso' => $o->update(['status' => 'realizado', 'departed_at' => $o->departed_at ?? now(), 'returned_at' => now()]),
-            'cancelar' => $o->update(['status' => 'cancelado']),
-        };
+        if ($data['action'] === 'salida') {
+            $o->update(['status' => 'fuera', 'departed_at' => now()]);
+        } elseif ($data['action'] === 'regreso') {
+            $o->update(['status' => 'realizado', 'departed_at' => $o->departed_at ?? now(), 'returned_at' => now()]);
+        } else {
+            $o->update(['status' => 'cancelado']);
+        }
 
         $label = ['salida' => 'la salida', 'regreso' => 'el regreso', 'cancelar' => 'la cancelación'][$data['action']];
         Audit::log('updated', $resident, "registró {$label} de un asunto externo del expediente {$resident->folio}");
@@ -692,6 +695,6 @@ class AdmissionController extends Controller
      */
     private function options(array $map): array
     {
-        return collect($map)->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])->values()->all();
+        return array_values(collect($map)->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])->all());
     }
 }

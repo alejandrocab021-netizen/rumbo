@@ -253,7 +253,7 @@ class ResidentController extends Controller
         $planned = $data['planned_discharge_date']
             ?? CarbonImmutable::parse($data['admission_date'])->addMonths(self::DISCHARGE_MONTHS)->toDateString();
 
-        $resident = DB::transaction(function () use ($data, $request, $family, $catalog) {
+        $resident = DB::transaction(function () use ($data, $request, $family, $catalog, $planned) {
             $bed = null;
             if (! empty($data['bed_id'])) {
                 $bed = Bed::query()->lockForUpdate()->findOrFail((int) $data['bed_id']);

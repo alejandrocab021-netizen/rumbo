@@ -40,7 +40,7 @@ class MedicalFollowUp
         ]);
 
         // La valoración sin cita de la cadena cuenta como la inicial (expedientes anteriores al módulo).
-        $sequence = $appointment?->sequence ?? ($session->type === 'valoracion_medica' ? 'inicial' : null);
+        $sequence = $appointment->sequence ?? ($session->type === 'valoracion_medica' ? 'inicial' : null);
         $next = self::NEXT[$sequence] ?? null;
 
         if ($next === null || $resident->appointments()->where('sequence', $next['sequence'])->where('status', 'pendiente')->exists()) {

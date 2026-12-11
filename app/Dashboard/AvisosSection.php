@@ -93,7 +93,7 @@ class AvisosSection implements DashboardSection
 
                 return $this->item('medica'.$a->id, 'Médico', $a->resident, $label, $this->when($day, $today, $a->scheduled_at->format('H:i')),
                     $day->lt($today) ? 'danger' : ($day->eq($today) ? 'warning' : 'info'), $a->scheduled_at->getTimestamp(), 'ingreso');
-            })->all();
+            })->values()->all();
     }
 
     /** @return list<array<string, mixed>> */
@@ -111,7 +111,7 @@ class AvisosSection implements DashboardSection
             ->map(fn (ToxicologyTest $t) => $this->item('tox'.$t->id, 'Toxicológico', $t->resident, 'Examen toxicológico',
                 $this->when($t->scheduled_date, $today), $t->scheduled_date->lt($today) ? 'danger' : 'warning',
                 $t->scheduled_date->getTimestamp(), 'ingreso'))
-            ->all();
+            ->values()->all();
     }
 
     /** @return list<array<string, mixed>> */
@@ -145,7 +145,7 @@ class AvisosSection implements DashboardSection
             ->map(fn (ResidentOuting $o) => $this->item('late'.$o->id, 'Asunto externo', $o->resident, 'No ha regresado de: '.$o->typeLabel(),
                 'Regreso esperado '.$o->expected_return_at?->translatedFormat('j M, H:i'), 'danger', (int) $o->expected_return_at?->getTimestamp(), 'ingreso'));
 
-        return [...$late->all(), ...$upcoming->values()->all()];
+        return [...$late->values()->all(), ...$upcoming->values()->all()];
     }
 
     /** @return list<array<string, mixed>> */
@@ -161,7 +161,7 @@ class AvisosSection implements DashboardSection
 
                 return $this->item('alta'.$r->id, 'Salida programada', $r, 'Salida programada', $this->when($day, $today),
                     $day->lt($today) ? 'danger' : ($day->eq($today) ? 'warning' : 'info'), $day->getTimestamp(), 'resumen');
-            })->all();
+            })->values()->all();
     }
 
     /** @return list<array<string, mixed>> */
