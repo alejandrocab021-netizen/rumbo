@@ -1,5 +1,6 @@
 <?php
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -99,7 +100,7 @@ return new class extends Migration
         // Salida programada de los expedientes existentes: ingreso + duración del programa.
         DB::table('residents')->orderBy('id')->each(function (object $r) {
             DB::table('residents')->where('id', $r->id)->update([
-                'planned_discharge_date' => \Carbon\CarbonImmutable::parse($r->admission_date)
+                'planned_discharge_date' => CarbonImmutable::parse($r->admission_date)
                     ->addWeeks((int) ($r->program_weeks ?: 12))->toDateString(),
             ]);
         });

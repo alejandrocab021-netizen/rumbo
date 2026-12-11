@@ -148,7 +148,7 @@ export function AssignmentDialog({
 }) {
     const { data, setData, put, processing, errors } = useForm({
         status: resident.status,
-        program_weeks: String(resident.program_weeks),
+        planned_discharge_date: resident.planned_discharge_date ?? '',
         therapist_id: resident.therapist_id
             ? String(resident.therapist_id)
             : '',
@@ -174,7 +174,7 @@ export function AssignmentDialog({
                     <DialogHeader>
                         <DialogTitle>Editar asignación</DialogTitle>
                         <DialogDescription>
-                            Estatus, duración del programa, personal asignado y
+                            Estatus, salida programada, personal asignado y
                             cama.
                         </DialogDescription>
                     </DialogHeader>
@@ -200,18 +200,20 @@ export function AssignmentDialog({
                             </NativeSelect>
                         </FormField>
                         <FormField
-                            label="Duración del programa (semanas)"
-                            htmlFor="as_weeks"
-                            error={errors.program_weeks}
+                            label="Salida programada"
+                            htmlFor="as_planned"
+                            error={errors.planned_discharge_date}
                         >
                             <Input
-                                id="as_weeks"
-                                type="number"
-                                min={1}
-                                max={104}
-                                value={data.program_weeks}
+                                id="as_planned"
+                                type="date"
+                                min={resident.admission_date}
+                                value={data.planned_discharge_date}
                                 onChange={(e) =>
-                                    setData('program_weeks', e.target.value)
+                                    setData(
+                                        'planned_discharge_date',
+                                        e.target.value,
+                                    )
                                 }
                             />
                         </FormField>

@@ -1,4 +1,5 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { FileCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
 import FormField from '@/components/form-field';
 import PageHeader from '@/components/page-header';
@@ -33,6 +34,9 @@ type Settings = {
     receipt_start_folio: number;
     receipt_legend: string | null;
     beds_total: number;
+    price_medical_assessment: string | null;
+    price_medical_followup: string | null;
+    price_toxicology: string | null;
     logo_url: string | null;
     modules: Record<string, boolean>;
 };
@@ -69,6 +73,9 @@ export default function ConfiguracionEdit({
         receipt_start_folio: settings.receipt_start_folio ?? 1,
         receipt_legend: settings.receipt_legend ?? '',
         beds_total: settings.beds_total ?? 0,
+        price_medical_assessment: settings.price_medical_assessment ?? '',
+        price_medical_followup: settings.price_medical_followup ?? '',
+        price_toxicology: settings.price_toxicology ?? '',
         modules: settings.modules,
         logo: null as File | null,
         remove_logo: false,
@@ -94,6 +101,13 @@ export default function ConfiguracionEdit({
                 <PageHeader
                     title="Configuración del sistema"
                     description="Cada centro configura aquí su identidad y sus datos. Esta información aparece en el sistema, en los recibos y en el aviso de privacidad."
+                    actions={
+                        <Button variant="outline" asChild>
+                            <Link href="/configuracion/requisitos">
+                                <FileCheck /> Requisitos de ingreso
+                            </Link>
+                        </Button>
+                    }
                 />
 
                 <Card>
@@ -319,6 +333,58 @@ export default function ConfiguracionEdit({
                                     setData('receipt_legend', e.target.value)
                                 }
                                 placeholder="El recibo simple no es un comprobante fiscal ni deducible de impuestos."
+                            />
+                        </FormField>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Costos que paga la familia</CardTitle>
+                        <CardDescription>
+                            Precio por defecto de cada servicio. Al realizarse
+                            se genera el cargo al residente; Administrativo
+                            puede ajustarlo. Vacío o en 0 no se cobra.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4 md:grid-cols-3">
+                        <FormField
+                            label="Valoración médica de ingreso"
+                            htmlFor="price_medical_assessment"
+                            error={errors.price_medical_assessment}
+                        >
+                            <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                placeholder="$0.00"
+                                {...text('price_medical_assessment')}
+                            />
+                        </FormField>
+                        <FormField
+                            label="Consulta médica de seguimiento"
+                            htmlFor="price_medical_followup"
+                            error={errors.price_medical_followup}
+                        >
+                            <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                placeholder="$0.00"
+                                {...text('price_medical_followup')}
+                            />
+                        </FormField>
+                        <FormField
+                            label="Examen toxicológico"
+                            htmlFor="price_toxicology"
+                            error={errors.price_toxicology}
+                        >
+                            <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                placeholder="$0.00"
+                                {...text('price_toxicology')}
                             />
                         </FormField>
                     </CardContent>

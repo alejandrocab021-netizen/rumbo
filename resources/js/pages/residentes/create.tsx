@@ -1,12 +1,17 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
+    CalendarClock,
     CalendarDays,
+    Camera,
     Check,
     ChevronLeft,
     ChevronRight,
     ClipboardCheck,
+    FileCheck,
     Pencil,
+    Plus,
     ShieldCheck,
+    Trash2,
     UserRound,
     Users,
 } from 'lucide-react';
@@ -16,6 +21,7 @@ import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import PageHeader from '@/components/page-header';
 import { PhotoCapture } from '@/components/residentes/photo-capture';
+import { PhotoSlot } from '@/components/residentes/photo-slot';
 import { SignaturePad } from '@/components/residentes/signature-pad';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +43,17 @@ import { cn } from '@/lib/utils';
 type Option<T = string> = { value: T; label: string };
 type StaffOption = Option<number> & { role: string };
 
+type Requirement = {
+    id: number;
+    name: string;
+    instructions: string | null;
+    photos_required: number;
+    required: boolean;
+};
+type PhotoSlotOption = Option & { required: boolean; multiple: boolean };
+type FamilyMember = { name: string; relationship: string; phone: string };
+type RequirementInput = { status: 'pendiente' | 'no_aplica'; photos: (File | null)[] };
+
 type Props = {
     beds: Option<number>[];
     therapists: StaffOption[];
@@ -46,7 +63,34 @@ type Props = {
     purposes: Option[];
     noticeVersion: string;
     today: string;
+    requirements: Requirement[];
+    photoSlots: PhotoSlotOption[];
+    familyMax: number;
+    dischargeMonths: number;
 };
+
+/** Suma meses a una fecha AAAA-MM-DD (si el día no existe, usa el último del mes). */
+function addMonths(date: string, months: number): string {
+    if (!date) {
+        return '';
+    }
+
+    const [y, m, d] = date.split('-').map(Number);
+    const target = new Date(Date.UTC(y, m - 1 + months, 1));
+    const last = new Date(
+        Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+    ).getUTCDate();
+    target.setUTCDate(Math.min(d, last));
+
+    return target.toISOString().slice(0, 10);
+}
+
+function addDays(date: string, days: number): string {
+    const d = new Date(`${date}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+
+    return d.toISOString().slice(0, 10);
+}
 
 /** Cada paso tiene su color (clases literales para que Tailwind las genere). */
 const TONES = {
@@ -101,7 +145,6 @@ const STEPS = [
             'phone',
             'email',
             'address',
-            'photo',
         ],
     },
     {
@@ -117,15 +160,33 @@ const STEPS = [
             'therapist_id',
             'physician_id',
             'monthly_fee',
-            'program_weeks',
+            'planned_discharge_date',
             'admission_reason',
         ],
     },
     {
-        title: 'Familiar designado',
+        title: 'Familiares',
         icon: Users,
         tone: TONES.yellow,
-        fields: ['family_name', 'family_relationship', 'family_phone'],
+        fields: ['family'],
+    },
+    {
+        title: 'Requisitos',
+        icon: FileCheck,
+        tone: TONES.green,
+        fields: ['requirements'],
+    },
+    {
+        title: 'Fotografías',
+        icon: Camera,
+        tone: TONES.blue,
+        fields: ['photo', 'photos', 'photos_description'],
+    },
+    {
+        title: 'Programación',
+        icon: CalendarClock,
+        tone: TONES.red,
+        fields: ['medical_date', 'medical_time', 'toxicology_date'],
     },
     {
         title: 'Consentimientos',
@@ -148,6 +209,15 @@ const STEPS = [
 ];
 
 const SUMMARY_STEP = STEPS.length - 1;
+const STEP = {
+    personal: 0,
+    admission: 1,
+    family: 2,
+    requirements: 3,
+    photos: 4,
+    schedule: 5,
+    consents: 6,
+} as const;
 
 /** Mismo patrón que Resident::CURP_PATTERN en el servidor. */
 const CURP_PATTERN =
@@ -179,8 +249,16 @@ function stepOfField(field: string): number {
 
 export default function ResidentesCreate(props: Props) {
     const [step, setStep] = useState(0);
-    const { data, setData, post, processing, errors, setError, clearErrors } =
-        useForm({
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
+        setError,
+        clearErrors,
+        transform,
+    } = useForm({
             first_name: '',
             last_name: '',
             birth_date: '',
@@ -192,6 +270,28 @@ export default function ResidentesCreate(props: Props) {
                 ADDRESS_FIELDS.map((f) => [f.key, '']),
             ) as Record<AddressKey, string>,
             photo: null as File | null,
+            photos: Object.fromEntries(
+                props.photoSlots
+                    .filter((p) => p.value !== 'rostro' && !p.multiple)
+                    .map((p) => [p.value, null]),
+            ) as Record<string, File | null>,
+            senas: [] as File[],
+            photos_description: '',
+            requirements: Object.fromEntries(
+                props.requirements.map((r) => [
+                    r.id,
+                    {
+                        status: 'pendiente',
+                        photos: Array.from(
+                            { length: r.photos_required },
+                            () => null,
+                        ),
+                    },
+                ]),
+            ) as Record<string, RequirementInput>,
+            medical_date: addDays(props.today, 1),
+            medical_time: '09:00',
+            toxicology_date: props.today,
             admission_type: props.admissionTypes[0]?.value ?? 'voluntario',
             admission_date: props.today,
             status: 'valoracion',
@@ -203,11 +303,12 @@ export default function ResidentesCreate(props: Props) {
                     ? String(props.physicians[0].value)
                     : '',
             monthly_fee: '',
-            program_weeks: '12',
+            planned_discharge_date: addMonths(
+                props.today,
+                props.dischargeMonths,
+            ),
             admission_reason: '',
-            family_name: '',
-            family_relationship: '',
-            family_phone: '',
+            family: [] as FamilyMember[],
             consent_privacy: false,
             consent_sensitive: false,
             purposes: Object.fromEntries(
@@ -264,14 +365,12 @@ export default function ResidentesCreate(props: Props) {
                 found.admission_date = 'Indica la fecha de ingreso.';
             }
 
-            const weeks = Number(data.program_weeks);
-
             if (
-                data.program_weeks &&
-                (!Number.isInteger(weeks) || weeks < 1 || weeks > 104)
+                data.planned_discharge_date &&
+                data.planned_discharge_date <= data.admission_date
             ) {
-                found.program_weeks =
-                    'La duración debe ser de 1 a 104 semanas.';
+                found.planned_discharge_date =
+                    'La salida programada debe ser posterior al ingreso.';
             }
 
             if (data.monthly_fee && Number(data.monthly_fee) < 0) {
@@ -279,15 +378,46 @@ export default function ResidentesCreate(props: Props) {
             }
         }
 
-        if (index === 3) {
+        if (index === STEP.family) {
+            data.family.forEach((f, i) => {
+                if (!f.name.trim()) {
+                    found[`family.${i}.name`] = 'Escribe el nombre del familiar.';
+                }
+            });
+        }
+
+        if (index === STEP.photos && !data.photo) {
+            found.photo =
+                'Toma o sube la fotografía del rostro: es obligatoria.';
+        }
+
+        if (index === STEP.schedule) {
+            if (!data.medical_date) {
+                found.medical_date =
+                    'Programa la fecha de la valoración médica.';
+            } else if (data.medical_date < data.admission_date) {
+                found.medical_date =
+                    'La valoración no puede ser antes del ingreso.';
+            }
+
+            if (!data.toxicology_date) {
+                found.toxicology_date =
+                    'Programa la fecha del examen toxicológico.';
+            } else if (data.toxicology_date < data.admission_date) {
+                found.toxicology_date =
+                    'El examen no puede ser antes del ingreso.';
+            }
+        }
+
+        if (index === STEP.consents) {
             if (!data.consent_privacy || !data.consent_sensitive) {
                 found.consent_privacy =
                     'Marca los dos consentimientos obligatorios para continuar.';
             }
 
-            if (data.share_family && !data.family_name.trim()) {
+            if (data.share_family && data.family.length === 0) {
                 found.share_family =
-                    'Para compartir información, escribe el nombre del familiar en el paso anterior.';
+                    'Para compartir información, registra al menos un familiar en el paso de Familiares.';
             }
         }
 
@@ -322,6 +452,29 @@ export default function ResidentesCreate(props: Props) {
             return;
         }
 
+        transform((d) => {
+            const { senas, requirements, photos, ...rest } = d;
+
+            return {
+                ...rest,
+                photos: {
+                    ...Object.fromEntries(
+                        Object.entries(photos).filter(([, f]) => f),
+                    ),
+                    ...(senas.length > 0 ? { senas } : {}),
+                },
+                requirements: Object.fromEntries(
+                    Object.entries(requirements).map(([id, r]) => [
+                        id,
+                        {
+                            status: r.status,
+                            photos: r.photos.filter((f): f is File => !!f),
+                        },
+                    ]),
+                ),
+            };
+        });
+
         post('/residentes', {
             forceFormData: true,
             onError: (errs) => {
@@ -339,10 +492,10 @@ export default function ResidentesCreate(props: Props) {
         | 'email'
         | 'admission_date'
         | 'monthly_fee'
-        | 'program_weeks'
-        | 'family_name'
-        | 'family_relationship'
-        | 'family_phone';
+        | 'planned_discharge_date'
+        | 'medical_date'
+        | 'medical_time'
+        | 'toxicology_date';
 
     const text = (field: TextField) => ({
         id: field,
@@ -535,16 +688,6 @@ export default function ResidentesCreate(props: Props) {
                                     })}
                                 </div>
                             </fieldset>
-                            <FormField
-                                label="Fotografía"
-                                className="border-t pt-5 md:col-span-2"
-                                error={errors.photo}
-                            >
-                                <PhotoCapture
-                                    value={data.photo}
-                                    onChange={(file) => setData('photo', file)}
-                                />
-                            </FormField>
                         </CardContent>
                     </Card>
                 )}
@@ -586,7 +729,20 @@ export default function ResidentesCreate(props: Props) {
                             >
                                 <Input
                                     type="date"
-                                    {...text('admission_date')}
+                                    id="admission_date"
+                                    name="admission_date"
+                                    value={data.admission_date}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        setData((prev) => ({
+                                            ...prev,
+                                            admission_date: value,
+                                            planned_discharge_date: addMonths(
+                                                value,
+                                                props.dischargeMonths,
+                                            ),
+                                        }));
+                                    }}
                                 />
                             </FormField>
                             <FormField
@@ -736,15 +892,15 @@ export default function ResidentesCreate(props: Props) {
                                 </FormField>
                                 <FormField
                                     outlined
-                                    label="Duración del programa (semanas)"
-                                    htmlFor="program_weeks"
-                                    error={errors.program_weeks}
+                                    label="Salida programada"
+                                    htmlFor="planned_discharge_date"
+                                    error={errors.planned_discharge_date}
+                                    hint={`Por defecto, ${props.dischargeMonths} meses después del ingreso. El sistema avisa 5 días antes.`}
                                 >
                                     <Input
-                                        type="number"
-                                        min={1}
-                                        max={104}
-                                        {...text('program_weeks')}
+                                        type="date"
+                                        min={data.admission_date}
+                                        {...text('planned_discharge_date')}
                                     />
                                 </FormField>
                             </div>
@@ -772,48 +928,391 @@ export default function ResidentesCreate(props: Props) {
                     </Card>
                 )}
 
-                {step === 2 && (
+                {step === STEP.family && (
                     <Card>
-                        <StepCardHeader step={2} title="Familiar designado">
-                            Opcional. Es obligatorio si se autoriza compartir
-                            información con él.
+                        <StepCardHeader step={STEP.family} title="Familiares designados">
+                            Opcional, hasta {props.familyMax}. Si se autoriza
+                            compartir información, registra al menos uno.
                         </StepCardHeader>
-                        <CardContent className="grid gap-5 md:grid-cols-3 md:p-6">
-                            <FormField
-                                outlined
-                                label="Nombre completo"
-                                htmlFor="family_name"
-                                error={errors.family_name}
-                            >
-                                <Input {...text('family_name')} />
-                            </FormField>
-                            <FormField
-                                outlined
-                                label="Parentesco"
-                                htmlFor="family_relationship"
-                                error={errors.family_relationship}
-                            >
-                                <Input
-                                    {...text('family_relationship')}
-                                    placeholder="Hermana, madre, esposo..."
-                                />
-                            </FormField>
-                            <FormField
-                                outlined
-                                label="Teléfono"
-                                htmlFor="family_phone"
-                                error={errors.family_phone}
-                            >
-                                <Input type="tel" {...text('family_phone')} />
-                            </FormField>
+                        <CardContent className="grid gap-5 md:p-6">
+                            {data.family.length === 0 && (
+                                <p className="text-sm text-muted-foreground">
+                                    Sin familiares designados.
+                                </p>
+                            )}
+                            {data.family.map((f, i) => {
+                                const err = (key: keyof FamilyMember) =>
+                                    errors[
+                                        `family.${i}.${key}` as keyof typeof errors
+                                    ];
+                                const update = (
+                                    key: keyof FamilyMember,
+                                    value: string,
+                                ) =>
+                                    setData(
+                                        'family',
+                                        data.family.map((m, j) =>
+                                            j === i ? { ...m, [key]: value } : m,
+                                        ),
+                                    );
+
+                                return (
+                                    <div
+                                        key={i}
+                                        className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end"
+                                    >
+                                        <FormField
+                                            outlined
+                                            label={`Familiar ${i + 1}: nombre completo`}
+                                            htmlFor={`family_${i}_name`}
+                                            required
+                                            error={err('name')}
+                                        >
+                                            <Input
+                                                id={`family_${i}_name`}
+                                                value={f.name}
+                                                onChange={(e) =>
+                                                    update('name', e.target.value)
+                                                }
+                                            />
+                                        </FormField>
+                                        <FormField
+                                            outlined
+                                            label="Parentesco"
+                                            htmlFor={`family_${i}_relationship`}
+                                            error={err('relationship')}
+                                        >
+                                            <Input
+                                                id={`family_${i}_relationship`}
+                                                value={f.relationship}
+                                                placeholder="Hermana, madre, esposo..."
+                                                onChange={(e) =>
+                                                    update(
+                                                        'relationship',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </FormField>
+                                        <FormField
+                                            outlined
+                                            label="Teléfono"
+                                            htmlFor={`family_${i}_phone`}
+                                            error={err('phone')}
+                                        >
+                                            <Input
+                                                id={`family_${i}_phone`}
+                                                type="tel"
+                                                value={f.phone}
+                                                onChange={(e) =>
+                                                    update('phone', e.target.value)
+                                                }
+                                            />
+                                        </FormField>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            className="text-muted-foreground"
+                                            onClick={() =>
+                                                setData(
+                                                    'family',
+                                                    data.family.filter(
+                                                        (_, j) => j !== i,
+                                                    ),
+                                                )
+                                            }
+                                        >
+                                            <Trash2 /> Quitar
+                                        </Button>
+                                    </div>
+                                );
+                            })}
+                            <InputError message={errors.family} />
+                            {data.family.length < props.familyMax && (
+                                <div>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                            setData('family', [
+                                                ...data.family,
+                                                {
+                                                    name: '',
+                                                    relationship: '',
+                                                    phone: '',
+                                                },
+                                            ])
+                                        }
+                                    >
+                                        <Plus /> Agregar familiar
+                                    </Button>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 )}
 
-                {step === 3 && (
+                {step === STEP.requirements && (
+                    <Card>
+                        <StepCardHeader step={STEP.requirements} title="Requisitos de ingreso">
+                            Toma una foto de cada documento. Los que falten
+                            quedan pendientes y no impiden guardar el ingreso.
+                        </StepCardHeader>
+                        <CardContent className="grid gap-4 md:p-6">
+                            {props.requirements.length === 0 && (
+                                <p className="text-sm text-muted-foreground">
+                                    No hay requisitos configurados. Se agregan
+                                    en Configuración → Requisitos de ingreso.
+                                </p>
+                            )}
+                            {props.requirements.map((r) => {
+                                const input = data.requirements[r.id];
+                                const taken = input.photos.filter(Boolean).length;
+                                const complete = taken >= r.photos_required;
+                                const setReq = (next: RequirementInput) =>
+                                    setData('requirements', {
+                                        ...data.requirements,
+                                        [r.id]: next,
+                                    });
+
+                                return (
+                                    <div
+                                        key={r.id}
+                                        className="grid gap-4 rounded-lg border p-4"
+                                    >
+                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                            <div className="grid gap-0.5">
+                                                <p className="font-medium">
+                                                    {r.name}
+                                                    {r.required && (
+                                                        <span className="text-destructive">
+                                                            {' '}
+                                                            *
+                                                        </span>
+                                                    )}
+                                                </p>
+                                                {r.instructions && (
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {r.instructions}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            {complete ? (
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-g-green-soft px-3 py-1 text-xs font-medium text-g-green-ink">
+                                                    <Check className="size-3.5" />{' '}
+                                                    Entregado
+                                                </span>
+                                            ) : (
+                                                <NativeSelect
+                                                    aria-label={`Estado de ${r.name}`}
+                                                    className="w-44"
+                                                    value={input.status}
+                                                    onChange={(e) =>
+                                                        setReq({
+                                                            ...input,
+                                                            status: e.target
+                                                                .value as RequirementInput['status'],
+                                                        })
+                                                    }
+                                                >
+                                                    <option value="pendiente">
+                                                        Pendiente
+                                                    </option>
+                                                    <option value="no_aplica">
+                                                        No aplica
+                                                    </option>
+                                                </NativeSelect>
+                                            )}
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                                            {input.photos.map((file, n) => (
+                                                <PhotoSlot
+                                                    key={n}
+                                                    allowPdf
+                                                    label={
+                                                        r.photos_required === 2
+                                                            ? n === 0
+                                                                ? 'Frente'
+                                                                : 'Reverso'
+                                                            : `Foto ${n + 1}`
+                                                    }
+                                                    file={file}
+                                                    onChange={(f) =>
+                                                        setReq({
+                                                            ...input,
+                                                            photos: input.photos.map(
+                                                                (old, j) =>
+                                                                    j === n ? f : old,
+                                                            ),
+                                                        })
+                                                    }
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                            <InputError message={errors.requirements} />
+                        </CardContent>
+                    </Card>
+                )}
+
+                {step === STEP.photos && (
+                    <Card>
+                        <StepCardHeader step={STEP.photos} title="Fotografías de ingreso">
+                            Solo la del rostro es obligatoria; es la foto del
+                            expediente.
+                        </StepCardHeader>
+                        <CardContent className="grid gap-6 md:p-6">
+                            <FormField
+                                label="Rostro de frente"
+                                required
+                                error={errors.photo}
+                            >
+                                <PhotoCapture
+                                    value={data.photo}
+                                    onChange={(file) => setData('photo', file)}
+                                />
+                            </FormField>
+                            <div className="grid grid-cols-2 gap-3 border-t pt-5 sm:grid-cols-4">
+                                {props.photoSlots
+                                    .filter(
+                                        (p) => p.value !== 'rostro' && !p.multiple,
+                                    )
+                                    .map((p) => (
+                                        <PhotoSlot
+                                            key={p.value}
+                                            label={p.label}
+                                            file={data.photos[p.value] ?? null}
+                                            onChange={(f) =>
+                                                setData('photos', {
+                                                    ...data.photos,
+                                                    [p.value]: f,
+                                                })
+                                            }
+                                        />
+                                    ))}
+                            </div>
+                            <div className="grid gap-3 border-t pt-5">
+                                <p className="text-sm font-semibold">
+                                    Señas particulares (tatuajes, cicatrices)
+                                </p>
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                                    {data.senas.map((file, n) => (
+                                        <PhotoSlot
+                                            key={n}
+                                            label={`Seña ${n + 1}`}
+                                            file={file}
+                                            onChange={(f) =>
+                                                setData(
+                                                    'senas',
+                                                    f
+                                                        ? data.senas.map((old, j) =>
+                                                              j === n ? f : old,
+                                                          )
+                                                        : data.senas.filter(
+                                                              (_, j) => j !== n,
+                                                          ),
+                                                )
+                                            }
+                                        />
+                                    ))}
+                                    {data.senas.length < 10 && (
+                                        <PhotoSlot
+                                            label="Agregar seña"
+                                            file={null}
+                                            onChange={(f) =>
+                                                f &&
+                                                setData('senas', [
+                                                    ...data.senas,
+                                                    f,
+                                                ])
+                                            }
+                                        />
+                                    )}
+                                </div>
+                                <FormField
+                                    outlined
+                                    label="Descripción de las señas"
+                                    htmlFor="photos_description"
+                                    error={errors.photos_description}
+                                >
+                                    <Input
+                                        id="photos_description"
+                                        value={data.photos_description}
+                                        placeholder="Tatuaje en el antebrazo derecho, cicatriz en la ceja..."
+                                        onChange={(e) =>
+                                            setData(
+                                                'photos_description',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </FormField>
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {step === STEP.schedule && (
+                    <Card>
+                        <StepCardHeader step={STEP.schedule} title="Valoración médica y examen toxicológico">
+                            Quedan en la agenda y el sistema avisa al médico y
+                            a Administración.
+                        </StepCardHeader>
+                        <CardContent className="grid gap-5 md:grid-cols-3 md:p-6">
+                            <FormField
+                                outlined
+                                label="Valoración médica: fecha"
+                                htmlFor="medical_date"
+                                required
+                                error={errors.medical_date}
+                                hint={
+                                    labelOf(props.physicians, data.physician_id)
+                                        ? `Con ${labelOf(props.physicians, data.physician_id)}`
+                                        : 'Aún sin médico responsable asignado.'
+                                }
+                            >
+                                <Input
+                                    type="date"
+                                    min={data.admission_date}
+                                    {...text('medical_date')}
+                                />
+                            </FormField>
+                            <FormField
+                                outlined
+                                label="Hora"
+                                htmlFor="medical_time"
+                                error={errors.medical_time}
+                            >
+                                <Input type="time" {...text('medical_time')} />
+                            </FormField>
+                            <FormField
+                                outlined
+                                label="Examen toxicológico: fecha"
+                                htmlFor="toxicology_date"
+                                required
+                                error={errors.toxicology_date}
+                                hint="El sistema avisa el día programado."
+                            >
+                                <Input
+                                    type="date"
+                                    min={data.admission_date}
+                                    {...text('toxicology_date')}
+                                />
+                            </FormField>
+                            <p className="text-sm text-muted-foreground md:col-span-3">
+                                Después de la valoración, el sistema programa
+                                solo el seguimiento a 1 mes y luego a 15 días.
+                            </p>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {step === STEP.consents && (
                     <Card>
                         <StepCardHeader
-                            step={3}
+                            step={STEP.consents}
                             title="Aviso de privacidad y consentimientos"
                         >
                             El tratamiento de datos de salud requiere
@@ -889,8 +1388,8 @@ export default function ResidentesCreate(props: Props) {
                                 checked={data.share_family}
                                 onChange={(v) => setData('share_family', v)}
                             >
-                                Autoriza compartir información con el familiar
-                                designado.
+                                Autoriza compartir información con los
+                                familiares designados.
                             </ConsentRow>
                             <InputError message={consentError} />
 
@@ -965,13 +1464,6 @@ export default function ResidentesCreate(props: Props) {
                                         )
                                         .join(' · ')}
                                 </SummaryItem>
-                                <SummaryItem label="Fotografía">
-                                    <FilePreview
-                                        file={data.photo}
-                                        empty="Sin fotografía"
-                                        alt="Fotografía del residente"
-                                    />
-                                </SummaryItem>
                             </SummarySection>
                             <SummarySection
                                 title="Datos del ingreso"
@@ -1014,31 +1506,78 @@ export default function ResidentesCreate(props: Props) {
                                     {data.monthly_fee &&
                                         formatMoney(data.monthly_fee)}
                                 </SummaryItem>
-                                <SummaryItem label="Duración del programa">
-                                    {data.program_weeks &&
-                                        `${data.program_weeks} semanas`}
+                                <SummaryItem label="Salida programada">
+                                    {data.planned_discharge_date &&
+                                        formatDate(data.planned_discharge_date)}
                                 </SummaryItem>
                                 <SummaryItem label="Motivo de ingreso" wide>
                                     {data.admission_reason}
                                 </SummaryItem>
                             </SummarySection>
                             <SummarySection
-                                title="Familiar designado"
-                                onEdit={() => setStep(2)}
+                                title="Familiares designados"
+                                onEdit={() => setStep(STEP.family)}
                             >
-                                <SummaryItem label="Nombre">
-                                    {data.family_name}
+                                <SummaryItem label="Familiares" wide>
+                                    {data.family
+                                        .map((f) =>
+                                            [f.name, f.relationship, f.phone]
+                                                .filter(Boolean)
+                                                .join(' · '),
+                                        )
+                                        .join('\n') || 'Sin familiares'}
                                 </SummaryItem>
-                                <SummaryItem label="Parentesco">
-                                    {data.family_relationship}
+                            </SummarySection>
+                            <SummarySection
+                                title="Requisitos y fotografías"
+                                onEdit={() => setStep(STEP.requirements)}
+                            >
+                                {props.requirements.map((r) => {
+                                    const input = data.requirements[r.id];
+                                    const taken =
+                                        input.photos.filter(Boolean).length;
+
+                                    return (
+                                        <SummaryItem key={r.id} label={r.name}>
+                                            {taken >= r.photos_required
+                                                ? 'Entregado'
+                                                : input.status === 'no_aplica'
+                                                  ? 'No aplica'
+                                                  : 'Pendiente'}
+                                        </SummaryItem>
+                                    );
+                                })}
+                                <SummaryItem label="Rostro">
+                                    <FilePreview
+                                        file={data.photo}
+                                        empty="Sin fotografía"
+                                        alt="Fotografía del rostro"
+                                    />
                                 </SummaryItem>
-                                <SummaryItem label="Teléfono">
-                                    {data.family_phone}
+                                <SummaryItem label="Otras fotografías">
+                                    {`${
+                                        Object.values(data.photos).filter(
+                                            Boolean,
+                                        ).length + data.senas.length
+                                    } foto(s)`}
+                                </SummaryItem>
+                            </SummarySection>
+                            <SummarySection
+                                title="Programación"
+                                onEdit={() => setStep(STEP.schedule)}
+                            >
+                                <SummaryItem label="Valoración médica">
+                                    {data.medical_date &&
+                                        `${formatDate(data.medical_date)} ${data.medical_time}`}
+                                </SummaryItem>
+                                <SummaryItem label="Examen toxicológico">
+                                    {data.toxicology_date &&
+                                        formatDate(data.toxicology_date)}
                                 </SummaryItem>
                             </SummarySection>
                             <SummarySection
                                 title="Consentimientos"
-                                onEdit={() => setStep(3)}
+                                onEdit={() => setStep(STEP.consents)}
                             >
                                 <SummaryItem label="Aviso de privacidad">
                                     {data.consent_privacy
@@ -1059,7 +1598,7 @@ export default function ResidentesCreate(props: Props) {
                                         .map((p) => p.label)
                                         .join(', ') || 'Ninguna'}
                                 </SummaryItem>
-                                <SummaryItem label="Compartir con familiar">
+                                <SummaryItem label="Compartir con familiares">
                                     {data.share_family ? 'Sí' : 'No'}
                                 </SummaryItem>
                                 <SummaryItem label="Firma">
@@ -1117,7 +1656,7 @@ function StepIndicator({
 }) {
     return (
         <nav aria-label="Pasos del ingreso">
-            <ol className="grid grid-cols-5 gap-2">
+            <ol className="grid grid-cols-4 gap-2 md:grid-cols-8">
                 {STEPS.map((s, i) => {
                     const done = i < current;
                     const active = i === current;
