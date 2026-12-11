@@ -70,9 +70,7 @@ export function PhotoSlot({
                         id={id}
                         type="file"
                         accept={
-                            allowPdf
-                                ? 'image/*,application/pdf'
-                                : 'image/*'
+                            allowPdf ? 'image/*,application/pdf' : 'image/*'
                         }
                         capture={allowPdf ? undefined : 'environment'}
                         className="sr-only"

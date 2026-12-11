@@ -52,7 +52,10 @@ type Requirement = {
 };
 type PhotoSlotOption = Option & { required: boolean; multiple: boolean };
 type FamilyMember = { name: string; relationship: string; phone: string };
-type RequirementInput = { status: 'pendiente' | 'no_aplica'; photos: (File | null)[] };
+type RequirementInput = {
+    status: 'pendiente' | 'no_aplica';
+    photos: (File | null)[];
+};
 
 type Props = {
     beds: Option<number>[];
@@ -259,64 +262,61 @@ export default function ResidentesCreate(props: Props) {
         clearErrors,
         transform,
     } = useForm({
-            first_name: '',
-            last_name: '',
-            birth_date: '',
-            sex: '',
-            curp: '',
-            phone: '',
-            email: '',
-            address: Object.fromEntries(
-                ADDRESS_FIELDS.map((f) => [f.key, '']),
-            ) as Record<AddressKey, string>,
-            photo: null as File | null,
-            photos: Object.fromEntries(
-                props.photoSlots
-                    .filter((p) => p.value !== 'rostro' && !p.multiple)
-                    .map((p) => [p.value, null]),
-            ) as Record<string, File | null>,
-            senas: [] as File[],
-            photos_description: '',
-            requirements: Object.fromEntries(
-                props.requirements.map((r) => [
-                    r.id,
-                    {
-                        status: 'pendiente',
-                        photos: Array.from(
-                            { length: r.photos_required },
-                            () => null,
-                        ),
-                    },
-                ]),
-            ) as Record<string, RequirementInput>,
-            medical_date: addDays(props.today, 1),
-            medical_time: '09:00',
-            toxicology_date: props.today,
-            admission_type: props.admissionTypes[0]?.value ?? 'voluntario',
-            admission_date: props.today,
-            status: 'valoracion',
-            bed_id: '',
-            primary_substance: '',
-            therapist_id: '',
-            physician_id:
-                props.physicians.length === 1
-                    ? String(props.physicians[0].value)
-                    : '',
-            monthly_fee: '',
-            planned_discharge_date: addMonths(
-                props.today,
-                props.dischargeMonths,
-            ),
-            admission_reason: '',
-            family: [] as FamilyMember[],
-            consent_privacy: false,
-            consent_sensitive: false,
-            purposes: Object.fromEntries(
-                props.purposes.map((p) => [p.value, false]),
-            ) as Record<string, boolean>,
-            share_family: false,
-            signature: null as File | null,
-        });
+        first_name: '',
+        last_name: '',
+        birth_date: '',
+        sex: '',
+        curp: '',
+        phone: '',
+        email: '',
+        address: Object.fromEntries(
+            ADDRESS_FIELDS.map((f) => [f.key, '']),
+        ) as Record<AddressKey, string>,
+        photo: null as File | null,
+        photos: Object.fromEntries(
+            props.photoSlots
+                .filter((p) => p.value !== 'rostro' && !p.multiple)
+                .map((p) => [p.value, null]),
+        ) as Record<string, File | null>,
+        senas: [] as File[],
+        photos_description: '',
+        requirements: Object.fromEntries(
+            props.requirements.map((r) => [
+                r.id,
+                {
+                    status: 'pendiente',
+                    photos: Array.from(
+                        { length: r.photos_required },
+                        () => null,
+                    ),
+                },
+            ]),
+        ) as Record<string, RequirementInput>,
+        medical_date: addDays(props.today, 1),
+        medical_time: '09:00',
+        toxicology_date: props.today,
+        admission_type: props.admissionTypes[0]?.value ?? 'voluntario',
+        admission_date: props.today,
+        status: 'valoracion',
+        bed_id: '',
+        primary_substance: '',
+        therapist_id: '',
+        physician_id:
+            props.physicians.length === 1
+                ? String(props.physicians[0].value)
+                : '',
+        monthly_fee: '',
+        planned_discharge_date: addMonths(props.today, props.dischargeMonths),
+        admission_reason: '',
+        family: [] as FamilyMember[],
+        consent_privacy: false,
+        consent_sensitive: false,
+        purposes: Object.fromEntries(
+            props.purposes.map((p) => [p.value, false]),
+        ) as Record<string, boolean>,
+        share_family: false,
+        signature: null as File | null,
+    });
 
     /** Revisa en el navegador lo obligatorio del paso; el servidor vuelve a validar todo al guardar. */
     const stepErrors = (index: number): Record<string, string> => {
@@ -381,7 +381,8 @@ export default function ResidentesCreate(props: Props) {
         if (index === STEP.family) {
             data.family.forEach((f, i) => {
                 if (!f.name.trim()) {
-                    found[`family.${i}.name`] = 'Escribe el nombre del familiar.';
+                    found[`family.${i}.name`] =
+                        'Escribe el nombre del familiar.';
                 }
             });
         }
@@ -930,7 +931,10 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === STEP.family && (
                     <Card>
-                        <StepCardHeader step={STEP.family} title="Familiares designados">
+                        <StepCardHeader
+                            step={STEP.family}
+                            title="Familiares designados"
+                        >
                             Opcional, hasta {props.familyMax}. Si se autoriza
                             compartir información, registra al menos uno.
                         </StepCardHeader>
@@ -952,7 +956,9 @@ export default function ResidentesCreate(props: Props) {
                                     setData(
                                         'family',
                                         data.family.map((m, j) =>
-                                            j === i ? { ...m, [key]: value } : m,
+                                            j === i
+                                                ? { ...m, [key]: value }
+                                                : m,
                                         ),
                                     );
 
@@ -972,7 +978,10 @@ export default function ResidentesCreate(props: Props) {
                                                 id={`family_${i}_name`}
                                                 value={f.name}
                                                 onChange={(e) =>
-                                                    update('name', e.target.value)
+                                                    update(
+                                                        'name',
+                                                        e.target.value,
+                                                    )
                                                 }
                                             />
                                         </FormField>
@@ -1005,7 +1014,10 @@ export default function ResidentesCreate(props: Props) {
                                                 type="tel"
                                                 value={f.phone}
                                                 onChange={(e) =>
-                                                    update('phone', e.target.value)
+                                                    update(
+                                                        'phone',
+                                                        e.target.value,
+                                                    )
                                                 }
                                             />
                                         </FormField>
@@ -1054,7 +1066,10 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === STEP.requirements && (
                     <Card>
-                        <StepCardHeader step={STEP.requirements} title="Requisitos de ingreso">
+                        <StepCardHeader
+                            step={STEP.requirements}
+                            title="Requisitos de ingreso"
+                        >
                             Toma una foto de cada documento. Los que falten
                             quedan pendientes y no impiden guardar el ingreso.
                         </StepCardHeader>
@@ -1067,7 +1082,8 @@ export default function ResidentesCreate(props: Props) {
                             )}
                             {props.requirements.map((r) => {
                                 const input = data.requirements[r.id];
-                                const taken = input.photos.filter(Boolean).length;
+                                const taken =
+                                    input.photos.filter(Boolean).length;
                                 const complete = taken >= r.photos_required;
                                 const setReq = (next: RequirementInput) =>
                                     setData('requirements', {
@@ -1142,7 +1158,9 @@ export default function ResidentesCreate(props: Props) {
                                                             ...input,
                                                             photos: input.photos.map(
                                                                 (old, j) =>
-                                                                    j === n ? f : old,
+                                                                    j === n
+                                                                        ? f
+                                                                        : old,
                                                             ),
                                                         })
                                                     }
@@ -1159,7 +1177,10 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === STEP.photos && (
                     <Card>
-                        <StepCardHeader step={STEP.photos} title="Fotografías de ingreso">
+                        <StepCardHeader
+                            step={STEP.photos}
+                            title="Fotografías de ingreso"
+                        >
                             Solo la del rostro es obligatoria; es la foto del
                             expediente.
                         </StepCardHeader>
@@ -1177,7 +1198,8 @@ export default function ResidentesCreate(props: Props) {
                             <div className="grid grid-cols-2 gap-3 border-t pt-5 sm:grid-cols-4">
                                 {props.photoSlots
                                     .filter(
-                                        (p) => p.value !== 'rostro' && !p.multiple,
+                                        (p) =>
+                                            p.value !== 'rostro' && !p.multiple,
                                     )
                                     .map((p) => (
                                         <PhotoSlot
@@ -1207,8 +1229,11 @@ export default function ResidentesCreate(props: Props) {
                                                 setData(
                                                     'senas',
                                                     f
-                                                        ? data.senas.map((old, j) =>
-                                                              j === n ? f : old,
+                                                        ? data.senas.map(
+                                                              (old, j) =>
+                                                                  j === n
+                                                                      ? f
+                                                                      : old,
                                                           )
                                                         : data.senas.filter(
                                                               (_, j) => j !== n,
@@ -1256,9 +1281,12 @@ export default function ResidentesCreate(props: Props) {
 
                 {step === STEP.schedule && (
                     <Card>
-                        <StepCardHeader step={STEP.schedule} title="Valoración médica y examen toxicológico">
-                            Quedan en la agenda y el sistema avisa al médico y
-                            a Administración.
+                        <StepCardHeader
+                            step={STEP.schedule}
+                            title="Valoración médica y examen toxicológico"
+                        >
+                            Quedan en la agenda y el sistema avisa al médico y a
+                            Administración.
                         </StepCardHeader>
                         <CardContent className="grid gap-5 md:grid-cols-3 md:p-6">
                             <FormField

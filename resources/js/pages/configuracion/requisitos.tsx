@@ -64,7 +64,9 @@ export default function Requisitos({
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-12">Orden</TableHead>
+                                    <TableHead className="w-12">
+                                        Orden
+                                    </TableHead>
                                     <TableHead>Requisito</TableHead>
                                     <TableHead>Fotos</TableHead>
                                     <TableHead>Obligatorio</TableHead>
@@ -89,7 +91,9 @@ export default function Requisitos({
                                                 {r.name}
                                             </span>{' '}
                                             {!r.active && (
-                                                <StatusBadge>Inactivo</StatusBadge>
+                                                <StatusBadge>
+                                                    Inactivo
+                                                </StatusBadge>
                                             )}
                                             {r.instructions && (
                                                 <span className="block text-xs text-muted-foreground">
@@ -166,7 +170,9 @@ function RequirementDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {requirement ? 'Editar requisito' : 'Nuevo requisito'}
+                            {requirement
+                                ? 'Editar requisito'
+                                : 'Nuevo requisito'}
                         </DialogTitle>
                     </DialogHeader>
                     <FormField
