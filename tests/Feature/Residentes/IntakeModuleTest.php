@@ -198,7 +198,7 @@ class IntakeModuleTest extends TestCase
         ]);
 
         $this->actingAs($this->doctor);
-        $this->post("/residentes/{$resident->id}/sesiones", $this->consultation(['type' => 'valoracion_medica']))->assertSessionHasNoErrors();
+        $this->post("/residentes/{$resident->id}/sesiones", $this->consultation(['type' => 'valoracion_medica']))->assertRedirect("/residentes/{$resident->id}?tab=sesiones");
 
         $this->assertSame('realizada', ResidentAppointment::where('sequence', 'inicial')->value('status'));
         $month = ResidentAppointment::where('sequence', 'mes')->firstOrFail();
@@ -211,7 +211,8 @@ class IntakeModuleTest extends TestCase
 
         // Un mes después, la consulta atiende la cita del mes y programa la de 15 días.
         $this->travel(1)->months();
-        $this->post("/residentes/{$resident->id}/sesiones", $this->consultation())->assertSessionHasNoErrors();
+        $this->useOrganization(current_organization());
+        $this->post("/residentes/{$resident->id}/sesiones", $this->consultation())->assertRedirect("/residentes/{$resident->id}?tab=sesiones");
         $this->assertSame('realizada', $month->fresh()->status);
         $fifteen = ResidentAppointment::where('sequence', 'quincena')->firstOrFail();
         $this->assertSame(now()->addDays(15)->toDateString(), $fifteen->scheduled_at->toDateString());
@@ -219,7 +220,8 @@ class IntakeModuleTest extends TestCase
 
         // Después de los 15 días ya no se programan más solos.
         $this->travel(15)->days();
-        $this->post("/residentes/{$resident->id}/sesiones", $this->consultation())->assertSessionHasNoErrors();
+        $this->useOrganization(current_organization());
+        $this->post("/residentes/{$resident->id}/sesiones", $this->consultation())->assertRedirect("/residentes/{$resident->id}?tab=sesiones");
         $this->assertSame('realizada', $fifteen->fresh()->status);
         $this->assertSame(0, ResidentAppointment::where('status', 'pendiente')->count());
 
