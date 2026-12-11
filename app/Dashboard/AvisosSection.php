@@ -73,7 +73,7 @@ class AvisosSection implements DashboardSection
         return Resident::query()->active()->when(! $admin, fn ($q) => $q->where($column, $user->id));
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return array<int, array<string, mixed>> */
     private function medical(User $user, bool $admin, CarbonImmutable $today): array
     {
         $ids = $this->residents($user, $admin, 'physician_id')->pluck('id');
@@ -96,7 +96,7 @@ class AvisosSection implements DashboardSection
             })->values()->all();
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return array<int, array<string, mixed>> */
     private function toxicology(User $user, bool $admin, CarbonImmutable $today): array
     {
         $ids = $this->residents($user, $admin, 'physician_id')->pluck('id');
@@ -114,7 +114,7 @@ class AvisosSection implements DashboardSection
             ->values()->all();
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return array<int, array<string, mixed>> */
     private function outings(User $user, bool $admin, CarbonImmutable $today): array
     {
         $ids = $this->residents($user, $admin, 'therapist_id')->pluck('id');
@@ -148,7 +148,7 @@ class AvisosSection implements DashboardSection
         return [...$late->values()->all(), ...$upcoming->values()->all()];
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return array<int, array<string, mixed>> */
     private function discharges(User $user, bool $admin, CarbonImmutable $today): array
     {
         return $this->residents($user, $admin, 'therapist_id')
@@ -164,7 +164,7 @@ class AvisosSection implements DashboardSection
             })->values()->all();
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return array<int, array<string, mixed>> */
     private function charges(): array
     {
         return ResidentCharge::query()
@@ -185,7 +185,7 @@ class AvisosSection implements DashboardSection
             })->values()->all();
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return array<int, array<string, mixed>> */
     private function requirements(): array
     {
         return ResidentRequirement::query()

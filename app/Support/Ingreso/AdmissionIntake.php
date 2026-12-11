@@ -63,7 +63,7 @@ class AdmissionIntake
         foreach ($catalog as $requirement) {
             $files = $request->file("requirements.{$requirement->id}.photos");
             /** @var list<UploadedFile> $files */
-            $files = array_values(array_filter(is_array($files) ? $files : []));
+            $files = is_array($files) ? array_values($files) : [];
             $complete = count($files) >= $requirement->photos_required;
             $marked = $input[$requirement->id]['status'] ?? null;
 
