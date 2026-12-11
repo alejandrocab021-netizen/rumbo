@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import {
+    ClipboardList,
     FileSignature,
     LogOut,
     Lock,
@@ -89,6 +90,7 @@ type Props = {
         physicians: StaffOption[];
         beds: Option<number>[];
     };
+    intake: { pending_requirements: number; pending_charges: string | null };
     initialTab: string;
     today: string;
 };
@@ -170,6 +172,17 @@ export default function ResidentesShow(props: Props) {
                         </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={`/residentes/${resident.id}/ingreso`}>
+                                <ClipboardList /> Ingreso y agenda
+                                {props.intake.pending_requirements > 0 && (
+                                    <span className="rounded-full bg-g-yellow-soft px-2 text-xs text-g-yellow-ink">
+                                        {props.intake.pending_requirements}{' '}
+                                        pendiente(s)
+                                    </span>
+                                )}
+                            </Link>
+                        </Button>
                         <Button variant="outline" asChild>
                             <a
                                 href={`/residentes/${resident.id}/ficha`}
@@ -357,15 +370,22 @@ function Summary({ resident, progress, can, appointments }: Props) {
                                 ? `${formatMoney(resident.monthly_fee)} mensuales`
                                 : null}
                         </Field>
-                        <Field label="Familiar designado">
-                            {resident.family_name
-                                ? [
-                                      resident.family_relationship,
-                                      resident.family_name,
-                                      resident.family_phone,
-                                  ]
-                                      .filter(Boolean)
-                                      .join(' · ')
+                        <Field label="Familiares designados">
+                            {resident.family.length > 0 ? (
+                                <span className="grid gap-0.5">
+                                    {resident.family.map((f, i) => (
+                                        <span key={i}>
+                                            {[f.relationship, f.name, f.phone]
+                                                .filter(Boolean)
+                                                .join(' · ')}
+                                        </span>
+                                    ))}
+                                </span>
+                            ) : null}
+                        </Field>
+                        <Field label="Salida programada">
+                            {resident.planned_discharge_date
+                                ? formatDate(resident.planned_discharge_date)
                                 : null}
                         </Field>
                         <Field label="Fecha de nacimiento">

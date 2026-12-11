@@ -14,6 +14,7 @@ enum Permission: string
 
     case ResidentsView = 'residents.view';            // Ver listado y datos generales
     case ResidentsManage = 'residents.manage';        // Ingresos, egresos, camas
+    case AdmissionsCreate = 'admissions.create';      // Capturar un nuevo ingreso (Recepción solo ve esto)
     case ClinicalView = 'clinical.view';              // Notas clínicas (además debe estar asignado)
     case ClinicalWrite = 'clinical.write';            // Registrar sesiones y notas
     case MedicalWrite = 'medical.write';              // Consultas y valoraciones médicas, historia médica (además debe estar asignado)

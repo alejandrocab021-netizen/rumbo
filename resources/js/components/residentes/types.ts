@@ -26,10 +26,13 @@ export type ResidentDetail = {
     physician_id: number | null;
     physician: string | null;
     monthly_fee: string | null;
-    family_name: string | null;
-    family_relationship: string | null;
-    family_phone: string | null;
+    family: {
+        name: string;
+        relationship: string | null;
+        phone: string | null;
+    }[];
     program_weeks: number;
+    planned_discharge_date: string | null;
     discharge_date: string | null;
     discharge_reason: string | null;
     primary_substance: string | null;

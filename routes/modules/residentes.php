@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Residentes\AdmissionController;
 use App\Http\Controllers\Residentes\BedController;
 use App\Http\Controllers\Residentes\ClinicalSessionController;
 use App\Http\Controllers\Residentes\MedicalHistoryController;
@@ -44,6 +45,26 @@ Route::middleware('module:residencia')->prefix('residentes')->name('residentes.'
         Route::post('plan', [TreatmentPlanController::class, 'store'])->name('plan.store');
         Route::put('plan/{item}', [TreatmentPlanController::class, 'update'])->whereNumber('item')->name('plan.update');
         Route::delete('plan/{item}', [TreatmentPlanController::class, 'destroy'])->whereNumber('item')->name('plan.destroy');
+
+        // Ingreso y agenda: requisitos, fotos, familiares, citas médicas, toxicológicos, asuntos externos y cargos.
+        Route::prefix('ingreso')->name('intake.')->group(function () {
+            Route::get('/', [AdmissionController::class, 'show'])->name('show');
+            Route::post('requisitos/{requirement}', [AdmissionController::class, 'updateRequirement'])->whereNumber('requirement')->name('requirements.update');
+            Route::post('fotos', [AdmissionController::class, 'storePhotos'])->name('photos.store');
+            Route::get('archivos/{photo}', [AdmissionController::class, 'file'])->whereNumber('photo')->name('file');
+            Route::put('familiares', [AdmissionController::class, 'updateFamily'])->name('family.update');
+            Route::post('citas', [AdmissionController::class, 'storeAppointment'])->name('appointments.store');
+            Route::put('citas/{appointment}', [AdmissionController::class, 'updateAppointment'])->whereNumber('appointment')->name('appointments.update');
+            Route::post('toxicologicos', [AdmissionController::class, 'storeTest'])->name('tests.store');
+            Route::post('toxicologicos/{test}/resultado', [AdmissionController::class, 'recordTest'])->whereNumber('test')->name('tests.record');
+            Route::post('toxicologicos/{test}/cancelar', [AdmissionController::class, 'cancelTest'])->whereNumber('test')->name('tests.cancel');
+            Route::get('toxicologicos/{test}/foto', [AdmissionController::class, 'testPhoto'])->whereNumber('test')->name('tests.photo');
+            Route::post('asuntos', [AdmissionController::class, 'storeOuting'])->name('outings.store');
+            Route::put('asuntos/{outing}', [AdmissionController::class, 'updateOuting'])->whereNumber('outing')->name('outings.update');
+            Route::post('asuntos/{outing}/estado', [AdmissionController::class, 'outingStatus'])->whereNumber('outing')->name('outings.status');
+            Route::put('cargos/{charge}', [AdmissionController::class, 'updateCharge'])->whereNumber('charge')->name('charges.update');
+            Route::post('cargos/{charge}/pago', [AdmissionController::class, 'payCharge'])->whereNumber('charge')->name('charges.pay');
+        });
 
         Route::put('historia-medica', [MedicalHistoryController::class, 'update'])->name('medical-history.update');
 

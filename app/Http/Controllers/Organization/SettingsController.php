@@ -27,6 +27,7 @@ class SettingsController extends Controller
                     'name', 'short_name', 'system_name', 'legal_name', 'phone', 'email', 'website',
                     'rfc', 'address', 'city', 'state', 'postal_code', 'privacy_officer', 'privacy_email',
                     'receipt_start_folio', 'receipt_legend', 'beds_total',
+                    'price_medical_assessment', 'price_medical_followup', 'price_toxicology',
                 ]),
                 'logo_url' => $org->logoUrl(),
                 'modules' => $org->moduleMap(),
@@ -61,6 +62,9 @@ class SettingsController extends Controller
             'receipt_start_folio' => ['required', 'integer', 'min:1'],
             'receipt_legend' => ['nullable', 'string', 'max:500'],
             'beds_total' => ['required', 'integer', 'min:0', 'max:1000'],
+            'price_medical_assessment' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'price_medical_followup' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'price_toxicology' => ['nullable', 'numeric', 'min:0', 'max:999999'],
             'modules' => ['array'],
             'modules.*' => ['boolean'],
         ], [], [
@@ -69,6 +73,9 @@ class SettingsController extends Controller
             'postal_code' => 'código postal',
             'receipt_start_folio' => 'folio inicial de recibos',
             'beds_total' => 'camas disponibles',
+            'price_medical_assessment' => 'precio de la valoración médica',
+            'price_medical_followup' => 'precio de la consulta de seguimiento',
+            'price_toxicology' => 'precio del examen toxicológico',
         ]);
 
         if ($request->boolean('remove_logo') && $org->logo_path) {

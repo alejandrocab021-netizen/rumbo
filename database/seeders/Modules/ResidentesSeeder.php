@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Modules;
 
+use App\Models\AdmissionRequirement;
 use App\Models\Bed;
 use App\Models\ClinicalSession;
 use App\Models\Consent;
@@ -12,6 +13,10 @@ use App\Models\Prescription;
 use App\Models\ResidenceArea;
 use App\Models\Resident;
 use App\Models\ResidentAppointment;
+use App\Models\ResidentCharge;
+use App\Models\ResidentOuting;
+use App\Models\ResidentRequirement;
+use App\Models\ToxicologyTest;
 use App\Models\User;
 use App\Support\Folio;
 use Carbon\CarbonImmutable;
@@ -127,11 +132,15 @@ class ResidentesSeeder extends Seeder
                 'therapist_id' => $status === 'valoracion' && $i % 2 ? $luis?->id : ($ther === 'mariana' ? $mariana?->id : $jorge?->id),
                 'physician_id' => $luis?->id,
                 'monthly_fee' => $fees[$i % count($fees)],
-                'family_name' => $familyNames[$i % 7].' '.explode(' ', $last)[0],
-                'family_relationship' => $relations[$i % 7],
-                'family_phone' => '984 '.(200 + $i * 5).' '.str_pad((string) (2000 + $i * 37), 4, '0'),
-                'program_weeks' => 12,
+                'program_weeks' => 26,
+                'planned_discharge_date' => $admission->addMonths(6)->toDateString(),
                 'created_by' => $recorder?->id,
+            ]);
+            $resident->familyMembers()->create([
+                'name' => $familyNames[$i % 7].' '.explode(' ', $last)[0],
+                'relationship' => $relations[$i % 7],
+                'phone' => '984 '.(200 + $i * 5).' '.str_pad((string) (2000 + $i * 37), 4, '0'),
+                'sort_order' => 0,
             ]);
             $residents[] = $resident;
 
@@ -142,6 +151,53 @@ class ResidentesSeeder extends Seeder
 
         $this->agenda($residents, $mariana, $jorge, $luis, $today);
         $this->medication($residents, $luis, $today);
+        $this->intake($residents, $recorder, $today);
+    }
+
+    /**
+     * Módulo de ingreso: requisitos, precios, un toxicológico de hoy, un asunto externo y un cargo pendiente.
+     *
+     * @param  list<Resident>  $residents
+     */
+    private function intake(array $residents, ?User $by, CarbonImmutable $today): void
+    {
+        current_organization()?->update([
+            'price_medical_assessment' => 500, 'price_medical_followup' => 350, 'price_toxicology' => 400,
+        ]);
+
+        AdmissionRequirement::ensureDefaults();
+        $catalog = AdmissionRequirement::query()->orderBy('sort_order')->get();
+        $active = array_values(array_filter($residents, fn (Resident $r) => $r->isActive()));
+
+        foreach ($active as $i => $resident) {
+            foreach ($catalog as $n => $requirement) {
+                $delivered = ($i + $n) % 4 !== 0;
+                ResidentRequirement::create([
+                    'resident_id' => $resident->id, 'admission_requirement_id' => $requirement->id, 'name' => $requirement->name,
+                    'status' => $delivered ? 'entregado' : 'pendiente',
+                    'delivered_at' => $delivered ? $resident->admission_date->toDateString() : null,
+                    'received_by' => $delivered ? $by?->id : null,
+                ]);
+            }
+        }
+
+        if (isset($active[2])) {
+            ToxicologyTest::create(['resident_id' => $active[2]->id, 'scheduled_date' => $today->toDateString(), 'status' => 'pendiente', 'requested_by' => $by?->id]);
+        }
+        if (isset($active[6])) {
+            ResidentOuting::create([
+                'resident_id' => $active[6]->id, 'type' => 'juzgado', 'scheduled_at' => $today->addDay()->setTime(10, 0),
+                'place' => 'Juzgado de lo familiar', 'companion' => 'Terapeuta asignado', 'notice_days' => 2,
+                'expected_return_at' => $today->addDay()->setTime(14, 0), 'status' => 'pendiente', 'created_by' => $by?->id,
+            ]);
+        }
+        if (isset($active[15])) {
+            ResidentCharge::create([
+                'resident_id' => $active[15]->id, 'kind' => 'valoracion_medica',
+                'concept' => 'Valoración médica · '.$active[15]->folio.' '.$active[15]->fullName(),
+                'amount' => 500, 'status' => 'pendiente', 'charged_at' => $today->toDateString(), 'created_by' => $by?->id,
+            ]);
+        }
     }
 
     private function consents(Resident $resident, CarbonImmutable $date, ?User $by, int $i): void
@@ -155,7 +211,7 @@ class ResidentesSeeder extends Seeder
             'family_followup' => true, 'events' => true, 'statistics' => true, 'donations' => $i % 3 === 0,
         ]]]);
         Consent::create([...$base, 'type' => 'share_family', 'granted' => $i % 5 !== 4, 'granted_at' => $i % 5 !== 4 ? $at : null,
-            'details' => ['family_name' => $resident->family_name, 'relationship' => $resident->family_relationship]]);
+            'details' => ['family_name' => $resident->familyMembers()->value('name'), 'relationship' => $resident->familyMembers()->value('relationship')]]);
     }
 
     private function plan(Resident $resident, ?User $mariana, ?User $jorge, ?User $luis, int $i): void
